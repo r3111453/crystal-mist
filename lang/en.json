@@ -307,5 +307,7 @@
   "青杉博士：謝謝你先前協助研究。舊研究紀錄不完整，這次回訪也送你相同的補給。": "Professor Aosugi: Thank you for your earlier research help. The old records are incomplete, so please accept the same supplies for this follow-up visit.",
   "獲得蜜心果 ×2": "Received Bond Berry ×2",
   "研究蛋已孵化，可回晨露村向青杉博士回報。": "The research egg has hatched. Return to Professor Aosugi in Morningdew Village to report.",
-  "晨露村青杉博士有一份舊研究回訪補給。": "Professor Aosugi in Morningdew Village has supplies for a follow-up research visit."
+  "晨露村青杉博士有一份舊研究回訪補給。": "Professor Aosugi in Morningdew Village has supplies for a follow-up research visit.",
+  "勝利獲得正常野怪經驗、努力值及親密度。": "Wins grant normal wild-battle EXP, effort values and friendship.",
+  "勝利獲得正常野怪經驗的20%（無條件捨去，每場最多20 EXP），無其他收益。": "Wins grant 20% of normal wild-battle EXP (rounded down, up to 20 EXP per battle); no other rewards."
 }

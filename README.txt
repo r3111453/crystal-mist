@@ -25,3 +25,5 @@ V3.5.3：只需更新 index.html、version.json。保留已發布 serials.json�
 V3.5.4：免費活動改累計有效訓練八小時；保留全站三天截止、既有場次及EXP。舊存檔以場次×10秒估計先前使用時間。只上傳 index.html、version.json，勿覆蓋 serials.json。
 
 V3.5.5：改善自動訓練結算與補給途中重載續訓，新增訓練即時進度；更新只覆蓋 index.html、version.json，勿覆蓋已發放序號的 serials.json。
+
+V3.5.6：正式及免費訓練切換背景時省電暫停，回到同一遊戲頁面自動續訓；必要時等待校時，不補算背景時間或收益。關閉或重新整理網頁需手動開始。只更新 index.html、version.json，保留 serials.json。

@@ -33,3 +33,8 @@ Discord：https://discord.gg/MJkVNzEaer
 - 新的套件結構：私人文件及 DEV_TESTS 統一在 `不需上傳_開發文件與工具/`（新對話先讀該資料夾的 HANDOFF.md）。`lang/en.json`、`lang/ja.json`、`lang/zh-Hans.json` 是必要部署資料，只有切換時讀取。133 詞條，部分 UI 預覽，未完成劇情及動態文字。未更動存檔 schema、活動、序號或交易配置。
 - `npcFaces361`、`patrolFace358`、`mapFaces361`；terrain cache key 為畫質＋map 物件，任何未來原地改地磚需顯式 `terrain343=null`；`run343` 回放／療癒等待 cap 1000ms，其他規則不變。
 - 詳細結果見 TEST_REPORT.md；已重新執行多項回歸，實際導航限制仍存在。測試有舊版基準需求，詳見 DEV_TESTS/README.md。下一步多語動態文字及性能長測／安全稽核，再進行原先劇情與培育規劃。
+
+
+## V3.6.2 本輪交接
+- 玩家血染-牡丹蝦回報初始村右側野怪過強；暫按晨露村東側 r0 處理。`wildEncounter362` 共用手動及自動；西側 x<15 為 Lv.2–3、固定絨啾/栗團/蘑菇仔，東側 Lv.3–4 保留原時段怪物池。第一道路陸上野怪以 WeakMap 標示當次遭遇，限制 AI 使用前兩招，取消手動強制雨天；捕捉後不限制玩家招式。首次一般訓練家一隻 Lv.4、旅行對手兩隻 Lv.6–7；再戰不改。其餘路線、釣魚、遺跡、道館、存檔、活動及序號規則不改。
+- 測試見 TEST_REPORT.md，下一輪仍優先安全、多語及長時效能，新增新手至首道館難度曲線觀察。部署只需 index.html/version.json（從 V3.6.0 或更早更新仍須 lang/）。

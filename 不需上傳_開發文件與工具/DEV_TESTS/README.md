@@ -5,3 +5,6 @@ V3.6.0 已重跑 test3511update/reward/bg/history/checkpoint.py、test36.py、te
 
 
 V3.6.1 測試腳本移至私人資料夾，根目錄路徑調整。test361.py 的基準需將 V3.6.0 原始碼另解壓到與 V3.6.1 根目錄同層 `crystal-mist-v3.6.0/`。用實際字典模擬 fetch；其餘詳細限制見 TEST_REPORT。361-*.log 為本輪執行結果；整理路徑後再驗證代表腳本。不可部署。
+
+
+V3.6.2 新增 test362balance.py（需相鄰舊版晶霧旅程目錄 crystal-mist-v3.6.1/）及 test362real.py。362-*.log 為本次回歸。更新測試假設下一版 3.6.3。

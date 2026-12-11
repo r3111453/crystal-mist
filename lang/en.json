@@ -456,5 +456,12 @@
   "手動陸上遭遇率：5% → 25%": "Manual land encounter rate: 5% → 25%",
   "交換指定道路訓練家的電話即可查詢。目擊依冒險步數輪替，不影響釣魚、水域或自動訓練。": "Register the relevant route trainer to check sightings. Sightings rotate by adventure steps; fishing, water and auto-training are unchanged.",
   "尚未交換相關訓練家的電話。": "No relevant trainer contacts yet.",
-  "道路": "Route"
+  "道路": "Route",
+  "訓練家留言": "Trainer message",
+  "道路果樹每天可採集，回復果也能讓夥伴攜帶。": "Harvest berries daily; companions can hold recovery berries.",
+  "青葉石能讓部分夥伴進化，先看看圖鑑的進化條件。": "Leaf stones evolve some companions. Check evolution conditions in the guide.",
+  "赤焰石很珍貴，使用前先確認夥伴的進化條件。": "Flame stones are valuable. Check evolution conditions before use.",
+  "潮汐石可用於部分水系夥伴的進化，記得查看圖鑑。": "Tide stones evolve some water companions. Check the guide.",
+  "發現稀有怪物時，我會通知你；也可以自己查看目擊資訊。": "I will call about rare sightings; you can also check sightings yourself.",
+  "找到藏在花叢的療傷藥 ×1！": "Found a potion in the flowers ×1!"
 }

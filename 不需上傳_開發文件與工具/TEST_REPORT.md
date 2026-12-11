@@ -1,4 +1,5 @@
-# V3.6.3 驗收紀錄（2026-12-11）
-- 基於 V3.6.2 完整包，原包 SHA-256 與上一版索引一致；只新增玩家貢獻 UI、翻譯、版本公告及對應鍵盤範圍，無遊戲規則、資產或存檔修改。
-- Chromium Playwright 模擬 localStorage / 語言 fetch，真實點擊與鍵盤 Enter/Escape：初始內容空、開啟正確顯示暱稱／版本／Discord 連結，關閉釋放內容，重開無重複條目；四語即時切換，360/768/1280 基本溢出檢查、歷史公告 V3.6.3、無 pageerror，均通過。無語言預載，僅三次選用請求。測試注入只在副本，未部署。
-- Node 語法、CSP SHA-256、ZIP 完整性通過；本輪未重跑全遊戲戰鬥、存檔故障、地圖／自動訓練等回歸（機制未改），未完成實際網站、手機耗電、全局逐頁目視及真正跨分頁競態。署名採開發者提供的暱稱，未直接取得玩家確認。
+# V3.6.4 驗收紀錄（2026-12-11）
+- V3.6.3 原始 ZIP SHA-256 與交接索引一致。Node --check 通過、CSP SHA-256 核對、sitemap XML 解析及五個 canonical URL 檢查、trade noindex 通過。
+- Chromium set_content：四個靜態介紹頁各具一個 H1、四個 H2、描述、自指 canonical、四語互相 hreflang 及 x-default、無 script、三種寬度 360/768/1280 無橫向溢出、測試中沒有發出網路請求，遊戲返回連結正確。遊戲內容測試移除 CSP 注入模擬 storage/fetch；四語連結名稱和目標正確，預設不取語言檔，只在三次切換請求，target blank/noopener、歷史更新及貢獻專區 Enter 開關、三寬度、無 pageerror 通過。實際導航 test364seo.py 遭 ERR_BLOCKED_BY_ADMINISTRATOR 阻擋，未驗真實 HTTP、實際開新分頁、正式 GitHub Pages 或 Google 收錄。
+- 重跑 test3511update.py（模擬下一版本改 3.6.5）：更新前主檔／鏡像核對、故障阻止更新、重試、缺鏡像修復、分頁衝突、戰鬥中及程式模擬更新拒絕通過。test3511bg.py：正式補血路線、免費戰鬥背景暫停與續播、校時恢復、活動結束、手動停止、多分頁衝突通過。test36world.py：17 道路安全補血尋路、NPC 抽查、家中電腦與閒置主迴圈通過；詳 log。這些為模擬環境，不是實際停電／網路驗證。
+- 本輪未重跑完整戰鬥、序號、全遊戲安全稽核、手機實際耗電、長時間訓練或全局逐頁目視。未部署至線上，未申請 Search Console 驗證或提交 sitemap，無法保證收錄或搜尋排名。

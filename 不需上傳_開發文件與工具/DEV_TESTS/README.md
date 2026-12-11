@@ -11,3 +11,6 @@ V3.6.2 新增 test362balance.py（需相鄰舊版晶霧旅程目錄 crystal-mist
 
 
 V3.6.3 test363.py：玩家貢獻與四語 UI、按需 DOM、基本寬度檢查，Playwright 模擬儲存與 fetch。
+
+
+V3.6.4：test364content.py 為成功的靜態內容與四語模擬測試；test364seo.py 嘗試真實本機 HTTP（環境阻擋，非通過）。更新閘門測試下一版 3.6.5。364-*.log 為本輪重跑紀錄。

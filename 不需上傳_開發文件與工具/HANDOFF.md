@@ -1,5 +1,5 @@
 # 晶霧旅程｜跨對話開發交接
-更新：2026-12-11（台灣時間）｜最新已交付遊戲版本：V3.6.1
+更新：2026-12-11（台灣時間）｜最新已交付遊戲版本：V3.6.4
 作者：小樹苗工作室｜網站：https://r3111453.github.io/crystal-mist/ ｜專案：https://github.com/r3111453/crystal-mist
 Discord：https://discord.gg/MJkVNzEaer
 
@@ -43,3 +43,9 @@ Discord：https://discord.gg/MJkVNzEaer
 ## V3.6.3 本輪交接
 - 工具列「玩家貢獻」為獨立非模態區塊，`contributions363()` 為人工審核公開清單（第一筆 feedback-001，血染-牡丹蝦，2026-12-11，V3.6.2 已實裝）；`renderContrib363()` 使用 textContent，關閉釋放 DOM，切換語言時若開啟則重建。未接 Discord API，僅原邀請連結。四語新增9個詞條；未調整遊戲規則、存檔 schema、序號或活動。
 - 每次玩家回饋同步更新私人 PLAYER_FEEDBACK.md 與可公開摘要；重視匿名、不得曝光漏洞細節，不因回饋發放競爭性資源。部署 index.html/version.json/lang/，不覆蓋 serials.json 或 trade-config.json。
+
+
+## V3.6.4 本輪交接
+- 基於已核對 SHA-256 的 V3.6.3 完整 ZIP。新增 about.html/about-en.html/about-ja.html/about-zh-hans.html 四語靜態介紹與新手指南，sitemap.xml 五個 URL，遊戲首頁 canonical、description、OG 文字標籤；trade.html 加 noindex, follow。網站網址以 https://r3111453.github.io/crystal-mist/ 為準；未加專案目錄 robots.txt（僅網域根有效）。公開介紹頁無腳本、無圖片或其他外部資源。`about364` 工具列連結依 `locale361` 選語言，以新分頁開啟，未預載。修正 Enter/Space 被全局遊戲鍵盤攔截的工具列／更新紀錄按鈕。四語詞典各增一詞；未調整存檔或遊戲規則。
+- 更新包 index.html/version.json/trade.html/lang/、四個 about 頁與 sitemap.xml。不要覆蓋序號或交易配置。玩家公告只新增介紹與新手指南；SEO 技術留私人紀錄。
+- 測試：test364content.py 靜態內容及模擬語言／儲存測試成功；test364seo.py 為真正 HTTP 導航測試，環境 ERR_BLOCKED_BY_ADMINISTRATOR 未能執行完整流程。更新存檔閘門、背景續訓及世界尋路重跑通過。正式 SEO 收錄、手機耗電、長時間運行及完整遊戲翻譯待驗。下一輪優先安全稽核、難度銜接、動態多語、灰幕團及培育。

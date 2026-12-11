@@ -1,6 +1,5 @@
-晶霧旅程 V3.6.3｜小樹苗工作室
+晶霧旅程 V3.6.4｜小樹苗工作室
 
-既有網站更新：從 V3.6.2 更新須上傳 index.html、version.json、lang/ 整個資料夾 GitHub Pages 根目錄。不要覆蓋 serials.json 或 trade-config.json；不需替換 trade.html。
-第一次部署：根目錄的 index.html、version.json、trade.html、trade-config.json、serials.json、lang/；初始序號及交易設定為範本。
-整個「不需上傳_開發文件與工具」資料夾僅保留本機，不能上傳至公開網站。序號管理工具位於該資料夾。
-所有重要交接與規格、開發計畫、測試及舊紀錄均在該資料夾。遊戲設定與進度不因語言更換重置。
+既有網站更新：解壓 update ZIP，將全部檔案上傳 GitHub Pages 專案原目錄（index.html、version.json、trade.html、lang/、about.html、about-en.html、about-ja.html、about-zh-hans.html、sitemap.xml）。不要覆蓋 serials.json 或 trade-config.json。先匯出存檔備份。
+第一次部署：上傳完整 ZIP 根目錄的網站檔案與 lang/，序號、交易設定為空範本。不可上傳「不需上傳_開發文件與工具」整個資料夾。
+正式部署後確認遊戲與四個介紹頁正常，再在 Google Search Console 驗證網址前置字元資源 https://r3111453.github.io/crystal-mist/ ，提交 https://r3111453.github.io/crystal-mist/sitemap.xml 。不要使用其他網站的驗證碼。robots.txt 只有 https://r3111453.github.io/robots.txt 才是該網域的有效位置，本專案不擅自更動；無需額外建立子目錄 robots.txt。

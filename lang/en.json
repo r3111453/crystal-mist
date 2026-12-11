@@ -62,7 +62,7 @@
   "冒險知識問答": "Adventure Quiz",
   "博士委託與勁敵": "Professor & Rival",
   "勁敵後續・赤岩城": "Rival Reunion · Redrock",
-  "灰幕團事件": "Gray Veil Incident",
+  "灰幕團事件": "Gray Veil event",
   "男主角": "Boy",
   "女主角": "Girl",
   "修改姓名": "Change Name",
@@ -180,5 +180,14 @@
   "關卡": "Stage",
   "步數": "Moves",
   "◆ 亮起　◇ 熄滅": "◆ Lit　◇ Dark",
-  "建議點選": "Suggested tile"
+  "建議點選": "Suggested tile",
+  "主線進度導覽": "Story Progress",
+  "最少步": "Fewest moves",
+  "刷新最少步紀錄！": "New move record!",
+  "下一站": "Next stop",
+  "尚未完成": "Not completed",
+  "已完成": "Completed",
+  "晶霧聯盟": "Crystal Mist League",
+  "天穹決戰": "Sky Summit finale",
+  "先取得冠軍資格，才能前往曜海地區。": "Become champion before visiting the eastern region."
 }

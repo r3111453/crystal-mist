@@ -449,5 +449,12 @@
   "我準備了一份禮物給你！": "I have a gift for you!",
   "領取訓練家禮物": "Claim trainer gift",
   "查看再次挑戰": "View rematch",
-  "已領取訓練家禮物": "Trainer gift claimed"
+  "已領取訓練家禮物": "Trainer gift claimed",
+  "稀有目擊": "Rare sightings",
+  "目擊活動剩餘": "Sighting ends in",
+  "距離下次目擊": "Next sighting in",
+  "手動陸上遭遇率：5% → 25%": "Manual land encounter rate: 5% → 25%",
+  "交換指定道路訓練家的電話即可查詢。目擊依冒險步數輪替，不影響釣魚、水域或自動訓練。": "Register the relevant route trainer to check sightings. Sightings rotate by adventure steps; fishing, water and auto-training are unchanged.",
+  "尚未交換相關訓練家的電話。": "No relevant trainer contacts yet.",
+  "道路": "Route"
 }

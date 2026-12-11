@@ -218,5 +218,10 @@
   "再次挑戰勝利": "Rematch wins",
   "返回電話": "Back to Phone",
   "下次對戰": "Next battle",
-  "隻": "monsters"
+  "隻": "monsters",
+  "研究助手": "Research aide",
+  "研究助手：先向博士領取夥伴吧，我會在這裡等你。": "Research aide: Pick a partner from the professor first. I will be waiting here.",
+  "研究助手：旅途中受傷時，記得使用療傷藥或到療癒站休息。": "Research aide: If your partner is hurt, use a healing potion or visit a healing station.",
+  "研究助手：出發前，請帶上這瓶療傷藥！背包裡就能使用。祝你一路平安！": "Research aide: Take this healing potion before you go! Use it from your bag. Have a safe journey!",
+  "獲得療傷藥 ×1": "Received healing potion ×1"
 }

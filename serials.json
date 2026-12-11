@@ -1,1 +1,89 @@
-{"schema":1,"campaigns":[]}
+{
+  "schema": 1,
+  "campaigns": [
+    {
+      "id": "dc407-welcome",
+      "title": "社群見面禮",
+      "codes": [
+        "CM-DC-WELCOME20"
+      ],
+      "enabled": true,
+      "reward": {
+        "cash": 0,
+        "items": {
+          "trainTicket406": 20
+        }
+      }
+    },
+    {
+      "id": "dc407-daily",
+      "title": "冒險應援禮",
+      "codes": [
+        "CM-DC-ADVENTURE30"
+      ],
+      "enabled": true,
+      "reward": {
+        "cash": 0,
+        "items": {
+          "trainTicket406": 30
+        }
+      }
+    },
+    {
+      "id": "dc407-growth",
+      "title": "成長補給禮",
+      "codes": [
+        "CM-DC-GROWTH40"
+      ],
+      "enabled": true,
+      "reward": {
+        "cash": 0,
+        "items": {
+          "trainTicket406": 40
+        }
+      }
+    },
+    {
+      "id": "dc407-weekend",
+      "title": "週末加碼禮",
+      "codes": [
+        "CM-DC-WEEKEND50"
+      ],
+      "enabled": true,
+      "reward": {
+        "cash": 0,
+        "items": {
+          "trainTicket406": 50
+        }
+      }
+    },
+    {
+      "id": "dc407-thanks",
+      "title": "玩家感謝禮",
+      "codes": [
+        "CM-DC-THANKS60"
+      ],
+      "enabled": true,
+      "reward": {
+        "cash": 0,
+        "items": {
+          "trainTicket406": 60
+        }
+      }
+    },
+    {
+      "id": "dc407-special",
+      "title": "特別活動禮",
+      "codes": [
+        "CM-DC-SPECIAL100"
+      ],
+      "enabled": true,
+      "reward": {
+        "cash": 0,
+        "items": {
+          "trainTicket406": 100
+        }
+      }
+    }
+  ]
+}

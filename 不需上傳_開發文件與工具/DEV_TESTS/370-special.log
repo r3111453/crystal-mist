@@ -1,0 +1,7 @@
+map resume and one-shot consumption PASS
+paid resume without new battle debit or grant PASS
+test resume without new battle debit or grant PASS
+no clock: map only PASS
+wrong nonce and consumed ticket PASS
+missing mirror: no automatic load PASS
+clock mismatch sample and inert integrity signal, no asset change PASS

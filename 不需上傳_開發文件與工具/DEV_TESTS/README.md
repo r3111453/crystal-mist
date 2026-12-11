@@ -18,3 +18,11 @@ V3.6.4：test364content.py 為成功的靜態內容與四語模擬測試；test3
 V3.6.6: run test366.py, test366update.py, test365bg.py. Cross-version test366.py expects adjacent crystal-mist-v3.6.5/index.html, skips that specific check if absent. Test hooks are injected only in tests; never deploy DEV_TESTS.
 
 V3.6.7: test367.py, test365bg.py, test367update.py. Logs 367-*.log.
+
+V3.6.8: test368.py, test367.py, test365bg.py, test368update.py; logs 368*.log.
+
+
+V3.6.9：test369.py、test369update.py 為本版新增測試；369-*.log 為本輪實際輸出，另重跑 test368.py、test36world.py、test367.py、test365bg.py。test369.py 模擬勝利而非實際全戰鬥。
+
+
+V3.7.0：test370.py、test370update.py 及 370-*.log，使用模擬儲存與導航，不是正式線上端到端。

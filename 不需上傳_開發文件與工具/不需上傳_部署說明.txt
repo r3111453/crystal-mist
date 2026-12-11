@@ -9,3 +9,11 @@ V3.6.5 既有 V3.6.4 網站：上傳更新 ZIP 內 index.html、version.json、l
 V3.6.6 更新：上傳 update ZIP 全部（index.html/version.json/lang/）。勿刪除既有網站其他檔案。Google Search Console 的 HTML 驗證檔請由 Google 下載，原名、原內容放在 index.html 同一部署目錄；確認可直接開啟後按驗證，即使成功也保留。更新包未包含驗證檔（尚未收到），勿以自製檔替代。不要覆蓋正式 serials.json、trade-config.json 或既有驗證檔。
 
 V3.6.7：上傳 update ZIP 全部（index.html/version.json/lang/google0f18e2f7c1f2e7e7.html）。Google 原檔已提供，無需另造；確認部署網址可直接開啟，然後在 Search Console 按驗證，成功後提交 sitemap.xml，永久保留此驗證檔。勿覆蓋正式序號、交易設定。
+
+V3.6.8：上傳更新ZIP全部檔案（index.html/version.json/lang/及原Google驗證檔），不覆蓋既有序號與交易設定。私人文件不需上傳。
+
+
+V3.6.9：上傳更新ZIP全部（index.html/version.json/lang/及原Google驗證檔）。保留既有序號與交易設定，不刪除網站其他檔案；私人開發文件與工具不需上傳。
+
+
+V3.7.0：上傳更新 ZIP 全部（index.html/version.json/Google驗證原檔）；保留原序號及交易設定、lang/、介紹頁及其他網站檔。私人資料夾不需上傳。

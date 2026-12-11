@@ -1,0 +1,5 @@
+UI first solve, hint, no intermediate asset write, replay, reload, gates PASS
+all 12 distinct solvable stages through actual UI; total rewards exact PASS
+random practice solvable, no reward PASS
+main failure rollback, mirror failure commit, invalid mask rejected PASS
+four locale switches, three widths PASS

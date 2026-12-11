@@ -443,5 +443,11 @@
   "樹果旅人": "Berry traveler",
   "樹果旅人：道路果樹每天可採集一次，回復果可使用或攜帶。": "Berry traveler: Pick road trees once per day. Use or equip a healing berry.",
   "樹果旅人贈送回復果 ×1！回復果可使用或讓夥伴攜帶。": "The berry traveler gave you 1 healing berry! Use it or let a companion hold it.",
-  "正式自動訓練新增自願背景運行（預設關閉、無離線補算）；第二道路新增樹果旅人一次性回復果。": "Optional regular background training (off by default, no offline catch-up); a one-time healing berry from the Route 2 traveler."
+  "正式自動訓練新增自願背景運行（預設關閉、無離線補算）；第二道路新增樹果旅人一次性回復果。": "Optional regular background training (off by default, no offline catch-up); a one-time healing berry from the Route 2 traveler.",
+  "有禮物": "Gift ready",
+  "返回原道路找訓練家領取。": "Return to the route and speak to the trainer to claim it.",
+  "我準備了一份禮物給你！": "I have a gift for you!",
+  "領取訓練家禮物": "Claim trainer gift",
+  "查看再次挑戰": "View rematch",
+  "已領取訓練家禮物": "Trainer gift claimed"
 }

@@ -654,5 +654,17 @@
   "旅人提示": "Traveler advice",
   "獲得萬用解藥 ×2！": "Received 2 universal antidotes!",
   "序號清單加入支援瀏覽器的跨分頁並行請求保護，保留單頁快取與退避。": "Serial catalog: optional cross-tab concurrency guard, retaining page cache and backoff.",
-  "翠沼鎮及雷鳴城旅人新增徽章里程碑補給，舊玩家可回訪領取。": "New badge milestone supplies from Marsh and Thunder travelers."
+  "翠沼鎮及雷鳴城旅人新增徽章里程碑補給，舊玩家可回訪領取。": "New badge milestone supplies from Marsh and Thunder travelers.",
+  "文字備份": "Text backup",
+  "貼上存檔": "Paste save",
+  "貼上完整加密存檔內容，確認後才會替換旅程。": "Paste the complete encrypted save. Your journey is replaced only after confirmation.",
+  "請複製完整內容並保存到自己的文字檔；不要公開分享存檔。": "Copy all text into a private text file. Do not share your save.",
+  "確認匯入": "Confirm import",
+  "全選文字": "Select all text",
+  "霧月旅人補給": "Mistmoon Traveler Supplies",
+  "取得六枚徽章後，可領取月影石 ×1。": "Earn six badges to receive Moon Stone ×1.",
+  "獲得月影石 ×1！": "Received Moon Stone ×1!",
+  "星砂旅人補給": "Starsand Traveler Supplies",
+  "取得七枚徽章後，可領取蜜心果 ×3。": "Earn seven badges to receive Bond Berry ×3.",
+  "獲得蜜心果 ×3！": "Received Bond Berry ×3!"
 }

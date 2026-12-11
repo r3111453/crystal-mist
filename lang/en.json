@@ -309,5 +309,18 @@
   "研究蛋已孵化，可回晨露村向青杉博士回報。": "The research egg has hatched. Return to Professor Aosugi in Morningdew Village to report.",
   "晨露村青杉博士有一份舊研究回訪補給。": "Professor Aosugi in Morningdew Village has supplies for a follow-up research visit.",
   "勝利獲得正常野怪經驗、努力值及親密度。": "Wins grant normal wild-battle EXP, effort values and friendship.",
-  "勝利獲得正常野怪經驗的20%（無條件捨去，每場最多20 EXP），無其他收益。": "Wins grant 20% of normal wild-battle EXP (rounded down, up to 20 EXP per battle); no other rewards."
+  "勝利獲得正常野怪經驗的20%（無條件捨去，每場最多20 EXP），無其他收益。": "Wins grant 20% of normal wild-battle EXP (rounded down, up to 20 EXP per battle); no other rewards.",
+  "捕捉教學": "Catching lesson",
+  "探險家：想看看我是怎麼捕捉怪物的嗎？": "Explorer: Want to see how I catch creatures?",
+  "示範不消耗道具、不取得怪物或經驗。": "The demonstration uses no real items and grants no creatures or EXP.",
+  "觀看捕捉示範": "Watch demonstration",
+  "道路情報": "Route information",
+  "稍後再看": "Maybe later",
+  "探險家：先找到野生怪物。血量充足時比較難捕捉。": "Explorer: First find a wild creature. Full HP makes it harder to catch.",
+  "探險家：先用招式降低 HP，但不要打倒牠。": "Explorer: Lower its HP with a move, but do not knock it out.",
+  "探險家：從戰鬥背包選擇捕捉球。睡眠等異常狀態也能提高成功率。": "Explorer: Select a capture ball from the battle bag. Status effects such as sleep also help.",
+  "探險家：這次示範捕捉成功了！實際捕捉仍有機率失敗，記得準備足夠的球。": "Explorer: The demonstration succeeded! Real attempts can fail, so bring enough balls.",
+  "完成示範": "Finish lesson",
+  "下一步": "Next",
+  "離開教學": "Leave lesson"
 }

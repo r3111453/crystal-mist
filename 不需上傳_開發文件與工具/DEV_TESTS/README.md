@@ -8,3 +8,6 @@ V3.6.1 測試腳本移至私人資料夾，根目錄路徑調整。test361.py �
 
 
 V3.6.2 新增 test362balance.py（需相鄰舊版晶霧旅程目錄 crystal-mist-v3.6.1/）及 test362real.py。362-*.log 為本次回歸。更新測試假設下一版 3.6.3。
+
+
+V3.6.3 test363.py：玩家貢獻與四語 UI、按需 DOM、基本寬度檢查，Playwright 模擬儲存與 fetch。

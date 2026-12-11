@@ -38,3 +38,8 @@ Discord：https://discord.gg/MJkVNzEaer
 ## V3.6.2 本輪交接
 - 玩家血染-牡丹蝦回報初始村右側野怪過強；暫按晨露村東側 r0 處理。`wildEncounter362` 共用手動及自動；西側 x<15 為 Lv.2–3、固定絨啾/栗團/蘑菇仔，東側 Lv.3–4 保留原時段怪物池。第一道路陸上野怪以 WeakMap 標示當次遭遇，限制 AI 使用前兩招，取消手動強制雨天；捕捉後不限制玩家招式。首次一般訓練家一隻 Lv.4、旅行對手兩隻 Lv.6–7；再戰不改。其餘路線、釣魚、遺跡、道館、存檔、活動及序號規則不改。
 - 測試見 TEST_REPORT.md，下一輪仍優先安全、多語及長時效能，新增新手至首道館難度曲線觀察。部署只需 index.html/version.json（從 V3.6.0 或更早更新仍須 lang/）。
+
+
+## V3.6.3 本輪交接
+- 工具列「玩家貢獻」為獨立非模態區塊，`contributions363()` 為人工審核公開清單（第一筆 feedback-001，血染-牡丹蝦，2026-12-11，V3.6.2 已實裝）；`renderContrib363()` 使用 textContent，關閉釋放 DOM，切換語言時若開啟則重建。未接 Discord API，僅原邀請連結。四語新增9個詞條；未調整遊戲規則、存檔 schema、序號或活動。
+- 每次玩家回饋同步更新私人 PLAYER_FEEDBACK.md 與可公開摘要；重視匿名、不得曝光漏洞細節，不因回饋發放競爭性資源。部署 index.html/version.json/lang/，不覆蓋 serials.json 或 trade-config.json。

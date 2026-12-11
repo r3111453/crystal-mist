@@ -1,0 +1,7 @@
+# 私人回歸測試
+Python 3、playwright、Chromium（腳本預設 /usr/bin/chromium）。逐個執行 python DEV_TESTS/test3511history.py 等。測試在副本使用模擬 localStorage、時間及測試鉤子，正式 HTML 不修改。歷史測試保留 CSP；其餘因測試鉤子移除 CSP，不能當作真實防作弊證明。部分測試有活動固定日期和版本斷言，下版更新時需調整。這次整理僅改路徑，未重新執行測試；log 為前次保留結果。不得部署此目錄。
+
+V3.6.0 已重跑 test3511update/reward/bg/history/checkpoint.py、test36.py、test36world.py、test36serial.py。舊測試名稱保留，更新其版本斷言；本輪 log 為 36-*.log。
+
+
+V3.6.1 測試腳本移至私人資料夾，根目錄路徑調整。test361.py 的基準需將 V3.6.0 原始碼另解壓到與 V3.6.1 根目錄同層 `crystal-mist-v3.6.0/`。用實際字典模擬 fetch；其餘詳細限制見 TEST_REPORT。361-*.log 為本輪執行結果；整理路徑後再驗證代表腳本。不可部署。

@@ -1,0 +1,8 @@
+language en title & toolbar, 3 widths PASS
+language ja title & toolbar, 3 widths PASS
+language zh-Hans title & toolbar, 3 widths PASS
+language zh-Hant title & toolbar, 3 widths PASS
+locale lazy request, preference written, failure keeps prior language; mocked fetch PASS
+crystal-mist-v3.6.0 6s replay {'loops': 38, 'frames': 7, 'task_ms': 85.53, 'script_ms': 13.27, 'heap_bytes': 4109960, 'valid': True}
+crystal-mist-v3.6.1 6s replay {'loops': 13, 'frames': 8, 'task_ms': 28.91, 'script_ms': 11.38, 'heap_bytes': 4375792, 'valid': True}
+face tests {'count': 6400, 'invalid': []}

@@ -1,0 +1,7 @@
+prerequisite and old story accessible PASS
+real menu and one turn, simulated victory, cap, reward and ledger PASS
+reload and replay no additional reward PASS
+main failure rolls back, mirror failure retains reward PASS
+shop purchase rollback/retry PASS
+tm purchase rollback/retry PASS
+three widths PASS

@@ -1,0 +1,6 @@
+晶霧旅程 V3.6.1｜小樹苗工作室
+
+既有網站更新：將 index.html、version.json、整個 lang/ 資料夾上傳 GitHub Pages 根目錄。不要覆蓋 serials.json 或 trade-config.json；不需替換 trade.html。
+第一次部署：根目錄的 index.html、version.json、trade.html、trade-config.json、serials.json、lang/；初始序號及交易設定為範本。
+整個「不需上傳_開發文件與工具」資料夾僅保留本機，不能上傳至公開網站。序號管理工具位於該資料夾。
+所有重要交接與規格、開發計畫、測試及舊紀錄均在該資料夾。遊戲設定與進度不因語言更換重置。

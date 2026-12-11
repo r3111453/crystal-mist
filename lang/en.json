@@ -325,5 +325,16 @@
   "離開教學": "Leave lesson",
   "每日免費60場，先領登入獎勵。": "60 free battles daily. Claim your login reward first.",
   "前往野外道路再開始；角色會自動尋怪及補給。": "Go to a wild route to start; your character finds creatures and visits healing stations automatically.",
-  "不需第一枚徽章即可使用每日免費場次。": "No first badge required for daily free battles."
+  "不需第一枚徽章即可使用每日免費場次。": "No first badge required for daily free battles.",
+  "問答進度調整": "Quiz progress adjustment",
+  "更換未解鎖題目": "Replace locked questions",
+  "略過補答，開始今日問答": "Skip recovery and start today’s quiz",
+  "舊題含尚未解鎖內容，可更換一次。已答對的題目與已領獎勵保留。": "Replace locked legacy questions once. Correct answers and rewards are retained.",
+  "可更換題數": "Questions eligible for replacement",
+  "正常範圍的錯題不重答；補答只發放尚未取得的差額。": "In-scope mistakes cannot be retried. Recovery only pays the missing reward.",
+  "依目前冒險進度抽選5題，不考尚未解鎖的內容。": "Five questions based on your current adventure progress. No locked content.",
+  "本次補答獎勵": "Recovery reward",
+  "尚未解鎖的內容，暫不顯示題目及答案。": "Locked content: question and answer hidden.",
+  "上一份問答補答完成": "Previous quiz recovery complete",
+  "可開始今日問答。": "You can start today’s quiz."
 }

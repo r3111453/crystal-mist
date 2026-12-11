@@ -189,5 +189,16 @@
   "已完成": "Completed",
   "晶霧聯盟": "Crystal Mist League",
   "天穹決戰": "Sky Summit finale",
-  "先取得冠軍資格，才能前往曜海地區。": "Become champion before visiting the eastern region."
+  "先取得冠軍資格，才能前往曜海地區。": "Become champion before visiting the eastern region.",
+  "樹果採摘紀錄": "Berry Harvest Log",
+  "今日已採摘": "Harvested today",
+  "可採摘": "Ready to harvest",
+  "時間未驗證": "Time not verified",
+  "今天的樹果已採完，台灣時間 00:00 刷新。": "Already harvested today. Resets at 00:00 Taiwan time.",
+  "採摘成功": "Harvested",
+  "每日台灣時間 00:00 刷新；每棵樹 2 顆，未採摘不累積。": "Resets daily at 00:00 Taiwan time; 2 per tree, no accumulation.",
+  "尚未探索有樹果的道路": "No berry roads explored yet",
+  "回復果": "Healing Berry",
+  "清心果": "Remedy Berry",
+  "蜜心果": "Bond Berry"
 }

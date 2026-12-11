@@ -26,3 +26,6 @@ V3.6.9：test369.py、test369update.py 為本版新增測試；369-*.log 為本�
 
 
 V3.7.0：test370.py、test370update.py 及 370-*.log，使用模擬儲存與導航，不是正式線上端到端。
+
+
+V3.7.1：test371.py、test371update.py、371-*.log，既有Chromium測試腳本；模擬時間與儲存，不是正式網站。

@@ -21,3 +21,7 @@ V3.5.1：新增活動序號與 Discord。首次部署請上傳 index.html、vers
 V3.5.2：修正自動訓練啟動流程。正式與免費模式皆在同一選單直接啟動，成功回地圖，失敗回地圖顯示原因。可從選單立即同步時間。更新只需 index.html、version.json，不要覆蓋已發布的 serials.json。
 
 V3.5.3：只需更新 index.html、version.json。保留已發布 serials.json。免費活動原始期限不變。安全政策腳本雜湊必須隨程式修改重新計算。
+
+V3.5.4：免費活動改累計有效訓練八小時；保留全站三天截止、既有場次及EXP。舊存檔以場次×10秒估計先前使用時間。只上傳 index.html、version.json，勿覆蓋 serials.json。
+
+V3.5.5：改善自動訓練結算與補給途中重載續訓，新增訓練即時進度；更新只覆蓋 index.html、version.json，勿覆蓋已發放序號的 serials.json。

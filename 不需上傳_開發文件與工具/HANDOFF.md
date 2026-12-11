@@ -49,3 +49,20 @@ Discord：https://discord.gg/MJkVNzEaer
 - 基於已核對 SHA-256 的 V3.6.3 完整 ZIP。新增 about.html/about-en.html/about-ja.html/about-zh-hans.html 四語靜態介紹與新手指南，sitemap.xml 五個 URL，遊戲首頁 canonical、description、OG 文字標籤；trade.html 加 noindex, follow。網站網址以 https://r3111453.github.io/crystal-mist/ 為準；未加專案目錄 robots.txt（僅網域根有效）。公開介紹頁無腳本、無圖片或其他外部資源。`about364` 工具列連結依 `locale361` 選語言，以新分頁開啟，未預載。修正 Enter/Space 被全局遊戲鍵盤攔截的工具列／更新紀錄按鈕。四語詞典各增一詞；未調整存檔或遊戲規則。
 - 更新包 index.html/version.json/trade.html/lang/、四個 about 頁與 sitemap.xml。不要覆蓋序號或交易配置。玩家公告只新增介紹與新手指南；SEO 技術留私人紀錄。
 - 測試：test364content.py 靜態內容及模擬語言／儲存測試成功；test364seo.py 為真正 HTTP 導航測試，環境 ERR_BLOCKED_BY_ADMINISTRATOR 未能執行完整流程。更新存檔閘門、背景續訓及世界尋路重跑通過。正式 SEO 收錄、手機耗電、長時間運行及完整遊戲翻譯待驗。下一輪優先安全稽核、難度銜接、動態多語、灰幕團及培育。
+
+## V3.6.5 本輪交接
+- 依 Discord 玩家血染-牡丹蝦 16:24 問「奇怪寶貝 沒有音效嗎？」：原 beep 預設關閉且不儲存偏好，新增 cue365/voice365，以原創 Web Audio 短音色提供確認、遭遇（依怪物 ID 固定音高）、攻擊、捕捉、戰鬥結果、補給、切換地圖、購買。自動戰鬥只在已提交的回放畫格與補給完成時發聲，不在模擬戰鬥中播放。單聲部、播完 suspend、背景靜音、關閉音效釋放 AudioContext；不新增常駐計時器、音檔、網路請求或喚醒鎖。預設開啟，首次聲音由瀏覽器手勢政策控制，偏好另存 crystalMist.sound365，不改遊戲存檔。未新增 BGM。
+- 玩家貢獻 feedback-002，公開暱稱沿用開發者轉述，未直接取得公開確認。四語補三個貢獻詞條。更新包 index.html/version.json/lang/；3.6.4 以前須補舊版網站檔。
+- Chromium 原生 AudioContext 狀態與模擬儲存/背景/校時，測試通過，非實際聆聽、手機電力或完整戰鬥驗收。下一步原創音樂按需評估、動態多語、灰幕團、安全稽核與長時效能。
+
+## V3.6.6 本輪交接
+- Discord 今夜-夜夜安哥【小安】16:44 回報技能不能改順序。`order366` 為選用的四槽排列（未設定視為原順序），不修改底層招式槽、PP、技能機或 Lv.12 解鎖；`detail`、`manualSlots`、`fightMenu` 依排列顯示，按鈕仍傳原槽索引。自動 AI 不改。`swapMoves366` 經 reward3510 原子提交，戰鬥、自動訓練、劇情回顧禁止。排列納入 projection342（只在存在時加獨立 key），valid 驗證四槽排列；舊版原始 ledger hash 不變。排序後的存檔勿直接降版至不支援該欄位的舊版，先保留更新前備份。
+- 玩家貢獻 feedback-003，暱稱為開發者轉述，未取得本人公開署名確認。三種非繁中語言新增八詞條（動態招式名仍未完整翻譯）。
+- Google Search Console HTML 驗證：使用者貼了驗證步驟但沒有附原始驗證檔/代碼，不製造假檔。收到 Google 原檔後置於網站根（GitHub Pages 此專案部署目錄），保留原名/內容；未來完整包及更新流程不得誤刪。驗證成功後提交 sitemap.xml。這次未操作 Search Console 或部署。
+- 更新包 index.html/version.json/lang/。測試詳見 TEST_REPORT.md。下一步原有安全、效能、多語、難度、灰幕團與培育計畫仍保留。
+
+## V3.6.7 本輪交接
+- 每日登入獎勵：領取 200G、捕捉球3、療傷藥2及60場免費正式訓練，入口旅程選單及訓練選單，手動領取，不強制彈窗。使用網路台灣日期，過午夜不累積，不補領錯過日期；原每日旅行補給獨立保留。`extra.login367={day,used}` 只在領取後存在，納入原資產歷程 extra 投影，不改舊檔雜湊。reward3510 原子發獎；validLogin367 限制計數 0–60。
+- 正式模式沿用 paid：免費場次先扣、不扣金幣，不需第一徽章；用完後仍需徽章，40G/場、每日付費30場，合計最多90場。正常經驗/努力值/親密度、原戰鬥安全路線、背景暫停及補給不變。獨立八小時活動維持原期限、計數、收益。autoFight32 同筆提交結果、費用或免費場次，故障回滾。
+- Google 原始驗證檔 google0f18e2f7c1f2e7e7.html 已收到，原樣放部署根，完整及更新 ZIP 皆含，日後永久保留。尚未執行網站部署或 Search Console 驗證。
+- 更新 index.html/version.json/lang/及原始Google驗證檔；不覆蓋序號及交易設定。測試見 TEST_REPORT.md。

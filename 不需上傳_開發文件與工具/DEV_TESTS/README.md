@@ -14,3 +14,7 @@ V3.6.3 test363.py：玩家貢獻與四語 UI、按需 DOM、基本寬度檢查�
 
 
 V3.6.4：test364content.py 為成功的靜態內容與四語模擬測試；test364seo.py 嘗試真實本機 HTTP（環境阻擋，非通過）。更新閘門測試下一版 3.6.5。364-*.log 為本輪重跑紀錄。
+
+V3.6.6: run test366.py, test366update.py, test365bg.py. Cross-version test366.py expects adjacent crystal-mist-v3.6.5/index.html, skips that specific check if absent. Test hooks are injected only in tests; never deploy DEV_TESTS.
+
+V3.6.7: test367.py, test365bg.py, test367update.py. Logs 367-*.log.

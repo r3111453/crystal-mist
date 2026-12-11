@@ -106,7 +106,7 @@
   "啟用八小時免費測試": "Activate 8-hour Trial",
   "繼續免費測試": "Resume Free Trial",
   "免費八小時測試": "8-hour Free Trial",
-  "正式訓練": "Standard Training",
+  "正式訓練": "Regular Training",
   "停止訓練": "Stop Training",
   "訓練已停止": "Training Stopped",
   "立即同步時間": "Sync Time Now",
@@ -152,5 +152,18 @@
   "Lv.12 解鎖": "Unlocks at Lv.12",
   "怪物招式無法排序": "Unable to reorder moves",
   "希望可以調整怪物技能的順序。": "Allow players to reorder monster moves.",
-  "新增招式排序，交換顯示位置並保留原招式、PP 與解鎖條件。": "Move order can be swapped while preserving moves, PP and unlock requirements."
+  "新增招式排序，交換顯示位置並保留原招式、PP 與解鎖條件。": "Move order can be swapped while preserving moves, PP and unlock requirements.",
+  "每日登入獎勵": "Daily Login Reward",
+  "領取每日登入獎勵": "Claim Daily Login Reward",
+  "每日補給：200G、捕捉球 ×3、療傷藥 ×2、免費正式訓練 60 場。": "Daily supplies: 200G, 3 capture balls, 2 potions, 60 free regular training battles.",
+  "免費場次每日重置、不累積；首次徽章前亦可使用。": "Free battles reset daily, do not roll over, and are available before the first badge.",
+  "免費場次優先，付費訓練及八小時測試分開計算。": "Free battles are used first; paid training and the eight-hour test are separate.",
+  "今日日期": "Today",
+  "免費剩餘": "Free left",
+  "付費": "Paid",
+  "場": "battle",
+  "每日登入領取免費場次，優先使用。": "Claim free battles from the daily login reward; they are used first.",
+  "今日已領取": "Claimed today",
+  "可以領取": "Available to claim",
+  "請先領取每日登入獎勵，付費訓練需第一枚徽章": "Claim your daily login reward first. Paid training requires the first badge."
 }

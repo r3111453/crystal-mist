@@ -1,0 +1,6 @@
+PAID healing route retained and zero hidden loop runs
+FREE paused mid-combat, resumes next frame, no second settlement
+CLOCK delay >20s waits, no background budget debit, reconnect resumes
+CAMPAIGN expired while hidden stops without extra battle
+Manual stop never restarts
+BFCache event and storage conflict cancellation

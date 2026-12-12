@@ -1212,5 +1212,11 @@
   "端午節": "Dragon Boat Festival",
   "七夕": "Qixi Festival",
   "中秋節": "Mid-Autumn Festival",
-  "母親節": "Mother’s Day"
+  "母親節": "Mother’s Day",
+  "凝視封鎖": "Binding Gaze",
+  "對手無須封鎖逃跑。": "This opponent does not need to be trapped.",
+  "對手無法逃離！": "The opponent cannot flee!",
+  "對手暫時無法逃離。": "The opponent cannot flee for now.",
+  "對手先行動！": "The opponent acts first!",
+  "遊走的傳說夥伴出現了！牠可能在輪到自己行動時逃離。": "A roaming legendary appeared! It may flee when its turn comes."
 }

@@ -1061,5 +1061,13 @@
   "訊號塔已恢復正常廣播，城鎮秩序逐步恢復。": "Normal broadcasts have resumed; town life is returning to normal.",
   "台長已獲救，調查員正前往控制室。": "The director is safe; investigators are heading to the control room.",
   "冒牌台長已被揭穿，台長救援行動進行中。": "The impostor has been exposed; the rescue is underway.",
-  "訊號塔遭灰幕團占領，請留意城鎮調查員消息。": "Greyveil has occupied the Signal Tower. Watch for updates from the town investigator."
+  "訊號塔遭灰幕團占領，請留意城鎮調查員消息。": "Greyveil has occupied the Signal Tower. Watch for updates from the town investigator.",
+  "學習裝置": "Learning Device",
+  "學習裝置：攜帶且未倒下的隊伍夥伴平分一半經驗；不消耗。": "Learning Device: conscious party holders share half the experience; reusable.",
+  "研究助手：感謝你完成港口調查！獲得學習裝置 ×1。": "Research aide: Thanks for completing the harbor investigation! Received Learning Device ×1.",
+  "研究助手・學習裝置": "Research aide · Learning Device",
+  "攜帶學習裝置的隊伍夥伴，即使未出戰也可分得經驗。": "Party members holding a Learning Device can earn experience without entering battle.",
+  "領取學習裝置": "Claim Learning Device",
+  "原有研究委託": "Previous research requests",
+  "晨露村研究助手備有學習裝置，可回訪領取。": "The Dawn Village research aide has a Learning Device for you."
 }

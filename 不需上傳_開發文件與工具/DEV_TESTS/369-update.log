@@ -1,8 +1,0 @@
-navigation gate and simulated localStorage persisted latest unsaved position/steps, mirror equal PASS
-main failure blocks navigation instruction; retry succeeds PASS
-mirror failure blocks navigation instruction; retry succeeds PASS
-title with missing mirror repaired PASS
-storage conflict blocked PASS
-battle blocked PASS
-preview blocked PASS
-synthetic click blocked, empty title update allowed PASS

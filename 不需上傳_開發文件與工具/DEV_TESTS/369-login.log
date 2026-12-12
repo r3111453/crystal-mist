@@ -1,6 +1,0 @@
-actual UI daily claim, duplicate rejection, encrypted reload PASS
-no badge free normal battle, no fee, independent test, visible playback PASS
-last free battle, paid fallback and cap PASS
-midnight reset, clock rollback and unavailable clock PASS
-claim main failure rollback, mirror failure commit, invalid counter rejected PASS
-free battle failed write rolls back quota and assets PASS

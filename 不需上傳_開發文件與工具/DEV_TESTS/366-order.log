@@ -1,4 +1,0 @@
-UI swap, persistent order, PP/custom/lock preserved, manual and battle ordering PASS False
-UI swap, persistent order, PP/custom/lock preserved, manual and battle ordering PASS True
-main failure rollback, mirror failure preserves commit, malformed order rejected PASS
-actual V3.6.5 encrypted save migration PASS

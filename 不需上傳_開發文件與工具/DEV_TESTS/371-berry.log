@@ -1,6 +1,0 @@
-adventure clock change does not reset harvest PASS
-ripe/empty pixels, harvest x2, same-day duplicate and reload PASS
-midnight refresh, backwards date, unverified time PASS
-harvest main failure rollback, mirror failure preserves commit PASS
-all three fruit uses rollback, retry, reload PASS
-visited-only journal and three viewport overflow checks PASS

@@ -1,9 +1,0 @@
-shiny palette renders and species stays frozen PASS {'k': 289, 'unchanged': True, 'frozen': True}
-每日補給 rollback, retry, no double claim PASS
-完成 4 座道館 rollback, retry, no double claim PASS
-mirror failure no duplicate daily reward PASS
-egg purchase rollback retry PASS
-egg hatch party rollback, retry, no duplicate, progress UI PASS
-egg hatch box rollback, retry, no duplicate, progress UI PASS
-harvest same-day duplicate blocked PASS
-weekly same-day duplicate blocked PASS

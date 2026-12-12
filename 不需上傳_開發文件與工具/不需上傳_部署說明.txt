@@ -1,7 +1,0 @@
-晶霧旅程 V4.2.8 部署
-1. 先匯出加密存檔，保留更新前備份。
-2. 已有網站：解壓 update ZIP，一次 Commit index.html、version.json、lang/en.json、lang/ja.json、lang/zh-Hans.json。不要覆蓋已發佈 serials.json、trade-config.json、Google 驗證、SEO、README。
-3. 新站：解壓 public ZIP，上傳全部16個網站檔；不是把ZIP檔本身上傳。完整開發包的「不需上傳_開發文件與工具」不得上傳公開站。
-4. 網址 https://r3111453.github.io/crystal-mist/；實際 GitHub 部署及 Search Console 驗證由站長執行。部署後測 HTTPS 校時、版本通知、存檔、語言與日常活動。
-5. 序號：離線 serial-manager.html 匯入網站現有 serials.json，再新增活動、固定ID及獎勵，匯出並只更新 serials.json；不可改已發放活動ID，不能保證跨存檔或全球限量。交易目前只展示。
-6. 新地圖存檔不要降版。發現損壞先保留主檔及外部備份，不直接覆蓋。歷史部署說明在舊版本私人 ZIP。

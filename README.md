@@ -8,7 +8,7 @@
 
 免安裝，在支援 JavaScript 的瀏覽器開啟即可遊玩。電腦與手機皆有操作介面。
 
-[![晶霧旅程實際遊戲畫面：主角在風鈴鎮探索](assets/preview.png)](https://r3111453.github.io/crystal-mist/)
+[![晶霧旅程實際遊戲畫面：主角與城鎮居民](assets/preview.png)](https://r3111453.github.io/crystal-mist/)
 
 ## 遊戲特色
 

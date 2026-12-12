@@ -1002,5 +1002,11 @@
   "戰鬥強化商店": "Battle Boost Shop",
   "僅在戰鬥中使用；換下或戰鬥結束失效。": "Battle only; expires on switching or battle end.",
   "使用會消耗一個道具及一回合。": "Uses one item and one turn.",
-  "確認使用": "Confirm use"
+  "確認使用": "Confirm use",
+  "生命精華": "Vital Essence",
+  "力量精華": "Power Essence",
+  "守護精華": "Guard Essence",
+  "永久能力補給": "Permanent Growth",
+  "永久能力商店": "Growth Shop",
+  "每次努力值最多 +10；道具只能提升至單項 100，總上限 510 不變。": "Up to +10 effort per use; item cap 100 per stat, total cap 510."
 }

@@ -1054,5 +1054,12 @@
   "訊號塔恢復正常廣播。獲得 2200G。": "Broadcast restored. Received 2200G.",
   "開關 1": "Switch 1",
   "開關 2": "Switch 2",
-  "開關 3": "Switch 3"
+  "開關 3": "Switch 3",
+  "背景音樂：開": "Music: On",
+  "背景音樂：關": "Music: Off",
+  "訊號塔快訊": "Tower bulletin",
+  "訊號塔已恢復正常廣播，城鎮秩序逐步恢復。": "Normal broadcasts have resumed; town life is returning to normal.",
+  "台長已獲救，調查員正前往控制室。": "The director is safe; investigators are heading to the control room.",
+  "冒牌台長已被揭穿，台長救援行動進行中。": "The impostor has been exposed; the rescue is underway.",
+  "訊號塔遭灰幕團占領，請留意城鎮調查員消息。": "Greyveil has occupied the Signal Tower. Watch for updates from the town investigator."
 }

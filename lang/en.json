@@ -1008,5 +1008,16 @@
   "守護精華": "Guard Essence",
   "永久能力補給": "Permanent Growth",
   "永久能力商店": "Growth Shop",
-  "每次努力值最多 +10；道具只能提升至單項 100，總上限 510 不變。": "Up to +10 effort per use; item cap 100 per stat, total cap 510."
+  "每次努力值最多 +10；道具只能提升至單項 100，總上限 510 不變。": "Up to +10 effort per use; item cap 100 per stat, total cap 510.",
+  "靈能晶露": "PP Essence",
+  "靈息果": "Spirit Berry",
+  "招式 PP 上限強化": "Raise Move PP",
+  "招式 PP 商店": "Move PP Shop",
+  "選擇要強化的招式": "Choose a move to upgrade",
+  "每次增加基礎 PP 的 20%（向下取整），每招最多三次。": "Adds 20% of base PP (rounded down), up to three times per move.",
+  "替換此招式會清除其強化。": "Replacing this move removes its upgrades.",
+  "單一招式回復 5 PP": "Restore 5 PP to one move",
+  "靈息果：招式 PP 耗盡時自動回復 5 PP 並消耗。": "Spirit Berry: consumed to restore 5 PP when a move runs out.",
+  "每日台灣時間 00:00 刷新；依果樹種類採集，未採摘不累積。": "Resets daily at 00:00 Taiwan time; yield varies by tree, with no carryover.",
+  "每日可採摘一次，台灣時間 00:00 刷新。一般果樹 2 顆，靈息果樹 1 顆。": "Harvest once daily; resets at 00:00 Taiwan time. Regular trees: 2; Spirit Berry trees: 1."
 }

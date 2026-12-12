@@ -1,19 +1,7 @@
-晶霧旅程 V3.6.4｜小樹苗工作室
-
-既有網站更新：解壓 update ZIP，將全部檔案上傳 GitHub Pages 專案原目錄（index.html、version.json、trade.html、lang/、about.html、about-en.html、about-ja.html、about-zh-hans.html、sitemap.xml）。不要覆蓋 serials.json 或 trade-config.json。先匯出存檔備份。
-第一次部署：上傳完整 ZIP 根目錄的網站檔案與 lang/，序號、交易設定為空範本。不可上傳「不需上傳_開發文件與工具」整個資料夾。
-正式部署後確認遊戲與四個介紹頁正常，再在 Google Search Console 驗證網址前置字元資源 https://r3111453.github.io/crystal-mist/ ，提交 https://r3111453.github.io/crystal-mist/sitemap.xml 。不要使用其他網站的驗證碼。robots.txt 只有 https://r3111453.github.io/robots.txt 才是該網域的有效位置，本專案不擅自更動；無需額外建立子目錄 robots.txt。
-
-V3.6.5 既有 V3.6.4 網站：上傳更新 ZIP 內 index.html、version.json、lang/。更早版本需補齊四語介紹頁/sitemap/trade.html 等完整包網站檔。不要覆蓋已設定的 serials.json 或 trade-config.json。不要上傳私人開發資料夾。
-
-V3.6.6 更新：上傳 update ZIP 全部（index.html/version.json/lang/）。勿刪除既有網站其他檔案。Google Search Console 的 HTML 驗證檔請由 Google 下載，原名、原內容放在 index.html 同一部署目錄；確認可直接開啟後按驗證，即使成功也保留。更新包未包含驗證檔（尚未收到），勿以自製檔替代。不要覆蓋正式 serials.json、trade-config.json 或既有驗證檔。
-
-V3.6.7：上傳 update ZIP 全部（index.html/version.json/lang/google0f18e2f7c1f2e7e7.html）。Google 原檔已提供，無需另造；確認部署網址可直接開啟，然後在 Search Console 按驗證，成功後提交 sitemap.xml，永久保留此驗證檔。勿覆蓋正式序號、交易設定。
-
-V3.6.8：上傳更新ZIP全部檔案（index.html/version.json/lang/及原Google驗證檔），不覆蓋既有序號與交易設定。私人文件不需上傳。
-
-
-V3.6.9：上傳更新ZIP全部（index.html/version.json/lang/及原Google驗證檔）。保留既有序號與交易設定，不刪除網站其他檔案；私人開發文件與工具不需上傳。
-
-
-V3.7.0：上傳更新 ZIP 全部（index.html/version.json/Google驗證原檔）；保留原序號及交易設定、lang/、介紹頁及其他網站檔。私人資料夾不需上傳。
+晶霧旅程 V4.2.8 部署
+1. 先匯出加密存檔，保留更新前備份。
+2. 已有網站：解壓 update ZIP，一次 Commit index.html、version.json、lang/en.json、lang/ja.json、lang/zh-Hans.json。不要覆蓋已發佈 serials.json、trade-config.json、Google 驗證、SEO、README。
+3. 新站：解壓 public ZIP，上傳全部16個網站檔；不是把ZIP檔本身上傳。完整開發包的「不需上傳_開發文件與工具」不得上傳公開站。
+4. 網址 https://r3111453.github.io/crystal-mist/；實際 GitHub 部署及 Search Console 驗證由站長執行。部署後測 HTTPS 校時、版本通知、存檔、語言與日常活動。
+5. 序號：離線 serial-manager.html 匯入網站現有 serials.json，再新增活動、固定ID及獎勵，匯出並只更新 serials.json；不可改已發放活動ID，不能保證跨存檔或全球限量。交易目前只展示。
+6. 新地圖存檔不要降版。發現損壞先保留主檔及外部備份，不直接覆蓋。歷史部署說明在舊版本私人 ZIP。

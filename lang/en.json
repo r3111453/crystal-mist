@@ -1656,5 +1656,8 @@
   "放生不可復原，不會獲得獎勵。建議先備份存檔。": "Releasing cannot be undone and gives no reward. Back up your save first.",
   "沒有符合安全整理條件的夥伴。": "No companions meet the safe cleanup criteria.",
   "確認放生": "Confirm release",
-  "已騰出一個寄存位置。": "One storage slot is now free."
+  "已騰出一個寄存位置。": "One storage slot is now free.",
+  "面向水面，按 Z／Enter（手機 A）直接釣魚。": "Face water and press Z / Enter (A on mobile) to fish directly.",
+  "再釣一次": "Fish again",
+  "Z／Enter 或 A：釣魚": "Z / Enter or A: Fish"
 }

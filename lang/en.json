@@ -2119,5 +2119,13 @@
   "進階試煉成就": "Advanced Trial Achievements",
   "依既有旅程紀錄計算。獎勵各限領取一次，沒有期限。": "Based on your existing journey records. Each reward can be claimed once, with no deadline.",
   "里程碑": "Milestone",
-  "新增通關後的旅程成就，依圖鑑、戰鬥塔及進階試煉進度領取一次性獎勵。": "Added postgame journey achievements with one-time rewards for guide collection, Battle Tower progress, and advanced trials."
+  "新增通關後的旅程成就，依圖鑑、戰鬥塔及進階試煉進度領取一次性獎勵。": "Added postgame journey achievements with one-time rewards for guide collection, Battle Tower progress, and advanced trials.",
+  "更新網站圖示與分享預覽圖，改用《晶霧旅程》原創晶霧主視覺與晶石徽章。": "Updated the site icon and link preview with Crystal Mist artwork and a crystal emblem.",
+  "修正網站安全政策與版本資訊，確保遊戲正常載入；網站品牌圖片與遊戲繪圖分離。": "Fixed the site security policy and version information so the game can load correctly. Website branding remains separate from in-game graphics.",
+  "城鎮探索成就": "Town Exploration",
+  "道路探索成就": "Route Exploration",
+  "已達成成就": "Achievements earned",
+  "已領取獎勵": "Rewards claimed",
+  "待領取獎勵": "Rewards available",
+  "分享預覽圖改為實際遊戲畫面，旅程成就新增達成與領取進度總覽。": "The link preview now uses a gameplay screenshot. Journey Achievements shows earned milestones and reward progress."
 }

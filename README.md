@@ -10,7 +10,7 @@
 
 首次開啟預設依瀏覽器語言偏好選擇繁體中文、简体中文、English 或日本語；可在標題直接手動切換或選擇 Auto / 自動。既有手動設定優先，不需地理位置權限。其他語言以英文預覽為備援；部分劇情與名稱仍為繁中。
 
-[![晶霧旅程實際遊戲畫面：主角與城鎮居民](assets/preview.png)](https://r3111453.github.io/crystal-mist/)
+[![晶霧旅程實際遊戲畫面：晨露村居民交談](assets/preview.png)](https://r3111453.github.io/crystal-mist/)
 
 ## 獎勵與訓練介面
 
@@ -124,3 +124,7 @@ Crystal Mist is a free retro pixel-art browser RPG featuring monster collecting,
 本作為獨立開發的怪物收集 RPG，並非其他遊戲品牌的官方作品、授權續作或重製版。Discord、Chatango、Tally 為外部服務，使用時適用各服務自身條款。此說明不是第三方授權證明。
 
 - V4.12.49：更新網站圖示與社群分享預覽圖，改為《晶霧旅程》原創晶霧主視覺與晶石徽章。
+
+- V4.12.50：修正網站安全政策與版本資訊，確保遊戲正常載入；網站品牌圖片與遊戲繪圖分離。
+
+- V4.12.53：調整網站分享預覽圖，改用更清楚的實際遊戲畫面，呈現 NPC 交談與夥伴散步。

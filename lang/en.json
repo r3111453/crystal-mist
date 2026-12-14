@@ -2131,5 +2131,11 @@
   "第三方 Chatango 聊天室；收合不會中斷連線，目前不支援遊戲內未讀訊息通知。請勿分享存檔、密碼或個人資料。": "Third-party Chatango chat. Collapsing the panel does not disconnect it. Unread-message notifications are not currently supported in the game. Never share save files, passwords or personal information.",
   "顯示全部成就": "Show all achievements",
   "僅顯示待領取成就": "Show claimable achievements only",
-  "目前沒有待領取的成就獎勵。": "No achievement rewards are available to claim."
+  "目前沒有待領取的成就獎勵。": "No achievement rewards are available to claim.",
+  "Chatango｜收合保持連線，無未讀通知。請勿分享存檔、密碼或個人資料。": "Chatango | Stays connected when collapsed. No unread alerts. Never share save files, passwords or personal information.",
+  "暱稱若不支援中文，請使用英文字母或數字。": "If Chinese nicknames are unavailable, use Latin letters or digits.",
+  "收合": "Collapse",
+  "中斷連線": "Disconnect",
+  "另開聊天室": "Open chat in new tab",
+  "尚需": "Remaining"
 }

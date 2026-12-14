@@ -2171,5 +2171,16 @@
   "保留同種中個體值合計最高者": "Highest IV total among remaining companions of this species",
   "繼續確認": "Continue to confirmation",
   "再次確認放生": "Confirm release again",
-  "此夥伴可能已投入養成資源，或具有較高等級或部分個體值。放生不會轉移養成成果。": "This companion may have training investments, a higher level or higher individual IVs. Training progress will not transfer."
+  "此夥伴可能已投入養成資源，或具有較高等級或部分個體值。放生不會轉移養成成果。": "This companion may have training investments, a higher level or higher individual IVs. Training progress will not transfer.",
+  "培育建議": "Training guide",
+  "個體值優先": "Prioritize IV total",
+  "體力優先": "Prioritize HP",
+  "攻擊優先": "Prioritize Attack",
+  "防禦優先": "Prioritize Defense",
+  "比較全部持有夥伴": "Compare all companions",
+  "僅比較隊伍": "Compare party only",
+  "同種最高個體值合計": "Highest IV total of this species",
+  "先比較個體值，再依隊伍需求選擇體力、攻擊或防禦。": "Compare IVs, then prioritize HP, Attack or Defense according to your team’s needs.",
+  "以下能力為目前形態 Lv.100、未計努力值的參考，不含未來進化、招式及屬性相剋。": "Stats shown are estimates for the current form at Lv.100 with zero EVs; future evolution, moves and type matchups are excluded.",
+  "總努力值": "Total EVs"
 }

@@ -2141,5 +2141,7 @@
   "Chatango｜自動連線，無未讀通知。請勿分享存檔、密碼或個人資料。": "Chatango | Connects automatically. No unread alerts. Never share save files, passwords or personal information.",
   "官方公告": "Official Announcements",
   "官方公告（未讀）": "Official Announcement (Unread)",
-  "標為已讀": "Mark as Read"
+  "標為已讀": "Mark as Read",
+  "Chatango｜無未讀通知。請勿分享存檔、密碼或個資。": "Chatango | No unread alerts. Never share saves, passwords or personal data.",
+  "中文暱稱若無法使用，請改用英數字元。": "If Chinese nicknames fail, use Latin letters or digits."
 }

@@ -2138,5 +2138,8 @@
   "中斷連線": "Disconnect",
   "另開聊天室": "Open chat in new tab",
   "尚需": "Remaining",
-  "Chatango｜自動連線，無未讀通知。請勿分享存檔、密碼或個人資料。": "Chatango | Connects automatically. No unread alerts. Never share save files, passwords or personal information."
+  "Chatango｜自動連線，無未讀通知。請勿分享存檔、密碼或個人資料。": "Chatango | Connects automatically. No unread alerts. Never share save files, passwords or personal information.",
+  "官方公告": "Official Announcements",
+  "官方公告（未讀）": "Official Announcement (Unread)",
+  "標為已讀": "Mark as Read"
 }

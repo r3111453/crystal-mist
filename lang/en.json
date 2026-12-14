@@ -2401,5 +2401,22 @@
   "尚需再戰勝利": "Rematch wins needed",
   "累積再戰禮物": "Rematch milestone gift",
   "累積再戰可獲得禮物": "Win rematches to earn a milestone gift.",
-  "按 1～6 選擇出戰夥伴。": "Press 1–6 to switch companions."
+  "按 1～6 選擇出戰夥伴。": "Press 1–6 to switch companions.",
+  "出戰中": "Active",
+  "已倒下": "Fainted",
+  "有效": "Effective",
+  "正常": "Normal",
+  "中毒": "Poisoned",
+  "灼傷": "Burned",
+  "麻痺": "Paralyzed",
+  "睡眠": "Asleep",
+  "冰凍": "Frozen",
+  "草": "Grass",
+  "火": "Fire",
+  "水": "Water",
+  "電": "Electric",
+  "岩": "Rock",
+  "影": "Shadow",
+  "光": "Light",
+  "普通": "Normal"
 }

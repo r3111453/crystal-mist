@@ -2433,5 +2433,11 @@
   "待開放區域": "Upcoming areas",
   "整備調查員": "Surveyor",
   "調查員：前方仍在整備，請先享受目前已開放的旅程。": "Surveyor: The route ahead is still being prepared. Enjoy the areas already open for now.",
-  "曦風林徑北側的新路線已開放。": "The new route north of the forest trail is now open."
+  "曦風林徑北側的新路線已開放。": "The new route north of the forest trail is now open.",
+  "已預留的離線訓練固定原訓練地點；同一道路移動後仍可閒置續算，離開道路暫停。隊伍、資源與重要進度衝突保護及舊計畫相容保留。": "Reserved offline training keeps its original location. Walking on the same route no longer invalidates it; leaving the route pauses it. Party, resource and progress safeguards and older plans are retained.",
+  "請返回原訓練道路，待結算時數仍保留。": "Return to the original training route. Pending minutes are retained.",
+  "已預留的訓練使用原地點；同一道路可移動，隊伍、資源及重要進度變動仍須保護。": "Reserved training uses its original location. You may walk on the same route; party, resource and important progress changes remain protected.",
+  "原訓練道路閒置時自動小批續算；離開道路、操作或戰鬥時暫停。": "Small batches resume while idle on the original route; leaving, operating menus or battling pauses them.",
+  "隊伍、資源或進度已變動；待結算時數保留，可取消退回未使用時數。": "Party, resources or progress changed. Pending minutes are retained; cancel to return unused minutes.",
+  "原訓練位置暫不安全，待結算時數仍保留。": "The original training location is temporarily unsafe. Pending minutes are retained."
 }

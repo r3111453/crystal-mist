@@ -2211,5 +2211,8 @@
   "綠意日": "Greenery gathering",
   "月光市集": "Moonlight market",
   "旅人補給": "Traveler supplies",
-  "獲得": "Received"
+  "獲得": "Received",
+  "必要更新": "Required update",
+  "稍後提醒": "Remind me later",
+  "此更新涉及玩家權益，建議儘快儲存並更新。可先完成目前操作，不會自動重新載入。": "This update protects player progress or rewards. Please save and update soon. You can finish what you are doing; the game will not reload automatically."
 }

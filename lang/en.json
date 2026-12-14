@@ -2394,5 +2394,6 @@
   "可關閉網頁；返回後同步時間並在閒置時自動結算。": "You may close the game; on return, sync time and settle automatically while idle.",
   "加密及雙份核對": "Encrypted and verified copies",
   "上次確認儲存": "Last verified save",
-  "主存檔成功，但最新備份寫入失敗，請匯出備份。": "Main save verified, but latest backup failed. Export a backup."
+  "主存檔成功，但最新備份寫入失敗，請匯出備份。": "Main save verified, but latest backup failed. Export a backup.",
+  "按 1～4 選擇招式。": "Press 1–4 to select a move."
 }

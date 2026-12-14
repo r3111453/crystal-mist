@@ -2388,5 +2388,8 @@
   "每次勝利後走 120 步可再次挑戰；所有符合資格的再戰邀約均會保留，來電分次提醒，無須立即處理。": "After each victory, walk 120 steps to rematch. All eligible invitations are kept; calls arrive separately and need no immediate response.",
   "再戰後有禮物": "Gift after rematch",
   "再戰勝利金幣": "Rematch victory gold",
-  "再戰勝利可獲得金幣": "Win the rematch to earn gold."
+  "再戰勝利可獲得金幣": "Win the rematch to earn gold.",
+  "返回遊戲後，安全草地閒置且進度未變動時自動小批結算；移動或戰鬥時暫停。": "After returning, small batches settle automatically while idle on safe grass with unchanged progress; pauses during movement or battles.",
+  "登記後請勿繼續冒險或變更隊伍；返回遊戲後可在安全草地閒置時自動結算，亦可手動結算。": "After registering, do not continue adventuring or change your party. On return, settle automatically while idle on safe grass, or settle manually.",
+  "可關閉網頁；返回後同步時間並在閒置時自動結算。": "You may close the game; on return, sync time and settle automatically while idle."
 }

@@ -2163,5 +2163,13 @@
   "金幣不足": "Not enough gold",
   "培育結果依原本種類決定，稀有外觀不保證繼承。": "The hatchling species follows its original lineage. Rare appearances are not guaranteed to be inherited.",
   "選擇隊伍中一位夥伴，支付 500 金幣培育一顆蛋。原夥伴不會離隊。": "Choose a companion in your party and pay 500 G for an egg. Your companion stays with you.",
-  "獲得一顆蛋！走路 160 步即可孵化。": "You received an egg! Walk 160 steps to hatch it."
+  "獲得一顆蛋！走路 160 步即可孵化。": "You received an egg! Walk 160 steps to hatch it.",
+  "已養成的普通重複夥伴也可整理；異色、傳說、特殊標記、攜帶道具及最後一隻同種夥伴受保護。": "Trained ordinary duplicates may also be released. Rare-color, legendary, specially marked, item-holding and last-of-species companions are protected.",
+  "需再次確認": "Extra confirmation required",
+  "合計": "Total",
+  "預計放生": "Release candidate",
+  "保留同種中個體值合計最高者": "Highest IV total among remaining companions of this species",
+  "繼續確認": "Continue to confirmation",
+  "再次確認放生": "Confirm release again",
+  "此夥伴可能已投入養成資源，或具有較高等級或部分個體值。放生不會轉移養成成果。": "This companion may have training investments, a higher level or higher individual IVs. Training progress will not transfer."
 }

@@ -2418,5 +2418,13 @@
   "岩": "Rock",
   "影": "Shadow",
   "光": "Light",
-  "普通": "Normal"
+  "普通": "Normal",
+  "目前狀態": "Current status",
+  "已開啟": "Enabled",
+  "已關閉": "Disabled",
+  "按下以關閉": "Press to turn off",
+  "按下以開啟": "Press to turn on",
+  "自動購物已關閉；分類設定會保留，目前不會自動購買。": "Auto-shopping is off. Category preferences are saved; no automatic purchases will occur.",
+  "沒有啟用任何購物分類，目前不會自動購買。": "No shopping categories are enabled. No automatic purchases will occur.",
+  "自動購物已開啟；只會購買已開啟分類的合資格商品。": "Auto-shopping is on. Only eligible items in enabled categories may be purchased."
 }

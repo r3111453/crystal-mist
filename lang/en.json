@@ -2607,5 +2607,13 @@
   "恢復引航台": "Restore beacon",
   "引航台已恢復": "Beacon restored",
   "從曦風林徑北側前往霧谷，探索舊巡護路線。": "Head north from Aurora Forest Trail into Mist Ravine and explore the old patrol trail.",
-  "曦風林徑北側開放曦風霧谷：探索舊巡護路線、解讀引航訊號、恢復引航台及永久捷徑。": "Aurora Mist Ravine opens north of the forest: explore old patrol trails, decode beacon signals, restore the beacon and unlock a permanent shortcut."
+  "曦風林徑北側開放曦風霧谷：探索舊巡護路線、解讀引航訊號、恢復引航台及永久捷徑。": "Aurora Mist Ravine opens north of the forest: explore old patrol trails, decode beacon signals, restore the beacon and unlock a permanent shortcut.",
+  "恢復舊離線登記": "Restore legacy offline registration",
+  "修正離線訓練登記位置與校時流程；舊登記有完整資產歷程且符合安全條件時可恢復原時間，不重複補發。": "Fix offline registration location and time verification; eligible legacy registrations with intact asset history can recover their original start time without duplicate rewards.",
+  "舊登記的資產歷程完整，可嘗試核對原位置及時間，不會重複領取。": "The legacy asset history is intact. You can try to verify the original location and start time without duplicate rewards.",
+  "無法核對原登記位置；未使用時數保留，可取消後重新登記。": "Could not verify the original location. Unused minutes are retained; cancel and register again.",
+  "舊登記可嘗試恢復原位置及時間。": "Try restoring the original location and time.",
+  "訓練固定使用原登記位置；同一道路可移動，隊伍、資源及重要進度變動仍須保護。": "Training uses the original registered location. Moving on the same route is allowed; party, assets and major progress remain protected.",
+  "新登記後可在同一道路移動；請勿變更隊伍、資源或重要進度。返回遊戲後可自動或手動結算。": "After a new registration, you may move on the same route. Do not change your party, assets or major progress. Settle automatically or manually on return.",
+  "離線訓練需要無快取校時回應": "Offline training requires an uncached time response."
 }

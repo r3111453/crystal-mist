@@ -2476,5 +2476,17 @@
   "不必在節日當天登入。每種節日保留最近一次贈禮，不重複發放；旅程開始前的贈禮不計入。": "No need to log in on the holiday. The latest gift for each holiday is retained, without duplicate rewards; gifts before your adventure began are excluded.",
   "水量試煉已完成": "Water trial complete",
   "新版水量試煉可補體驗": "New water trial available to revisit",
-  "水量試煉尚未完成": "Water trial incomplete"
+  "水量試煉尚未完成": "Water trial incomplete",
+  "查看上次離線訓練結果": "View last offline training result",
+  "尚有待結算場次": "More battles awaiting settlement",
+  "已達單次場次上限": "Session battle limit reached",
+  "本次可用時間已結算": "Available session time settled",
+  "戰鬥未獲勝，已安全停止": "Stopped safely after an unsuccessful battle",
+  "HP／PP或安全補給不足，已安全停止": "Stopped safely: insufficient HP/PP or safe recovery",
+  "已取消剩餘訓練": "Remaining training cancelled",
+  "舊版已結算場次計入總數；經驗、等級與補給只統計本版記錄的批次。": "Previously settled battles are included in totals; XP, levels and recovery include only batches recorded by this version.",
+  "個體值（每項 0–31）": "Individual values (0–31 each)",
+  "待結算離線訓練期間保留原個體值；此處顯示等價轉換預覽。": "Original IVs are retained while offline training is pending. Equivalent conversion preview shown.",
+  "六項個體值獨立計算；舊版夥伴等價轉換，原能力不變。現行培育經驗暫保留，不重複加成。": "Six independent IVs. Legacy companions convert without changing existing stats. Current training experience is retained without double bonuses.",
+  "離線訓練結算修正：保存累計結果、返回提示與可回看紀錄，顯示場次及停止原因；六項獨立個體值（0–31），舊夥伴等價轉換，戰鬥培育訊息精簡。": "Offline settlement now saves cumulative results, shows a return summary and a review option, and reports battles and stop reasons. Six independent IVs (0–31), equivalent legacy conversion, and shorter training messages."
 }

@@ -2621,5 +2621,12 @@
   "離線訓練區分安全撤退與戰敗；符合安全補給條件時每次登記可補給後再戰一次，保留未用時數，結果顯示未獲勝場次。": "Offline training distinguishes safe retreats from defeats. One retry after safe resupply per registration is allowed; unused time is kept and results show unsuccessful battles.",
   "修正更新通知沿用舊版摘要的問題；新增打包一致性檢查。離線訓練未獲勝時提供安全停止與重新訓練建議。": "Fixed update notifications showing an older release summary; added a packaging consistency check. Offline training now offers guidance after a non-win.",
   "包含 V4.13.23 的安全撤退補給再戰，以及 V4.13.22 的離線登記恢復修正。": "Includes the V4.13.23 safe-retreat resupply retry and V4.13.22 offline registration recovery fixes.",
-  "未獲勝時請先確認首位夥伴的血量、PP、招式及屬性；可選擇較安全的道路。若安全補給路線存在且時數足夠，新登記可在一次安全撤退後補給再戰。": "After a non-win, check your lead companion’s HP, PP, moves and types; you can choose a safer route. With a safe resupply route and enough time, a new registration allows one retry after a safe retreat."
+  "未獲勝時請先確認首位夥伴的血量、PP、招式及屬性；可選擇較安全的道路。若安全補給路線存在且時數足夠，新登記可在一次安全撤退後補給再戰。": "After a non-win, check your lead companion’s HP, PP, moves and types; you can choose a safer route. With a safe resupply route and enough time, a new registration allows one retry after a safe retreat.",
+  "離線訓練優先選擇可靠攻擊招式，安全路線可提早補給；登記前顯示首位夥伴與道路遇敵等級。": "Offline training favors reliable attacks, resupplies earlier on safe routes, and displays the lead companion and wild encounter levels before registration.",
+  "首位夥伴沒有可用攻擊招式": "Lead companion has no usable damaging move",
+  "道路遇敵等級": "Wild encounter levels",
+  "可用攻擊招式": "Usable damaging moves",
+  "等級僅供參考；屬性、招式與培育也會影響勝率。": "Levels are only a guide; types, moves and training also affect win rate.",
+  "首位夥伴等級低於道路最高遇敵等級，建議先手動測試或選擇較安全道路。": "The lead is below the highest encounter level. Try manual battles or choose a safer road.",
+  "有安全補給路線且時數足夠時，HP降至65%以下或有異常狀態會提早補給；無可用攻擊招式時也會檢查補給。": "With a safe resupply route and enough time, resupply early at 65% HP or below or when affected by a status condition; also check resupply when no damaging move remains."
 }

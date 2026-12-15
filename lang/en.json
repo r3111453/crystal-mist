@@ -2640,5 +2640,13 @@
   "巡護長認可了你，巡護紀錄已開放。": "The captain recognizes you. The patrol record is unlocked.",
   "巡護長：你的戰術更成熟了。": "Captain: Your tactics have grown.",
   "霧谷巡護長勝利": "Valley captain victory",
-  "霧谷巡護長戰敗": "Valley captain defeat"
+  "霧谷巡護長戰敗": "Valley captain defeat",
+  "霧谷北側新增整備告示與施工路障；巡護長勝利後可收錄北方勘察紀錄，未開放路線不列入待完成任務。": "Added a construction notice and barrier north of Aurora Valley. After defeating the patrol captain, collect the northern survey record. Unreleased routes are not pending tasks.",
+  "霧谷北側山道": "Northern Valley Trail",
+  "霧谷北側山道仍在整備，現階段無法通行。": "The northern valley trail is under preparation and currently closed.",
+  "北方勘察紀錄": "Northern Survey Record",
+  "巡護長尚未確認你的戰術能力，勘察紀錄暫由他保管。": "The captain has not yet confirmed your tactical ability and is keeping the survey record for now.",
+  "巡護隊：北側山道曾連接群島內陸。風向忽然改變時，山谷的回聲會掩蓋引航鐘；舊隊員便沿石壁刻下安全方向。": "Patrol team: The northern trail once connected the inland islands. When the wind shifted, echoes drowned out the navigation bell, so earlier patrols carved safe directions into the rock.",
+  "引航台復原後，我們已能重新測繪山道。先確認落石與補給路線，再開放旅人通行。": "With the beacon restored, we can survey the trail again. We will check rockfalls and supply routes before opening it to travelers.",
+  "收錄勘察紀錄": "Collect survey record"
 }

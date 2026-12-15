@@ -2525,5 +2525,20 @@
   "修正世界聊天小窗尺寸不足；保留即時連線，窄螢幕不再壓縮聊天室至不可用尺寸。": "Fixed the undersized world chat window; live chat stays connected and narrow screens no longer squeeze the room into an unusable size.",
   "六項有效培育值（體力／物攻／物防／特攻／特防／速度）": "Effective training values (HP / Atk / Def / Sp. Atk / Sp. Def / Speed)",
   "六項有效培育值為目前養成，以下滿級參考能力不含養成；六項合計不適用510點上限。": "Effective training values show current training. The max-level reference below excludes training; the six-axis total is not subject to the 510-point limit.",
-  "恢復 V4.13.14 的世界聊天視窗尺寸，保留即時連線；培育建議與放生確認統一顯示六項有效培育值。": "Restored the V4.13.14 world chat window size while keeping live connectivity; training advice and release confirmation now show all six effective training values."
+  "恢復 V4.13.14 的世界聊天視窗尺寸，保留即時連線；培育建議與放生確認統一顯示六項有效培育值。": "Restored the V4.13.14 world chat window size while keeping live connectivity; training advice and release confirmation now show all six effective training values.",
+  "曦風航圖復原": "Aurora Chart Restoration",
+  "風暴打亂了港口的航圖。將相鄰的數字滑入空格，依序復原 1 至 8，最後讓空格留在右下角。": "A storm scrambled the harbor chart. Slide adjacent numbers into the empty space, arrange 1 through 8 in order, and leave the empty space at the bottom right.",
+  "三張航圖依序解鎖，免費重試，沒有期限。首次獎勵僅可領取一次。練習不發獎，離開會放棄本次未完成的排列。": "Three charts unlock in order. Free retries, no deadline. First-clear rewards are granted once. Practice gives no rewards; leaving discards the current unsolved board.",
+  "航圖": "Chart",
+  "自由練習": "Free practice",
+  "目前航圖": "Current chart",
+  "完成航圖": "Complete chart",
+  "滑動": "Slide",
+  "重新排列": "Reset board",
+  "目標：1 2 3 / 4 5 6 / 7 8 □": "Goal: 1 2 3 / 4 5 6 / 7 8 □",
+  "操作次數": "Moves",
+  "航圖已復原！": "Chart restored!",
+  "航圖已復原！首次獎勵": "Chart restored! First-clear reward",
+  "選擇要滑入空格的相鄰數字。": "Choose an adjacent number to slide into the blank.",
+  "天穹決戰後新增曦風航圖復原：三階段滑塊解謎、首次獎勵及自由練習，無時間限制。": "After the Sky Summit finale, restore three Aurora harbor sliding charts, earn first-clear rewards, and practice freely with no deadline."
 }

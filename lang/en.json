@@ -2615,5 +2615,8 @@
   "舊登記可嘗試恢復原位置及時間。": "Try restoring the original location and time.",
   "訓練固定使用原登記位置；同一道路可移動，隊伍、資源及重要進度變動仍須保護。": "Training uses the original registered location. Moving on the same route is allowed; party, assets and major progress remain protected.",
   "新登記後可在同一道路移動；請勿變更隊伍、資源或重要進度。返回遊戲後可自動或手動結算。": "After a new registration, you may move on the same route. Do not change your party, assets or major progress. Settle automatically or manually on return.",
-  "離線訓練需要無快取校時回應": "Offline training requires an uncached time response."
+  "離線訓練需要無快取校時回應": "Offline training requires an uncached time response.",
+  "未獲勝": "Not won",
+  "低血量或PP不足而安全撤退時，若可安全補給且時數足夠，每次登記允許一次補給後再戰；再次未獲勝或倒下即停止。": "If low HP or PP causes a safety retreat, one retry after safe resupply is allowed per registration if enough time remains. Another unsuccessful battle or fainting stops training.",
+  "離線訓練區分安全撤退與戰敗；符合安全補給條件時每次登記可補給後再戰一次，保留未用時數，結果顯示未獲勝場次。": "Offline training distinguishes safe retreats from defeats. One retry after safe resupply per registration is allowed; unused time is kept and results show unsuccessful battles."
 }

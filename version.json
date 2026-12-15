@@ -1,6 +1,8 @@
 {
-  "version": "4.13.6",
+  "version": "4.13.8",
   "notes": [
+    "媽媽存款比照水晶版：電話切換自動存款、回家或電腦領禮物，隨機購物依累積戰鬥獎金存款門檻推進；舊存款、禮物及戰敗保護保留。",
+    "媽媽手動存取款不再觸發購物，戰鬥獎金自動存款才推進；存款仍受戰敗保護。舊離線訓練額度存檔一次性補發120張永久訓練券，公告與補發狀態可查看。",
     "離線訓練結算修正：保存累計結果、返回提示與可回看紀錄，顯示場次及停止原因；六項獨立個體值（0–31），舊夥伴等價轉換，戰鬥培育訊息精簡。",
     "蟲類捕捉大會不限星期，未結算場次與成績跨日保留；節日訓練禮及節日贈禮可補領。第四座道館改為獨立的水量調配試煉，舊徽章保留。",
     "主要工具列精簡為一排三個入口：自動野外訓練、Discord 社群、更多功能；冒險通知、玩家問卷及回饋收納，外層保留待提醒數量。",
@@ -340,11 +342,17 @@
     "startsAt": "2026-12-11T04:10:00+08:00"
   },
   "releaseNotes": [
-    "離線訓練結算修正：保存累計結果、返回提示與可回看紀錄，顯示場次及停止原因；六項獨立個體值（0–31），舊夥伴等價轉換，戰鬥培育訊息精簡。"
+    "媽媽存款比照水晶版：電話切換自動存款、回家或電腦領禮物，隨機購物依累積戰鬥獎金存款門檻推進；舊存款、禮物及戰敗保護保留。"
   ],
   "officialAnnouncement": {
-    "id": 0,
-    "active": false
+    "id": 2026121501,
+    "active": true,
+    "messages": {
+      "zh-Hant": "【離線訓練修復與補償】舊版可能因校時憑證逾期而中斷離線訓練，且缺少結算紀錄。V4.13.6 已修正；V4.13.7 對已有離線額度或計畫的舊存檔，在成功校時後一次性補發120張永久訓練券。原有額度保留；無法精確重建過去未記錄的收益。容量不足會保留待補發資格，不限日期。請在離線訓練查看狀態。造成不便，敬請見諒。",
+      "zh-Hans": "【离线训练修复与补偿】旧版可能因校时凭证过期而中断离线训练，且缺少结算记录。V4.13.6 已修正；V4.13.7 对已有离线额度或计划的旧存档，在成功校时后一次性补发120张永久训练券。原有额度保留；无法精确重建过去未记录的收益。容量不足会保留待补发资格，不限日期。请在离线训练查看状态。造成不便，敬请见谅。",
+      "en": "Offline training repair: older versions could stop settlement when time verification expired and did not retain results. Fixed in V4.13.6. V4.13.7 grants 120 non-expiring training tickets once to existing saves with offline credit or a plan, after verified time sync. Existing credit is preserved. Unrecorded past gains cannot be reconstructed. If capacity is full, eligibility remains without a deadline. Check Offline Training. We apologize for the inconvenience.",
+      "ja": "【オフライン訓練の修正と補償】旧版では時刻認証の期限切れで精算が中断し、結果が残らない場合がありました。V4.13.6で修正済みです。V4.13.7では旧オフライン枠または計画のあるセーブに、時刻認証後、無期限の訓練券120枚を一度配布します。既存枠は維持され、未記録の過去の報酬は復元できません。上限に達している場合も受給資格は無期限で保持します。オフライン訓練画面でご確認ください。ご不便をおかけしました。"
+    }
   },
   "minimumSafeVersion": null
 }

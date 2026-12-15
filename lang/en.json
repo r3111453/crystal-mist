@@ -2488,5 +2488,18 @@
   "個體值（每項 0–31）": "Individual values (0–31 each)",
   "待結算離線訓練期間保留原個體值；此處顯示等價轉換預覽。": "Original IVs are retained while offline training is pending. Equivalent conversion preview shown.",
   "六項個體值獨立計算；舊版夥伴等價轉換，原能力不變。現行培育經驗暫保留，不重複加成。": "Six independent IVs. Legacy companions convert without changing existing stats. Current training experience is retained without double bonuses.",
-  "離線訓練結算修正：保存累計結果、返回提示與可回看紀錄，顯示場次及停止原因；六項獨立個體值（0–31），舊夥伴等價轉換，戰鬥培育訊息精簡。": "Offline settlement now saves cumulative results, shows a return summary and a review option, and reports battles and stop reasons. Six independent IVs (0–31), equivalent legacy conversion, and shorter training messages."
+  "離線訓練結算修正：保存累計結果、返回提示與可回看紀錄，顯示場次及停止原因；六項獨立個體值（0–31），舊夥伴等價轉換，戰鬥培育訊息精簡。": "Offline settlement now saves cumulative results, shows a return summary and a review option, and reports battles and stop reasons. Six independent IVs (0–31), equivalent legacy conversion, and shorter training messages.",
+  "僅在戰鬥獎金自動存款時檢查；手動存取款不推進購物。每次最多購買一件，不低於保留額。": "Only automatic deposits from battle prizes trigger shopping. Manual transfers do not advance shopping. At most one purchase per deposit, respecting the reserve.",
+  "其他符合條件的戰鬥獎金自動存款，每五次可購買一次隨機消耗品。": "Every five other eligible automatic battle-prize deposits can buy a random consumable.",
+  "自動購物已開啟；須開啟自動存款，且僅購買已啟用分類的合資格商品。": "Automatic shopping is on. Automatic savings must also be enabled; only eligible items in enabled categories are purchased.",
+  "離線訓練修復補償：已補發120張訓練券（永久有效）。": "Offline training repair: 120 non-expiring training tickets have been granted.",
+  "離線訓練補償待補發：訓練券容量不足，使用後再同步或開啟離線訓練即可補發，不限日期。": "Offline training compensation pending: insufficient ticket capacity. Use tickets, then sync or open offline training to receive it. No deadline.",
+  "媽媽手動存取款不再觸發購物，戰鬥獎金自動存款才推進；存款仍受戰敗保護。舊離線訓練額度存檔一次性補發120張永久訓練券，公告與補發狀態可查看。": "Manual savings transfers no longer advance shopping; automatic battle-prize deposits do. Savings remain protected from defeat. Existing offline-credit saves receive a one-time grant of 120 non-expiring training tickets. See the announcement and offline training status.",
+  "存提款須回家；禮物可回家或到各地電腦領取。": "Deposits and withdrawals require a visit home; collect gifts at home or at any PC.",
+  "隨機消耗品每累積2500G戰鬥獎金自動存款可購買一次；門檻只升不降，仍須符合存款與保留額。": "Each 2,500G in cumulative automatic battle-prize savings allows one random consumable purchase. The threshold only rises; balance and reserve requirements still apply.",
+  "僅戰鬥獎金自動存款推進購物；手動存取款不推進。每次最多購買一件，不低於保留額。": "Only automatic battle-prize savings advance shopping. Manual transfers do not. At most one purchase per deposit, respecting the reserve.",
+  "禮物可回家或到各地電腦領取。收藏玩偶每款只買一次。": "Collect gifts at home or at any PC. Each collectible doll is purchased only once.",
+  "媽媽存款比照水晶版：電話切換自動存款、回家或電腦領禮物，隨機購物依累積戰鬥獎金存款門檻推進；舊存款、禮物及戰敗保護保留。": "Mom’s savings now follow Crystal-inspired rules: toggle automatic savings by phone, collect gifts at home or PCs, and unlock repeat purchases through cumulative battle-prize deposits. Existing savings, gifts and defeat protection remain.",
+  "回家或到任一電腦領取": "Collect at home or any PC",
+  "媽媽：幫你買了禮物，有空回家或到電腦領取吧！": "Mom: I bought you a gift! Collect it at home or at a PC whenever you like."
 }

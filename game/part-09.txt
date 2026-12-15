@@ -303,17 +303,22 @@ chatLayout41260();
 const auroraTrialSpecs41247=[
  {name:'進階試煉一',ids:[9,7,13,5,11,15],levels:[86,87,88,89,90,91],meds:2,iv:10,ev:[0,0,0],prize:3000},
  {name:'進階試煉二',ids:[3,15,9,1,13,11],levels:[92,93,94,95,96,97],meds:2,iv:12,ev:[40,40,40],prize:5000},
- {name:'進階試煉三',ids:[7,5,15,3,9,13],levels:[95,96,97,98,99,100],meds:1,iv:15,ev:[80,80,80],prize:8000}
+ {name:'進階試煉三',ids:[7,5,15,3,9,13],levels:[95,96,97,98,99,100],meds:1,iv:15,ev:[80,80,80],prize:8000},
+ {name:'三人精銳戰',ids:[9,11,5,13],levels:[78,80,82,84],meds:0,iv:12,ev:[40,40,40],prize:6500,partySize:3,rule:'僅限三隻夥伴，不能使用背包戰鬥道具。'},
+ {name:'四屬性協力戰',ids:[3,5,9,7,15,13],levels:[85,86,87,88,89,90],meds:0,iv:13,ev:[60,60,60],prize:9500,partySize:4,distinct:true,rule:'僅限四隻主屬性互不相同的夥伴，不能使用背包戰鬥道具。'}
 ];
 function auroraTrialKey41247(i){return 'auroraTrial41247:'+i}
 function auroraTrialDone41247(i){return S.extra.quests.includes(auroraTrialKey41247(i))}
-function auroraTrialReady41247(i){return !!(discoveryAllowed496()&&auroraReady4115()&&forestDone4116()&&map.id==='d30'&&Number.isInteger(i)&&i>=0&&i<auroraTrialSpecs41247.length&&(i===0||auroraTrialDone41247(i-1))&&ledgerGuard342())}
+function auroraTrialUnlocked41320(i){return Number.isInteger(i)&&i>=0&&i<auroraTrialSpecs41247.length&&(i===0||i===3||auroraTrialDone41247(i-1))}
+function auroraTrialRoster41320(i){let d=auroraTrialSpecs41247[i];if(!d)return false;if(!d.partySize)return true;return S.party.length===d.partySize&&S.party.every(m=>m.hp>0)&&(!d.distinct||new Set(S.party.map(m=>species[m.id][2])).size===d.partySize)}
+function auroraTrialPending41320(){return auroraReady4115()&&forestDone4116()&&[3,4].some(i=>!auroraTrialDone41247(i))}
+function auroraTrialReady41247(i){return !!(discoveryAllowed496()&&auroraReady4115()&&forestDone4116()&&map.id==='d30'&&auroraTrialUnlocked41320(i)&&auroraTrialRoster41320(i)&&ledgerGuard342())}
 function auroraTrialTeam41247(i){let d=auroraTrialSpecs41247[i];return d.ids.map((id,j)=>{let m=mon(id,d.levels[j]);m.iv=Array(6).fill(d.iv*2);m.ev=d.ev.slice();m.hp=attributes(m).max;return m})}
-function auroraTrials41247(back=auroraAtlas4115){if(!discoveryAllowed496()||!auroraReady4115()||!forestDone4116())return;let t=tr361;let rows=auroraTrialSpecs41247.map((d,i)=>'<p><strong>'+esc(t(d.name))+'</strong> · Lv.'+d.levels[0]+'–'+d.levels[5]+' · '+esc(t('藥品使用上限'))+' '+d.meds+'<br>'+esc(t(auroraTrialDone41247(i)?'已完成':'首次勝利獎勵'))+(auroraTrialDone41247(i)?'':' '+d.prize+' G')+'</p>').join('');show('<h2>'+esc(t('曦風進階試煉'))+'</h2><p>'+esc(t('通關後的獨立挑戰，依序解鎖。原有關卡難度不變。'))+'</p><p>'+esc(t('每場六隻對手，有效等級上限為對手最高等級。不得逃跑；戰敗不扣金幣，隊伍恢復，已使用道具不退還。首次獎勵僅能領取一次。'))+'</p>'+rows+(map.id!=='d30'?'<p>'+esc(t('請前往曦風林徑進行挑戰。'))+'</p>':''),auroraTrialSpecs41247.map((d,i)=>({label:t(d.name),disabled:!auroraTrialReady41247(i),fn:()=>auroraTrialStart41247(i)})).concat([{label:t('返回'),fn:back}]),true,back);P.scrollTop=0}
+function auroraTrials41247(back=auroraAtlas4115){if(!discoveryAllowed496()||!auroraReady4115()||!forestDone4116())return;let t=tr361;let rows=auroraTrialSpecs41247.map((d,i)=>'<p><strong>'+esc(t(d.name))+'</strong> · Lv.'+d.levels[0]+'–'+d.levels[d.levels.length-1]+' · '+d.ids.length+' '+esc(t('隻對手'))+' · '+esc(t('藥品使用上限'))+' '+d.meds+'<br>'+esc(t(auroraTrialDone41247(i)?'已完成':'首次勝利獎勵'))+(auroraTrialDone41247(i)?'':' '+d.prize+' G')+(d.rule?'<br>'+esc(t(d.rule))+'<br>'+esc(t(!auroraTrialUnlocked41320(i)?'尚未解鎖':auroraTrialRoster41320(i)?'隊伍符合條件':'請先調整隊伍，確保全員可以戰鬥。')):'')+'</p>').join('');show('<h2>'+esc(t('曦風進階試煉'))+'</h2><p>'+esc(t('通關後的獨立挑戰。原三關依序解鎖；特殊組隊戰獨立開放，依序挑戰。'))+'</p><p>'+esc(t('有效等級上限為對手最高等級。不得逃跑；戰敗不扣金幣，隊伍恢復，已使用道具不退還。首次獎勵僅能領取一次。'))+'</p>'+rows+(map.id!=='d30'?'<p>'+esc(t('請前往曦風林徑進行挑戰。'))+'</p>':''),auroraTrialSpecs41247.map((d,i)=>({label:t(d.name),disabled:!auroraTrialReady41247(i),fn:()=>auroraTrialStart41247(i)})).concat([{label:t('返回'),fn:back}]),true,back);P.scrollTop=0}
 function auroraTrialStart41247(i){if(!auroraTrialReady41247(i)||alive()<0)return false;startBattle(auroraTrialTeam41247(i),'auroraTrial41247',i);return !!battle}
 const auroraRulesBase41247=rules29;rules29=function(k){return k==='auroraTrial41247'||auroraRulesBase41247(k)};
 const auroraPrepareBase41247=prepare29;prepare29=function(b){auroraPrepareBase41247(b);if(b.kind==='auroraTrial41247'){let d=auroraTrialSpecs41247[b.key];b.medLimit=d.meds;b.style=3}};
-function auroraTrialBattleValid41247(b){return !!(b&&b.kind==='auroraTrial41247'&&map.id==='d30'&&auroraReady4115()&&forestDone4116()&&Number.isInteger(b.key)&&b.key>=0&&b.key<3&&(b.key===0||auroraTrialDone41247(b.key-1))&&(!pending373||pending373.b!==b)&&storageOK28()&&ledgerGuard342())}
+function auroraTrialBattleValid41247(b){return !!(b&&b.kind==='auroraTrial41247'&&map.id==='d30'&&auroraReady4115()&&forestDone4116()&&auroraTrialUnlocked41320(b.key)&&(!pending373||pending373.b!==b)&&storageOK28()&&ledgerGuard342())}
 const auroraTrialWinBase41247=win;win=function(){let b=battle;if(!b||b.kind!=='auroraTrial41247')return auroraTrialWinBase41247();if(!auroraTrialBattleValid41247(b)||!b.enemies.every(e=>e.hp===0))return false;let first=!auroraTrialDone41247(b.key),prize=first?auroraTrialSpecs41247[b.key].prize:0,changes=[[S.extra,'wins',S.extra.wins+1]];if(first)changes.push([S.extra,'quests',S.extra.quests.concat(auroraTrialKey41247(b.key))],[S,'cash',S.cash+prize]);return finish373(b,changes,'曦風進階試煉勝利',()=>{cue365('win');dialog(tr361(first?'試煉完成！首次勝利獎勵':'試煉完成！首次獎勵已領取。')+(first?' '+prize+' G':''),()=>auroraTrials41247())})};
 const auroraTrialLoseBase41247=lose;lose=function(){let b=battle;if(!b||b.kind!=='auroraTrial41247')return auroraTrialLoseBase41247();if(!auroraTrialBattleValid41247(b)||alive()>=0)return false;let changes=[];for(let m of S.party)changes.push([m,'hp',attributes(m).max],[m,'pp',defaultPP.map((_,i)=>maxPP(m,i))],[m,'ailment',''],[m,'ailTurns',0]);return finish373(b,changes,'曦風進階試煉戰敗',()=>{cue365('lose');dialog(tr361('本次試煉未通過。隊伍已恢復，未扣除金幣。'),()=>auroraTrials41247())})};
 
@@ -483,9 +488,15 @@ const rescueHintBase41319=objectHint497;objectHint497=function(m,n){let h=rescue
 const rescueEntranceBase41319=entranceHint4124;entranceHint4124=function(m,n){let h=rescueEntranceBase41319(m,n);return n&&['auroraSail4115','auroraCoast4115'].includes(n.action)&&rescuePending41319()?combineEntranceHint4124([h,'!']):h};
 const rescueRowsBase41319=discoveryRows496;discoveryRows496=function(){let a=rescueRowsBase41319();if(discoveryAllowed496()&&rescuePending41319()){let v=S.extra.visits;a.push({id:'auroraRescue41319',group:'area',area:v.includes('d29')?'d29':v.includes('d28')?'d28':'t17',label:tr361('曦風海岸救援演習')+' '+rescueSpecs41319.filter((_,i)=>rescueDone41319(i)).length+'/3',fn:null})}return a};
 
+/* V4.13.20: optional roster-limited combat challenges. */
+const trialMapBase41320=makeMap;makeMap=function(id){let m=trialMapBase41320(id);if(id==='d30'&&auroraReady4115()){let spot=[[17,12],[18,12],[17,13],[18,13]].find(([x,y])=>freeTile343(m,x,y)&&!m.npcs.some(n=>n.x===x&&n.y===y)&&!(S.loc===id&&S.x===x&&S.y===y));if(spot)m.npcs.push({x:spot[0],y:spot[1],sign:'特殊組隊試煉',action:'auroraRoster41320',marker:true})}return m};
+const trialInteractBase41320=interact;interact=function(n){if(!n||n.action!=='auroraRoster41320')return trialInteractBase41320(n);if(!discoveryAllowed496()||!auroraReady4115()||!near400(n,'d30'))return false;if(!forestDone4116())return dialog(tr361('完成林徑生態調查後，即可挑戰特殊組隊試煉。'));return auroraTrials41247(closeUI)};
+const trialHintBase41320=objectHint497;objectHint497=function(m,n){let h=trialHintBase41320(m,n);return n&&['auroraRoster41320','auroraSail4115','auroraCoast4115','auroraForest4116'].includes(n.action)&&auroraTrialPending41320()?combineEntranceHint4124([h,'!']):h};
+const trialEntranceBase41320=entranceHint4124;entranceHint4124=function(m,n){let h=trialEntranceBase41320(m,n);return n&&['auroraSail4115','auroraCoast4115','auroraForest4116'].includes(n.action)&&auroraTrialPending41320()?combineEntranceHint4124([h,'!']):h};
+
 wake343();document.addEventListener('visibilitychange',()=>{held=null;if(document.hidden){if(arrival463){let a=arrival463;arrivalClear463();if(a.ui===ui)closeUI()}if(S&&!battle)safeSave(true)}else{dirty=true;refresh()}});window.addEventListener('pagehide',()=>{if(S&&!battle)safeSave(true)});startTitle();startupUI370=ui;refresh();bootLocale361();
 
 
 /* Version notifications, independent script. */
 (function(){
-  var CURRENT='4.13.19', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
+  var CURRENT='4.13.20', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';

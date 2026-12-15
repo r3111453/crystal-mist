@@ -2567,5 +2567,19 @@
   "航線總覽": "Route overview",
   "每條航線雙向通行，數字為單程燃料成本。": "Every route is two-way; numbers are one-way fuel costs.",
   "返回演習": "Return to drill",
-  "天穹決戰後新增曦風海岸救援演習：三階段有限燃料航線規劃，救援並安全返港，免費重試及首次獎勵。": "Postgame Aurora Coast Rescue Drill: three limited-fuel route-planning stages, rescue and safe return, free retries and first-clear rewards."
+  "天穹決戰後新增曦風海岸救援演習：三階段有限燃料航線規劃，救援並安全返港，免費重試及首次獎勵。": "Postgame Aurora Coast Rescue Drill: three limited-fuel route-planning stages, rescue and safe return, free retries and first-clear rewards.",
+  "三人精銳戰": "Elite Trio Battle",
+  "四屬性協力戰": "Four-Type Team Battle",
+  "僅限三隻夥伴，不能使用背包戰鬥道具。": "Bring exactly three companions; bag items are disabled in battle.",
+  "僅限四隻主屬性互不相同的夥伴，不能使用背包戰鬥道具。": "Bring exactly four companions of different primary types; bag items are disabled in battle.",
+  "通關後的獨立挑戰。原三關依序解鎖；特殊組隊戰獨立開放，依序挑戰。": "Independent postgame challenges. The original three unlock in order; the roster challenges have their own sequence.",
+  "有效等級上限為對手最高等級。不得逃跑；戰敗不扣金幣，隊伍恢復，已使用道具不退還。首次獎勵僅能領取一次。": "Effective level is capped at the highest opposing level. No fleeing. On defeat, no gold is lost and the party is restored; used items are not refunded. First-clear rewards are one-time.",
+  "隻對手": "opponents",
+  "尚未解鎖": "Locked",
+  "隊伍符合條件": "Party meets requirements",
+  "請先調整隊伍並恢復全員HP。": "Adjust your party and ensure every companion has HP remaining.",
+  "特殊組隊試煉": "Special Roster Trials",
+  "曦風林徑新增三人精銳戰、四屬性協力戰：獨立組隊限制、等級上限、禁用背包戰鬥道具及首次獎勵。": "Aurora Forest adds Elite Trio and Four-Type Team Battles: roster restrictions, level caps, no battle bag items and first-clear rewards.",
+  "請先調整隊伍，確保全員可以戰鬥。": "Adjust your party and make sure every companion can battle.",
+  "完成林徑生態調查後，即可挑戰特殊組隊試煉。": "Complete the forest ecology survey to unlock the special roster trials."
 }

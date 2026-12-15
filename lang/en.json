@@ -2648,5 +2648,9 @@
   "巡護長尚未確認你的戰術能力，勘察紀錄暫由他保管。": "The captain has not yet confirmed your tactical ability and is keeping the survey record for now.",
   "巡護隊：北側山道曾連接群島內陸。風向忽然改變時，山谷的回聲會掩蓋引航鐘；舊隊員便沿石壁刻下安全方向。": "Patrol team: The northern trail once connected the inland islands. When the wind shifted, echoes drowned out the navigation bell, so earlier patrols carved safe directions into the rock.",
   "引航台復原後，我們已能重新測繪山道。先確認落石與補給路線，再開放旅人通行。": "With the beacon restored, we can survey the trail again. We will check rockfalls and supply routes before opening it to travelers.",
-  "收錄勘察紀錄": "Collect survey record"
+  "收錄勘察紀錄": "Collect survey record",
+  "未獲勝或首位夥伴倒下時，只要仍有存活夥伴且可安全補給、時數足夠，就返回療癒站再戰；連續三場未獲勝或全隊倒下即停止。": "If a battle is lost or the lead faints, return to a healing station and retry if another party member is alive, a safe route exists and enough time remains. Stop after three consecutive losses or a full-party faint.",
+  "未獲勝可補給後再戰；連續三場未獲勝、全隊倒下或無法安全補給時停止。請確認隊首血量、PP、招式及屬性，或選擇較安全道路。": "Retry after resupply if possible. Stop after three consecutive losses, a full-party faint, or unavailable safe resupply. Check the lead’s HP, PP, moves and types, or choose a safer route.",
+  "舊免費場次計畫沿用原停止規則。": "Legacy free-battle plans retain their original stop rules.",
+  "離線訓練未獲勝或隊首倒下時可安全補給續戰；連續三場未獲勝、全隊倒下或無法補給時停止，保留未用時數。": "Offline training can resupply and retry after a loss or lead faint; stops after three consecutive losses, a full-party faint or unavailable resupply. Unused time is retained."
 }

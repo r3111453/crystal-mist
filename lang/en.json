@@ -2510,5 +2510,7 @@
   "縮為小窗": "Minimize to mini window",
   "展開聊天": "Expand chat",
   "Chatango｜小窗保留即時聊天；勿點陌生連結或分享個資、密碼、存檔。": "Chatango | The mini window keeps live chat visible. Do not open unfamiliar links or share personal data, passwords or saves.",
-  "世界聊天收合後保留小型即時聊天窗，可展開或中斷連線；未啟用時不載入，沿用同一聊天室。": "World chat now keeps a live mini window when minimized. Expand or disconnect it; it loads only when enabled and uses the same chat connection."
+  "世界聊天收合後保留小型即時聊天窗，可展開或中斷連線；未啟用時不載入，沿用同一聊天室。": "World chat now keeps a live mini window when minimized. Expand or disconnect it; it loads only when enabled and uses the same chat connection.",
+  "最新購物在前": "Newest first",
+  "最新購物": "Latest purchase"
 }

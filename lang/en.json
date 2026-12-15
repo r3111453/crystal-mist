@@ -2514,5 +2514,12 @@
   "最新購物在前": "Newest first",
   "最新購物": "Latest purchase",
   "中斷聊天": "Disconnect",
-  "世界聊天｜即時": "World chat · Live"
+  "世界聊天｜即時": "World chat · Live",
+  "有效培育值（每項 0–252）": "Effective training values (0–252 each)",
+  "有效培育值為舊制能力換算，並非六項獨立努力值；不可將六項相加視為510點上限。": "These are equivalent values under the legacy system, not six independent EVs. The 510-point cap does not apply to their sum.",
+  "現行努力值額度": "Current EV budget",
+  "舊制培育來源": "Legacy training sources",
+  "能力詳情新增六項有效培育值，統一戰鬥培育計算入口，保留既有能力及存檔；舊制努力值與能力經驗仍照常累積。": "Added six effective training values to stat details and unified the battle calculation interface; existing stats, saves and legacy training gains are preserved.",
+  "隱藏舊制培育來源": "Hide legacy training sources",
+  "查看舊制培育來源": "View legacy training sources"
 }

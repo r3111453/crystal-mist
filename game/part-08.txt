@@ -1,0 +1,461 @@
+function friendTalk473(n){let i=map.n;if(!friendNear473(n,i))return false;let dx=S.x-n.x,dy=S.y-n.y;if(Math.abs(dx)+Math.abs(dy)===1){n.face=dx>0?3:dx<0?2:dy>0?0:1;dirty=true}let stage=friendRecord473(i);if(!stage){if(!friendAdvance473(n,i,0))return false;stage=1}let t=friendText473,items=[],weatherLine=weatherContext41239(env457(map));let body=stage===1?'很高興認識你。出來散散步，呼吸新鮮空氣。':stage===2?'跟你聊天很愉快。願意成為朋友嗎？':stage===3?'有空一起分享旅途中的小事吧！':'見到老朋友真開心。';if(stage===1)items.push({label:tr361('聊聊興趣'),fn:()=>{if(friendAdvance473(n,i,1))show('<h2>'+t(friendNames473[i])+'</h2><p>'+t(friendTopics473[i])+'</p>',[{label:tr361('繼續聊天'),fn:()=>friendTalk473(n)},{label:tr361('返回'),fn:closeUI}],false,closeUI)}});if(stage===2)items.push({label:tr361('成為好友'),fn:()=>{if(friendAdvance473(n,i,2))friendTalk473(n)}});if(stage===3)items.push({label:tr361('接受友情邀約'),fn:()=>{if(friendAdvance473(n,i,3))friendMemory473(i,()=>friendTalk473(n))}});if(stage===4){items.push({archive4101:true,label:tr361('回顧友情事件'),fn:()=>{if(friendNear473(n,i))friendMemory473(i,()=>friendTalk473(n))}});let a=relation474();items.push({archive4101:a.outings.includes(i),label:tr361(a.outings.includes(i)?'回顧同行':'一起散步'),fn:()=>relationOuting474(i,n,()=>friendTalk473(n))});if(a.adult&&S.champ&&Object.prototype.hasOwnProperty.call(adultResidents474,i)&&a.outings.includes(i)){if(a.partner===null)items.push({label:tr361('詢問交往意願'),fn:()=>relationRomance474(i,n)});else if(a.partner===i){let w=wedding476();if(w.stage==='engaged'){items.push({label:tr361('舉行婚禮'),fn:()=>ceremony476(i,n)},{label:tr361('取消訂婚'),fn:()=>weddingEnd476(i,n)})}else if(w.stage==='married'){items.push({archive4101:true,label:tr361('回顧婚禮'),fn:()=>weddingMemory476(i,()=>friendTalk473(n))},{label:tr361('結束婚姻'),fn:()=>weddingEnd476(i,n)})}else{if(dateCount475(i)<2)items.push({label:tr361('約會'),fn:()=>dateMenu475(i,n)});else items.push({label:tr361('求婚'),fn:()=>weddingMenu476(i,n)});items.push({label:tr361('結束交往'),fn:()=>relationEnd474(i,n)})}}}}if(S.champ&&!relation474().adult&&Object.prototype.hasOwnProperty.call(adultResidents474,i))items.push({label:tr361('愛情與人際關係'),fn:()=>relationProfile474(()=>friendTalk473(n))});if(stage>=3)items.push({archive4101:interestDone481(i),label:tr361(interestDone481(i)?'興趣回憶':'共同興趣'),fn:()=>interestMenu481(i,n,()=>friendTalk473(n))});if(stage>=3&&!giftRecord477(i))items.push({label:tr361('自願贈禮'),fn:()=>giftMenu477(i,n)});if(giftRecord477(i))items.push({archive4101:true,label:tr361('贈禮回憶'),fn:()=>giftMemory477(i,()=>friendTalk473(n))});if(stage>=3){if(exchangeRecord478(i)!==null)items.push({archive4101:true,label:tr361('互助回憶'),fn:()=>exchangeMemory478(i,()=>friendTalk473(n))});else if(exchangePlaces478(i).length)items.push({label:tr361('分享旅途見聞'),fn:()=>exchangeMenu478(i,n)})}if(stage>=3&&exchangeRecord478(i)!==null)items.push({archive4101:requestStatus479(i)===3,label:tr361(requestStatus479(i)===3?'委託回憶':'好友委託'),fn:()=>requestMenu479(i,n)});if(stage>=3)items.push({archive4101:needStatus482(i)===2,label:tr361(needStatus482(i)===2?'生活委託回憶':'生活委託'),fn:()=>needMenu482(i,n,()=>friendTalk473(n))});if(requestStatus479(i)===3)items.push({archive4101:keepsakeState480(i)==='saved',label:tr361('好友紀念'),fn:()=>{if(friendNear473(n,i))keepsakeMenu480(i,()=>friendTalk473(n))}});if(incoming479(i).length)items.push({label:tr361('轉達問候'),fn:()=>requestIncoming479(i,n)});if(married477(i,n))items.push({archive4101:homeCount477(i)>=homeEvents477[i].length,label:tr361('婚後日常'),fn:()=>homeMenu477(i,n)},{label:tr361('前往共同住宅'),fn:()=>residenceEnter493(i,n)});if(supportReady490(i))items.push({archive4101:socialRecord490('friend',i)===3,label:tr361(socialRecord490('friend',i)===3?'扶持回憶':'好友談心'),fn:()=>socialMenu490('friend',i,n,()=>friendTalk473(n))});if(dateAllowed475(i,n)&&dateCount475(i)===2)items.push({archive4101:socialRecord490('partner',i)===3,label:tr361(socialRecord490('partner',i)===3?'心意回憶':'心意交流'),fn:()=>socialMenu490('partner',i,n,()=>friendTalk473(n))});for(let k of ['friend','partner'])if(storyReady491(k,i,n)||storyDone491(k,i))items.push({archive4101:storyDone491(k,i),label:tr361(storyDone491(k,i)?(k==='friend'?'個人回憶':'相伴回憶'):(k==='friend'?'個人故事':'相伴時光')),fn:()=>storyMenu491(k,i,n,()=>friendTalk473(n))});if(stage>=3)items.push({label:tr361('日常相聚'),fn:()=>socialVisit41269(i,n,'town',()=>friendTalk473(n))});items=compactResident4101(items,i,n);items.push({label:tr361(stage===3?'下次再聊':'返回'),fn:closeUI});show('<h2>'+t(friendNames473[i])+'</h2><p>'+t(body)+'</p>'+(weatherLine?'<p>'+t(weatherLine)+'</p>':'')+'<p>'+t('友好度')+'：'+t(friendStages473[stage-1])+'（'+stage+'/4）</p>'+bondText481(i)+(Object.prototype.hasOwnProperty.call(adultResidents474,i)?'<p>'+t('成年居民')+' · '+adultResidents474[i]+'</p>':'')+(relation474().partner===i?'<p>'+partnerLabel476(i)+'</p>'+affectionText475(i):''),items,false,closeUI);return true}
+function friendMemory473(i,back){if(!friendAllowed473()||friendRecord473(i)!==4)return;let t=friendText473;show('<h2>'+t('友情回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t(friendTopics473[i])+'</p><p>'+t('你們分享了旅途中的小事。平凡的相聚，也是珍貴的回憶。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+function friendBook473(){if(!friendAllowed473())return;let t=friendText473,keys=Object.keys(S.extra.friends473||{}).map(Number).sort((a,b)=>friendRecord473(b)-friendRecord473(a)||a-b);show('<h2>'+t('好友名冊')+'</h2><p>'+t('已結識')+' '+keys.length+' · '+t('好友')+' '+keys.filter(i=>friendRecord473(i)>=3).length+'<br>'+t('與居民自然聊天建立友情；不必每天登入，友好度不會下降。')+'</p>'+(keys.length?'':'<p>'+t('尚未結識居民。')+'</p>'),keys.map(i=>({label:tr361(friendNames473[i])+' · '+tr361(friendStages473[friendRecord473(i)-1]),fn:()=>friendDetail473(i)})).concat([{label:tr361('委託追蹤'),fn:()=>commissionMenu4128(friendBook473)},{label:tr361('人際關係'),fn:relationProfile474},{label:tr361('返回'),fn:travelMenu25}]),true,travelMenu25)}
+function friendDetail473(i,back=friendBook473){let stage=friendRecord473(i);if(!friendAllowed473()||!stage)return;let t=friendText473,items=[];if(stage===4){items.push({label:tr361('回顧友情事件'),fn:()=>friendMemory473(i,()=>friendDetail473(i,back))});if(relation474().outings.includes(i))items.push({label:tr361('回顧同行'),fn:()=>relationOuting474(i,null,()=>friendDetail473(i,back))});if(relation474().past.includes(i))items.push({label:tr361('交往回憶'),fn:()=>relationMemory474(i,()=>friendDetail473(i,back))});if(dateCount475(i))items.push({label:tr361('約會回憶'),fn:()=>dateMemoryMenu475(i)});if(wedding476().memories.includes(i))items.push({label:tr361('婚禮回憶'),fn:()=>weddingMemory476(i,()=>friendDetail473(i,back))})}if(giftRecord477(i))items.push({label:tr361('贈禮回憶'),fn:()=>giftMemory477(i,()=>friendDetail473(i,back))});if(interestDone481(i))items.push({label:tr361('興趣回憶'),fn:()=>interestMenu481(i,null,()=>friendDetail473(i,back))});if(needStatus482(i))items.push({label:tr361(needStatus482(i)===2?'生活委託回憶':'生活委託紀錄'),fn:()=>needMenu482(i,null,()=>friendDetail473(i,back))});if(homeCount477(i))items.push({label:tr361('生活回憶'),fn:()=>homeHistory477(i,()=>friendDetail473(i,back))});if(exchangeRecord478(i)!==null)items.push({label:tr361('互助回憶'),fn:()=>exchangeMemory478(i,()=>friendDetail473(i,back))});if(requestStatus479(i))items.push({label:tr361(requestStatus479(i)===3?'委託回憶':'委託紀錄'),fn:()=>requestSummary479(i,()=>friendDetail473(i,back))});if(requestStatus479(i)===3)items.push({label:tr361('好友紀念'),fn:()=>keepsakeMenu480(i,()=>friendDetail473(i,back))});for(let k of ['friend','partner'])if(socialRecord490(k,i))items.push({label:tr361(k==='friend'?'扶持回憶':'心意回憶'),fn:()=>socialMenu490(k,i,null,()=>friendDetail473(i,back))});for(let k of ['friend','partner'])if(storyDone491(k,i))items.push({label:tr361(k==='friend'?'個人回憶':'相伴回憶'),fn:()=>storyMenu491(k,i,null,()=>friendDetail473(i,back))});items.push({label:tr361('返回'),fn:back});show('<h2>'+t(friendNames473[i])+'</h2><p>'+t('友好度')+'：'+t(friendStages473[stage-1])+'（'+stage+'/4）<br>'+t('結識地區')+'：'+t(towns[i])+'</p>'+bondText481(i)+residentSummary486(i)+(stage>=2?'<p>'+t(friendTopics473[i])+'</p>':'')+(relation474().partner===i?'<p>'+partnerLabel476(i)+'</p>'+affectionText475(i):''),items,true,back)}
+const friendInteract473=interact;interact=function(n){if(n&&n.action==='stroll444'&&map&&map.kind==='t'&&friendNear473(n,map.n))return friendTalk473(n);return friendInteract473(n)};
+
+/* V4.7.4: optional resident calls, shared outings and adult romance foundation. */
+const adultResidents474={4:25,9:26};
+function relation474(){return S.extra.relation474||{adult:false,outings:[],partner:null,past:[]}}
+const relationValid474=valid;valid=function(s){if(!relationValid474(s))return false;let a=s.extra&&s.extra.relation474;if(a===undefined)return true;let friends=s.extra.friends473||{},ids=(v)=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(i=>Number.isInteger(i)&&i>=0&&i<18&&friends[i]===4);return !!a&&!s.intro32&&typeof a.adult==='boolean'&&ids(a.outings)&&ids(a.past)&&a.past.every(i=>Object.prototype.hasOwnProperty.call(adultResidents474,i)&&a.outings.includes(i))&&(a.partner===null||(a.adult&&s.champ===true&&a.past.includes(a.partner)))};
+function relationSave474(a){if(!friendAllowed473())return false;if(!reward3510([[S.extra,'relation474',a]],'人際關係')){rewardError3510();return false}return true}
+/* V4.12.62: discoverable, reversible adult-life entry; no automatic consent or save migration. */
+function relationProfile474(back=friendBook473){
+ if(!friendAllowed473())return;let a=relation474(),t=friendText473,items=[],reopen=()=>relationProfile474(back);
+ if(S.champ&&!a.adult)items.push({label:tr361('選擇成年冒險身分'),fn:()=>{if(!friendAllowed473()||!S.champ||relation474().adult)return;show('<h2>'+t('成年冒險身分')+'</h2><p>'+t('僅在冠軍後的原創生活篇，將目前冒險角色設定為成年（20歲以上）。這不改變原本劇情，也不是現實年齡設定。')+'</p>',[{label:tr361('確認成年角色設定'),fn:()=>{if(friendAllowed473()&&S.champ&&!relation474().adult&&relationSave474({...relation474(),adult:true}))reopen()}},{label:tr361('返回'),fn:reopen}],false,reopen)}});
+ if(a.adult&&a.partner===null)items.push({label:tr361('關閉成年生活篇'),fn:()=>{if(friendAllowed473()&&relation474().partner===null&&relationSave474({...relation474(),adult:false}))reopen()}});
+ let detail='<p>'+t(!S.champ?'取得冠軍後可自願開啟成年生活篇。':'冠軍結局選項不影響此功能，可隨時返回設定。')+'</p>';
+ if(S.champ){detail+='<p>'+t('與符合條件的成年居民成為摯友並完成一起散步，才可詢問交往意願。')+'</p>';
+  for(let k of Object.keys(adultResidents474)){let i=Number(k),stage=friendRecord473(i);if(!stage||!S.extra.visits.includes('t'+i))continue;
+   let next=relationNext41264(i);
+   detail+='<p>'+t(friendNames473[i])+' · '+t(towns[i])+'<br>'+t('友好度')+' '+stage+'/4 · '+t(next)+'</p>';
+  }
+ }
+ items.push({label:tr361('返回'),fn:back});show('<h2>'+t('愛情與人際關係')+'</h2><p>'+t('友情與愛情彼此獨立，交往完全自願。')+'</p><p>'+t('成年角色的交往及婚姻不限性別，所有組合享有相同玩法。')+'</p><p>'+t(a.adult?'成年生活篇已啟用':'成年生活篇未啟用')+'</p>'+detail+(a.partner!==null?'<p>'+partnerLabel476(a.partner)+'：'+t(friendNames473[a.partner])+'</p>'+affectionText475(a.partner):''),items,true,back);P.scrollTop=0;
+}
+function relationOuting474(i,n,back){if(!friendAllowed473()||friendRecord473(i)!==4)return;let a=relation474(),t=friendText473,done=a.outings.includes(i);if(!done){if(!friendNear473(n,i)||!relationSave474({...a,outings:a.outings.concat(i)}))return}show('<h2>'+t('同行回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t('你們在熟悉的城鎮散步，聊起各自的興趣。')+'</p><p>'+t(friendTopics473[i])+'</p><p>'+t('不趕時間，也不用準備禮物。下次有空，再一起走走吧。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+function relationRomance474(i,n){let a=relation474();if(!friendNear473(n,i)||!a.adult||!S.champ||!Object.prototype.hasOwnProperty.call(adultResidents474,i)||friendRecord473(i)!==4||!a.outings.includes(i)||a.partner!==null)return;let t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('自願交往')+' · '+t(friendNames473[i])+'</h2><p>'+t('我很珍惜我們的友情。如果你也願意，我想和你試著交往。不願意也沒有關係。')+'</p>',[{label:tr361('雙方同意成為戀人'),fn:()=>{let b=relation474();if(!friendNear473(n,i)||!b.adult||!S.champ||b.partner!==null||!b.outings.includes(i)||friendRecord473(i)!==4)return;if(relationSave474({...b,partner:i,past:b.past.includes(i)?b.past:b.past.concat(i)}))back()}},{label:tr361('維持友情'),fn:back}],false,back)}
+function relationEnd474(i,n){let a=relation474();if(!friendNear473(n,i)||a.partner!==i||wedding476().stage!==null)return;let t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('結束交往')+'</h2><p>'+t('可以和平結束交往，保留友情及已經歷的回憶。')+'</p>',[{label:tr361('確認結束交往'),fn:()=>{let b=relation474();if(friendNear473(n,i)&&b.partner===i&&wedding476().stage===null&&relationSave474({...b,partner:null}))back()}},{label:tr361('返回'),fn:back}],false,back)}
+function relationCall474(i){if(!friendAllowed473()||friendRecord473(i)<3)return;let t=friendText473;show('<h2>'+t('好友電話')+' · '+t(friendNames473[i])+'</h2><p>'+t('很高興接到你的電話！')+'</p><p>'+t(friendTopics473[i])+'</p><p>'+t('有空再見面，不必每天聯絡。')+'</p>',[{label:tr361('日常相聚'),fn:()=>socialVisit41269(i,null,'phone',()=>relationCall474(i))},{label:tr361('返回'),fn:relationContacts474}],false,relationContacts474)}
+function relationContacts474(){if(!friendAllowed473())return;let t=friendText473,keys=Object.keys(S.extra.friends473||{}).map(Number).filter(i=>friendRecord473(i)>=3);show('<h2>'+t('好友電話')+'</h2>'+(keys.length?'':'<p>'+t('尚無好友聯絡人。')+'</p>'),keys.map(i=>({label:tr361(friendNames473[i]),fn:()=>relationCall474(i)})).concat([{label:tr361('返回'),fn:phoneMenu25}]),true,phoneMenu25)}
+function relationMemory474(i,back){if(!friendAllowed473()||!relation474().past.includes(i))return;let t=friendText473;show('<h2>'+t('交往回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t('你們曾經彼此確認心意。這段回憶不會改變現在的關係。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+
+/* V4.7.5: separate affection, optional dated memories, no resource rewards. */
+const dateEvents475={4:[['海邊看風景','海澄指著遠方的浪花，邀你一起欣賞海景。','你們聊起旅行中最難忘的風景。'],['分享旅途故事','海澄想聽聽你一路上遇見的人。','你們約定尊重彼此的旅程，也珍惜相處的時間。']],9:[['一起賞景','冠寧邀你在安靜的地方看看城鎮風景。','你們聊起各自想完成的事情。'],['聊聊未來','冠寧問你對未來的生活有什麼想法。','你們約定尊重各自的選擇，不必急著做決定。']]};
+function dateCount475(i){return (relation474().dates475||{})[i]||0}
+function affection475(i){return relation474().partner===i?1+dateCount475(i):0}
+const dateValid475=valid;valid=function(s){if(!dateValid475(s))return false;let a=s.extra&&s.extra.relation474;if(!a||a.dates475===undefined)return true;let d=a.dates475;return !!d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).every(k=>Object.prototype.hasOwnProperty.call(dateEvents475,k)&&a.past.includes(Number(k))&&Number.isInteger(d[k])&&d[k]>=1&&d[k]<=dateEvents475[k].length)};
+function dateAllowed475(i,n){let a=relation474();return friendNear473(n,i)&&a.adult&&S.champ&&a.partner===i&&a.outings.includes(i)&&friendRecord473(i)===4&&Object.prototype.hasOwnProperty.call(dateEvents475,i)}
+function affectionText475(i){let v=affection475(i);return v?'<p>'+friendText473('好感度')+'：'+v+'/3 · '+friendText473(['','交往初期','心意相通','深厚羈絆'][v])+'</p>':''}
+function dateMenu475(i,n){if(!dateAllowed475(i,n))return;let t=friendText473,back=()=>friendTalk473(n),j=dateCount475(i),items=[];if(j<dateEvents475[i].length)items.push({label:tr361('接受約會邀請'),fn:()=>dateConfirm475(i,n,j)});items.push({label:tr361('稍後再約'),fn:back});show('<h2>'+t('約會')+' · '+t(friendNames473[i])+'</h2>'+affectionText475(i)+(j<dateEvents475[i].length?'<p>'+t(dateEvents475[i][j][1])+'</p>':'<p>'+t('已完成目前的約會事件。')+'</p>'),items,false,back)}
+function dateConfirm475(i,n,j){if(!dateAllowed475(i,n)||dateCount475(i)!==j||!dateEvents475[i][j])return;let a=relation474();if(!relationSave474({...a,dates475:{...(a.dates475||{}),[i]:j+1}}))return;dateMemory475(i,j,()=>friendTalk473(n))}
+function dateMemory475(i,j,back){if(!friendAllowed473()||!relation474().past.includes(i)||!Number.isInteger(j)||j<0||j>=dateCount475(i)||!dateEvents475[i]||!dateEvents475[i][j])return;let t=friendText473,e=dateEvents475[i][j];show('<h2>'+t(e[0])+' · '+t(friendNames473[i])+'</h2><p>'+t(e[1])+'</p><p>'+t(e[2])+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+function dateMemoryMenu475(i){if(!friendAllowed473()||!relation474().past.includes(i)||!dateCount475(i))return;let t=friendText473,back=()=>friendDetail473(i);show('<h2>'+t('約會回憶')+' · '+t(friendNames473[i])+'</h2>',dateEvents475[i].slice(0,dateCount475(i)).map((e,j)=>({label:tr361(e[0]),fn:()=>dateMemory475(i,j,()=>dateMemoryMenu475(i))})).concat([{label:tr361('返回'),fn:back}]),true,back)}
+
+/* V4.7.6: voluntary adult engagement, marriage and memories. */
+function wedding476(){return relation474().wedding476||{stage:null,memories:[]}}
+const weddingValid476=valid;valid=function(s){if(!weddingValid476(s))return false;let a=s.extra&&s.extra.relation474;if(!a||a.wedding476===undefined)return true;let w=a.wedding476;return !!w&&typeof w==='object'&&!Array.isArray(w)&&[null,'engaged','married'].includes(w.stage)&&Array.isArray(w.memories)&&new Set(w.memories).size===w.memories.length&&w.memories.every(i=>Number.isInteger(i)&&a.past.includes(i)&&(a.dates475||{})[i]===2)&&(w.stage===null||a.adult&&s.champ===true&&a.partner!==null&&(a.dates475||{})[a.partner]===2&&(w.stage!=='married'||w.memories.includes(a.partner)))};
+function weddingAllowed476(i,n){return dateAllowed475(i,n)&&dateCount475(i)===2}
+function partnerLabel476(i){return relation474().partner===i?friendText473(wedding476().stage==='married'?'伴侶':wedding476().stage==='engaged'?'未婚伴侶':'戀人'):''}
+function weddingMenu476(i,n){if(!weddingAllowed476(i,n)||wedding476().stage!==null)return;let t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('求婚')+' · '+t(friendNames473[i])+'</h2><p>'+t('我們都可以自由決定未來。如果你也願意，我想和你一起建立新的生活。')+'</p>',[{label:tr361('雙方同意訂婚'),fn:()=>{if(!weddingAllowed476(i,n)||wedding476().stage!==null)return;let a=relation474();if(relationSave474({...a,wedding476:{...wedding476(),stage:'engaged'}}))back()}},{label:tr361('暫不訂婚'),fn:back}],false,back)}
+function ceremony476(i,n){if(!weddingAllowed476(i,n)||wedding476().stage!=='engaged')return;let t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('婚禮')+' · '+t(friendNames473[i])+'</h2><p>'+t('不必準備昂貴的禮物。只要我們都願意，就可以在親友祝福下舉行簡單的婚禮。')+'</p>',[{label:tr361('雙方同意結婚'),fn:()=>{if(!weddingAllowed476(i,n)||wedding476().stage!=='engaged')return;let a=relation474(),w=wedding476();if(relationSave474({...a,wedding476:{stage:'married',memories:w.memories.includes(i)?w.memories:w.memories.concat(i)}})){cue365('wedding');weddingMemory476(i,back)}}},{label:tr361('稍後舉行'),fn:back}],false,back)}
+function weddingMemory476(i,back){if(!friendAllowed473()||!wedding476().memories.includes(i))return;let t=friendText473;show('<h2>'+t('婚禮回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t('親友送上祝福，你們互相許下尊重彼此的承諾。')+'</p><p>'+t('願我們都能保有自己的旅程，也能分享生活中的喜悅。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+function weddingEnd476(i,n){if(!weddingAllowed476(i,n)||wedding476().stage===null)return;let t=friendText473,stage=wedding476().stage,back=()=>friendTalk473(n);show('<h2>'+t(stage==='married'?'結束婚姻':'取消訂婚')+'</h2><p>'+t('你可以自由改變決定。已體驗的回憶與友情都會保留，不收取費用。')+'</p>',[{label:tr361(stage==='married'?'確認結束婚姻':'確認取消訂婚'),fn:()=>{if(!weddingAllowed476(i,n)||wedding476().stage!==stage)return;let a=relation474();if(relationSave474({...a,partner:stage==='married'?null:i,wedding476:{...wedding476(),stage:null}}))back()}},{label:tr361('返回'),fn:back}],false,back)}
+
+
+/* V4.7.7: optional one-time ordinary gifts and shared married-life memories, no economic reward. */
+const giftItems477=['potion','ball','berry','berry','potion','ball','potion','ball','potion','ball','potion','ball','berry','potion','berry','berry','ball','ball'];
+const giftNames477={potion:'療傷藥',ball:'捕捉球',berry:'回復果'};
+function giftRecord477(i){return !!(S.extra.gifts477||{})[i]}
+function homeCount477(i){return (relation474().home477||{})[i]||0}
+const lifeValid477=valid;valid=function(s){if(!lifeValid477(s))return false;let e=s.extra||{},g=e.gifts477,a=e.relation474,h=a&&a.home477;let plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);if(g!==undefined&&(!plain(g)||Object.keys(g).length>18||!Object.keys(g).every(k=>/^(?:[0-9]|1[0-7])$/.test(k)&&g[k]===true&&(e.friends473||{})[k]>=3)))return false;if(h!==undefined&&(!plain(h)||Object.keys(h).length>2||!Object.keys(h).every(k=>/^(4|9)$/.test(k)&&Number.isInteger(h[k])&&h[k]>=1&&h[k]<=4&&a.wedding476&&a.wedding476.memories.includes(Number(k)))))return false;return true};
+function giftAllowed477(i,n){return friendNear473(n,i)&&friendRecord473(i)>=3&&!giftRecord477(i)&&Object.prototype.hasOwnProperty.call(giftItems477,i)}
+function giftMenu477(i,n){if(!giftAllowed477(i,n))return;let k=giftItems477[i],t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('自願贈禮')+' · '+t(friendNames473[i])+'</h2><p>'+t('如果你有多餘的普通補給，我很樂意收下一份。不送也沒有關係。')+'</p><p>'+t('可贈送')+'：'+t(giftNames477[k])+' ×1 · '+t('持有')+' '+(S.bag[k]||0)+'</p><p>'+t('僅一次，消耗一件道具；可建立友情默契，也可免費參與共同興趣達成相同進展。無物品回報。')+'</p>',[{label:tr361('確認贈送'),disabled:!(S.bag[k]>0),fn:()=>giftGive477(i,n)},{label:tr361('暫不贈送'),fn:back}],false,back)}
+function giftGive477(i,n){if(!giftAllowed477(i,n))return false;let k=giftItems477[i];if(!Number.isSafeInteger(S.bag[k])||S.bag[k]<1)return false;if(!reward3510([[S.bag,k,S.bag[k]-1],[S.extra,'gifts477',{...(S.extra.gifts477||{}),[i]:true}]],'自願贈禮 '+i)){rewardError3510();return false}giftMemory477(i,()=>friendTalk473(n));return true}
+function giftMemory477(i,back){if(!friendAllowed473()||!giftRecord477(i))return;let t=friendText473;show('<h2>'+t('贈禮回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t(giftNames477[giftItems477[i]])+' ×1</p><p>'+t('謝謝你想到我。你的心意比禮物本身更珍貴。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+const homeEvents477={4:[['一起準備茶點','你們一起準備茶點，聊起海邊的風景。'],['分享旅途見聞','你說起旅途中的趣事，對方也分享最近的生活。'],["整理旅行明信片", "海澄和你整理舊明信片，各自挑出最想再訪的風景。"],["一起聽潮聲", "你們分享想休息的時候，約定即使各自旅行，也能自在相聚。"]],9:[['一起整理書架','你們整理書架，聊起各自喜歡的冒險故事。'],['安排休息時光','你們一起規劃休息時光，也尊重彼此的冒險安排。'],["交換生活筆記", "冠寧和你記下最近的小事，輪流分享，尊重各自的生活。"],["一起挑選閱讀故事", "你們各自挑選喜歡的故事，分享不同喜好，也保留自己的休息時間。"]]};
+function married477(i,n){return weddingAllowed476(i,n)&&wedding476().stage==='married'&&Object.prototype.hasOwnProperty.call(homeEvents477,i)}
+function homeMenu477(i,n){if(!married477(i,n))return;let t=friendText473,j=homeCount477(i),back=()=>friendTalk473(n),items=[];if(j<homeEvents477[i].length)items.push({label:tr361('一起度過時光'),fn:()=>homeDo477(i,n,j)});if(j)items.push({label:tr361('生活回憶'),fn:()=>homeHistory477(i,()=>homeMenu477(i,n))});items.push({label:tr361('返回'),fn:back});show('<h2>'+t('婚後日常')+' · '+t(friendNames473[i])+'</h2><p>'+t('有空就一起分享生活，不必每天回來，也不影響冒險。')+'</p><p>'+j+'/'+homeEvents477[i].length+' · '+(j<homeEvents477[i].length?t('下一段生活時光')+'：'+t(homeEvents477[i][j][0]):t('目前的生活事件已全部完成，可以隨時回顧。'))+'</p>',items,false,back)}
+function homeDo477(i,n,j){if(!married477(i,n)||homeCount477(i)!==j||!homeEvents477[i][j])return false;let a=relation474();if(!relationSave474({...a,home477:{...(a.home477||{}),[i]:j+1}}))return false;homeMemory477(i,j,()=>homeMenu477(i,n));return true}
+function homeMemory477(i,j,back){if(!friendAllowed473()||!Number.isInteger(j)||j<0||j>=homeCount477(i)||!homeEvents477[i]||!homeEvents477[i][j])return;let t=friendText473,e=homeEvents477[i][j];show('<h2>'+t(e[0])+' · '+t(friendNames473[i])+'</h2><p>'+t(e[1])+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+function homeHistory477(i,back){if(!friendAllowed473()||!homeCount477(i))return;let t=friendText473;show('<h2>'+t('生活回憶')+' · '+t(friendNames473[i])+'</h2>',homeEvents477[i].slice(0,homeCount477(i)).map((e,j)=>({label:tr361(e[0]),fn:()=>homeMemory477(i,j,()=>homeHistory477(i,back))})).concat([{label:tr361('返回'),fn:back}]),true,back)}
+
+
+/* V4.7.8: optional conversation based only on towns already visited. No item reward or relationship grind. */
+function exchangeRecord478(i){let a=S&&S.extra&&S.extra.exchange478;return a&&Object.prototype.hasOwnProperty.call(a,i)?a[i]:null}
+function exchangePlaces478(i){return towns.map((_,j)=>j).filter(j=>j!==i&&S.extra.visits.includes('t'+j))}
+const exchangeValid478=valid;valid=function(s){if(!exchangeValid478(s))return false;let e=s.extra||{},a=e.exchange478;if(a===undefined)return true;return !s.intro32&&!!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length<=18&&Object.keys(a).every(k=>/^(?:[0-9]|1[0-7])$/.test(k)&&(e.friends473||{})[k]>=3&&Number.isInteger(a[k])&&a[k]>=0&&a[k]<18&&a[k]!==Number(k)&&e.visits.includes('t'+a[k]))};
+function exchangeMenu478(i,n){if(!friendNear473(n,i)||friendRecord473(i)<3||exchangeRecord478(i)!==null)return;let t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('分享旅途見聞')+' · '+t(friendNames473[i])+'</h2><p>'+t(friendTopics473[i])+'</p><p>'+t('我想聽聽其他城鎮的故事。你願意分享已經去過的地方嗎？')+'</p>',exchangePlaces478(i).map(j=>({label:tr361(towns[j]),fn:()=>exchangeDo478(i,n,j)})).concat([{label:tr361('返回'),fn:back}]),true,back)}
+function exchangeDo478(i,n,j){if(!friendNear473(n,i)||friendRecord473(i)<3||exchangeRecord478(i)!==null||!exchangePlaces478(i).includes(j))return false;if(!reward3510([[S.extra,'exchange478',{...(S.extra.exchange478||{}),[i]:j}]],'旅途交流 '+i)){rewardError3510();return false}exchangeMemory478(i,()=>friendTalk473(n));return true}
+function exchangeMemory478(i,back){let j=exchangeRecord478(i);if(!friendAllowed473()||j===null)return;let t=friendText473;show('<h2>'+t('互助回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t('分享的城鎮')+'：'+t(towns[j])+'</p><p>'+t(friendTopics473[i])+'</p><p>'+t('你分享了親身經歷，對方也分享了自己的興趣。彼此的見聞讓這次聊天更有意思。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+
+
+/* V4.7.9: optional resident requests. Stable per-resident three-stage receipt. No economic payout until independent reward safety is available. */
+function requestStatus479(i){return S&&S.extra&&(S.extra.requests479||{})[i]||0}
+function incoming479(j){let a=S&&S.extra&&S.extra.requests479||{};return Object.keys(a).map(Number).filter(i=>a[i]===1&&exchangeRecord478(i)===j).sort((a,b)=>a-b)}
+const requestValid479=valid;valid=function(s){if(!requestValid479(s))return false;let e=s.extra||{},a=e.requests479;if(a===undefined)return true;return !s.intro32&&!!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length<=18&&Object.keys(a).every(k=>{let j=(e.exchange478||{})[k],v=a[k];return /^(?:[0-9]|1[0-7])$/.test(k)&&(e.friends473||{})[k]>=3&&Number.isInteger(j)&&j>=0&&j<18&&j!==Number(k)&&Number.isInteger(v)&&v>=1&&v<=3&&(v===1||(e.friends473||{})[j]>=1)})};
+function requestStep479(i,n,expected){let j=exchangeRecord478(i),at=expected===1?j:i;if(j===null||friendRecord473(i)<3||!friendNear473(n,at)||requestStatus479(i)!==expected||expected<0||expected>2||(expected===1&&friendRecord473(j)<1))return false;let a={...(S.extra.requests479||{}),[i]:expected+1};if(!reward3510([[S.extra,'requests479',a]],'好友委託 '+i+' '+(expected+1))){rewardError3510();return false}return true}
+function requestInfo479(i){let t=friendText473,j=exchangeRecord478(i),v=requestStatus479(i);return '<p>'+t('委託地區')+'：'+t(towns[j])+'</p><p>'+t(v===0?'如果你下次經過那座城鎮，能代我向散步的居民問好嗎？不必特地前往。':v===1?'已接受委託。經過那座城鎮時，可以代為問候。':v===2?'問候已轉達，有空再來分享回音。':'對方收到了你的問候，也請你帶回祝福。謝謝你讓兩地的朋友多了一次交流。')+'</p>'}
+function requestSummary479(i,back){if(!friendAllowed473()||!requestStatus479(i))return;let t=friendText473;show('<h2>'+t(requestStatus479(i)===3?'委託回憶':'委託紀錄')+' · '+t(friendNames473[i])+'</h2>'+requestInfo479(i),(requestStatus479(i)===3?[{label:tr361('好友紀念'),fn:()=>keepsakeMenu480(i,()=>requestSummary479(i,back))}]:[]).concat([{label:tr361('返回'),fn:back}]),false,back)}
+function requestMenu479(i,n){if(!friendNear473(n,i)||friendRecord473(i)<3||exchangeRecord478(i)===null)return;let t=friendText473,v=requestStatus479(i),back=()=>friendTalk473(n);if(v===3)return requestSummary479(i,back);let items=[];if(v===0)items.push({label:tr361('接受委託'),fn:()=>{if(requestStep479(i,n,0))requestMenu479(i,n)}});if(v===2)items.push({label:tr361('分享回音'),fn:()=>{if(requestStep479(i,n,2))requestSummary479(i,back)}});items.push({label:tr361(v===0?'下次再聊':'返回'),fn:back});show('<h2>'+t('好友委託')+' · '+t(friendNames473[i])+'</h2>'+requestInfo479(i)+'<p>'+t('沒有期限，不消耗物品，也不影響友情。')+'</p>',items,false,back)}
+function requestIncoming479(j,n){if(!friendNear473(n,j)||friendRecord473(j)<1)return;let t=friendText473,back=()=>friendTalk473(n);show('<h2>'+t('轉達問候')+'</h2><p>'+t('有朋友託你帶來問候。')+'</p>',incoming479(j).map(i=>({label:tr361(friendNames473[i]),fn:()=>{if(requestStep479(i,n,1))show('<h2>'+t('問候已轉達')+'</h2><p>'+t('謝謝你帶來問候，也請替我向對方問好。')+'</p>',[{label:tr361('返回'),fn:back}],false,back)}})).concat([{label:tr361('返回'),fn:back}]),true,back)}
+
+
+/* V4.8.0: immutable local per-role/per-favor receipt + portable save mirror. No spendable payout. */
+const keepsakeValid480=valid;valid=function(s){if(!keepsakeValid480(s))return false;let a=s.extra&&s.extra.keepsakes480;return a===undefined||Array.isArray(a)&&a.length<=18&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<18&&(s.extra.requests479||{})[i]===3)};
+function keepsakeKey480(i){if(!S||!Number.isSafeInteger(S.started)||S.started<=0||!Number.isInteger(i)||i<0||i>=18)throw Error('receipt identity');return KEY+'.favor480.'+S.started+'.'+i}
+function keepsakeState480(i){if(!S||requestStatus479(i)!==3)return 'locked';try{let v=localStorage.getItem(keepsakeKey480(i)),saved=(S.extra.keepsakes480||[]).includes(i);if(v!==null&&v!=='1')return 'blocked';if(saved)return v==='1'?'saved':'portable';return v==='1'?'local':'new'}catch(e){return 'blocked'}}
+function keepsakeClaim480(i){if(!friendAllowed473()||battle||saveFailed28||conflict28||!storageOK28()||!ledgerGuard342())return false;let state=keepsakeState480(i);if(state==='locked'||state==='blocked')return false;if(state==='saved')return true;try{if(state==='new'||state==='portable')put341(keepsakeKey480(i),'1')}catch(e){return false}if(state==='portable')return true;let a=[...(S.extra.keepsakes480||[]),i].sort((x,y)=>x-y);return reward3510([[S.extra,'keepsakes480',a]],'好友紀念 '+i)}
+function keepsakeMenu480(i,back){if(!friendAllowed473()||requestStatus479(i)!==3)return;let t=friendText473,state=keepsakeState480(i),items=[];let message=state==='new'?'謝謝你帶回朋友的回音。這份紀念送給你。':state==='blocked'?'紀念紀錄尚未核對，請重新整理或重試。':state==='local'?'本機紀念已保留，請同步至存檔。':state==='portable'?'存檔已保留紀念，可同步至本機。':'這份友情紀念已收錄。';if(state==='new'||state==='local'||state==='portable')items.push({label:tr361(state==='new'?'收下紀念':'同步紀念'),fn:()=>{if(keepsakeClaim480(i))keepsakeMenu480(i,back);else if(saveFailed28)rewardError3510();else dialog(t('紀念紀錄尚未核對，請重新整理或重試。'),()=>keepsakeMenu480(i,back))}});items.push({label:tr361('返回'),fn:back});show('<h2>'+t('好友紀念')+' · '+t(friendNames473[i])+'</h2><p>'+t(message)+'</p><p>'+t('永久紀念標記，不可交易、不占背包、不提供戰鬥加成。')+'</p>',items,false,back)}
+
+
+/* V4.8.1: optional non-economic friendship milestone; existing gifts count, free interest alternative. */
+const interestEvents481=['一起聆聽周圍的聲音。','分享一段令人安心的聲音。','聊聊旅途中見過的自然景物。','聊聊季節與植物的變化。','一起談談水岸的風景。','分享不同天氣的見聞。','分享一段安靜的旅途回憶。','聊聊夜空與星星。','聊聊季節與植物的變化。','分享一段旅途故事。','一起談談水岸的風景。','聊聊旅途中見過的手工藝。','聊聊季節與植物的變化。','聊聊旅途中見過的自然景物。','一起談談水岸的風景。','聊聊季節與植物的變化。','分享不同天氣的見聞。','聊聊旅途中見過的自然景物。'];
+const interestValid481=valid;valid=function(s){if(!interestValid481(s))return false;let e=s.extra||{},a=e.interests481;return a===undefined||Array.isArray(a)&&a.length<=18&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<18&&(e.friends473||{})[i]>=3)};
+function interestDone481(i){return (S.extra.interests481||[]).includes(i)}
+function bond481(i){return friendRecord473(i)>=3&&(giftRecord477(i)||interestDone481(i))?1:0}
+function bondText481(i){if(friendRecord473(i)<3)return '';let t=friendText473;return '<p>'+t('友情默契')+'：'+t(bond481(i)?'已建立':'尚未建立')+'</p>'}
+function interestDo481(i,n){if(!friendNear473(n,i)||friendRecord473(i)<3||interestDone481(i)||!interestEvents481[i])return false;let a=[...(S.extra.interests481||[]),i].sort((x,y)=>x-y);if(!reward3510([[S.extra,'interests481',a]],'共同興趣 '+i)){rewardError3510();return false}return true}
+function interestMenu481(i,n,back){if(!friendAllowed473()||friendRecord473(i)<3||!interestEvents481[i])return;let t=friendText473,done=interestDone481(i);if(!done&&!friendNear473(n,i))return;let items=[];if(!done)items.push({label:tr361('一起分享'),fn:()=>{if(interestDo481(i,n))interestMenu481(i,n,back)}});items.push({label:tr361('返回'),fn:back});show('<h2>'+t(done?'興趣回憶':'共同興趣')+' · '+t(friendNames473[i])+'</h2><p>'+t(friendTopics473[i])+'</p><p>'+t(interestEvents481[i])+'</p><p>'+t(done?'你們分享了共同興趣，留下了新的回憶。':'不需要禮物或費用，也能建立友情默契。')+'</p>'+bondText481(i),items,false,back)}
+
+
+/* V4.8.2: optional personal requests, three distinct evidence checks; no economic settlement. */
+const needs482=[['type',5],['item','ball'],['type',4],['type',0],['type',2],['type',3],['road',0],['type',7],['item','potion'],['road',0],['type',2],['item','ball'],['item','berry'],['road',0],['item','potion'],['type',0],['road',0],['type',5]];
+const needValid482=valid;valid=function(s){if(!needValid482(s))return false;let e=s.extra||{},a=e.needs482;if(a===undefined)return true;return !s.intro32&&!!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length<=18&&Object.keys(a).every(k=>/^(?:[0-9]|1[0-7])$/.test(k)&&(e.friends473||{})[k]>=3&&(a[k]===1||a[k]===2))};
+function needStatus482(i){return S&&S.extra&&(S.extra.needs482||{})[i]||0}
+function needReady482(i){let q=needs482[i];if(!S||!q)return false;return q[0]==='type'?S.party.some(m=>m.hp>0&&species[m.id][2]===q[1]&&S.caught.includes(m.id)):q[0]==='item'?(S.bag[q[1]]||0)>0:S.extra.visits.some(k=>/^r(?:[0-9]|1[0-6])$/.test(k))}
+function needStep482(i,n,expected){if(!needs482[i]||!friendNear473(n,i)||friendRecord473(i)<3||needStatus482(i)!==expected||(expected!==0&&expected!==1)||(expected===1&&!needReady482(i)))return false;let a={...(S.extra.needs482||{}),[i]:expected+1};if(!reward3510([[S.extra,'needs482',a]],'生活委託 '+i+' '+(expected+1))){rewardError3510();return false}return true}
+function needText482(i){let t=friendText473,q=needs482[i];if(q[0]==='type')return t('想看看健康的同行夥伴，屬性為')+'：'+t(types[q[1]]);if(q[0]==='item')return t('想看看你準備的普通補給')+'：'+t(giftNames477[q[1]])+' ×1';return t('想聽聽你親自走過的野外道路見聞。')}
+function needMenu482(i,n,back){if(!friendAllowed473()||!needs482[i]||friendRecord473(i)<3)return;let t=friendText473,v=needStatus482(i),near=friendNear473(n,i);if(!v&&!near)return;let items=[],body=needText482(i);if(v===2)body+='<p>'+t('謝謝你特地分享，這份小小的心意我會記得。')+'</p>';else if(v===1)body+='<p>'+t('已接受生活委託。')+(near?' '+t(needReady482(i)?'目前符合需求。':'目前尚未符合需求。'):'')+'</p>';if(near&&v===0)items.push({label:tr361('接受生活委託'),fn:()=>{if(needStep482(i,n,0))needMenu482(i,n,back)}});if(near&&v===1)items.push({label:tr361('分享並完成'),disabled:!needReady482(i),fn:()=>{if(needStep482(i,n,1))needMenu482(i,n,back)}});items.push({label:tr361('返回'),fn:back});show('<h2>'+t(v===2?'生活委託回憶':v===1&&!near?'生活委託紀錄':'生活委託')+' · '+t(friendNames473[i])+'</h2><p>'+t(friendTopics473[i])+'</p><div>'+body+'</div><p>'+t('自願參與，沒有期限；只分享，不交付物品或夥伴。')+'</p>',items,false,back)}
+
+/* V4.8.5: ordinary resident activity hints, never puzzles or hidden rewards. */
+function residentHints485(i){
+ if(!S||!Number.isInteger(i)||i<0||i>=friendNames473.length)return [];
+ let stage=friendRecord473(i),v=requestStatus479(i),a=relation474(),w=wedding476(),h=[];
+ if(stage<4)h.push('friend');
+ if(incoming479(i).length||v===2)h.push('return');
+ if(stage>=3){
+  if(!interestDone481(i))h.push('interest');
+  if(!giftRecord477(i)&&Number.isSafeInteger(S.bag[giftItems477[i]])&&S.bag[giftItems477[i]]>0)h.push('gift');
+  if(exchangeRecord478(i)===null?S.extra.visits.some(k=>/^t(?:[0-9]|1[0-7])$/.test(k)&&k!=='t'+i):v===0)h.push('request');
+  if(needStatus482(i)===0||(needStatus482(i)===1&&needReady482(i)))h.push('need');
+  if(v===3&&!(S.extra.keepsakes480||[]).includes(i))h.push('keepsake');
+ }
+ if(stage===4){
+  if(supportReady490(i)&&socialRecord490('friend',i)!==3)h.push('support');if(supportReady490(i)&&!storyDone491('friend',i))h.push('story');if(a.partner===i&&dateCount475(i)===2&&!storyDone491('partner',i))h.push('coupleStory');if(a.partner===i&&dateCount475(i)===2&&socialRecord490('partner',i)!==3)h.push('heart');if(!a.outings.includes(i))h.push('outing');
+  else if(a.adult&&S.champ&&Object.prototype.hasOwnProperty.call(adultResidents474,i)){
+   if(a.partner===null||a.partner===i&&(w.stage!=='married'||homeCount477(i)<homeEvents477[i].length))h.push('relation');
+   if(residenceEligible493(S,i)&&!S.extra.visits.includes(residenceId493(i)))h.push('residence');
+  }
+ }
+ return h;
+}
+function hintScene485(){return !!(S&&map&&(['t','r','g'].includes(map.kind)||map.id==='league'||map.id==='lab'||map.id==='h1'||residenceIndex493(map.id)!==null)&&!title&&!battle&&!auto32&&!ui&&!S.intro32&&!match26&&!memoryActive325()&&!arrival463&&!chimeAnim454&&!walkingTour393&&!saveFailed28&&!conflict28&&!document.hidden&&!bgQuiet420())}
+/* V4.9.5: register public finite NPC activities here; each rule must use live eligibility and completion, never version/seen flags. Hidden or repeatable-only actors are intentionally excluded. */
+const publicNpcRules495=Object.freeze({
+ lab:(m,n)=>{if(m.id!=='lab')return '';let r=rivalData34();if(!r||r.stage===5){if(stoneReady392()&&Number.isSafeInteger((S.bag.stillStone392||0)+1)||researchReport383()&&Number.isSafeInteger((S.bag.bondBerry||0)+2))return '*';return !r||!S.extra.rivalWin375?'!':''}if(r.stage===4)return r.paid?'!':'*';if(r.stage===3&&!m.npcs.some(a=>a.action==='officer34'))return '!';return ''},
+ egg34:m=>m.id==='t1'&&(rivalData34()||{}).stage===1?'!':'',
+ rival34:m=>m.id==='t1'&&(rivalData34()||{}).stage===2&&alive()>=0?'!':'',
+ officer34:m=>m.id==='lab'&&(rivalData34()||{}).stage===3?'!':'',
+ tideGift393:m=>m.id==='t1'&&fieldUnlocked('hm03')&&!S.extra.quests.includes('tideGift393')&&Number.isSafeInteger((S.bag.tideDrop393||0)+1)?'*':'',
+ legendResearch459:m=>m.id==='t4'&&researchReady459()&&!S.extra.quests.includes(researchKey459)&&alive()>=0?'!':''
+});
+function npcHint485(n){if(!hintScene485()||!n||!map.npcs.includes(n)||n.fixture343)return '';return entranceHint4124(map,n)||npcHintFor4124(map,n)}
+function npcHintFor4124(m,n){if(!n||n.fixture343)return '';if(!n.marker&&Object.prototype.hasOwnProperty.call(publicNpcRules495,n.action))return publicNpcRules495[n.action](m,n);if(m.id==='t9'&&n.marker&&n.action==='tower26')return towerFirstPending41215()?'!':'';if(m.id==='t3'&&n.marker&&n.action==='contest26')return contestRewardReady41215(m.id)?'*':'';if(m.kind==='t'&&!n.marker&&n.action==='weekly24')return weeklyRewardReady41215(m.id)?'*':'';if(n.action==='bikeGift25'&&m.id==='t1')return S.badges.includes(1)&&!travel25().bike?'*':'';if(n.action==='skillChest'&&m.kind==='r')return skillChestHint41216(m,n);if(n.marker&&m.kind==='t'&&n.action==='gym'){let b=gymBadge35(m.n);return gymReady35(b)&&(!gymDone35(b)||!S.badges.includes(b)||gymNewPending41289(b))?'!':''}if(n.marker&&m.id==='t9'&&n.action==='league')return S.badges.length>=8&&!S.champ?'!':'';if(n.marker&&m.kind==='g'&&n.action==='gymSeal35'){let b=gymBadge35(m.n);return gymReady35(b)&&gymNewPending41289(b)?'!':''}if(n.marker)return '';if(n.action==='residencePartner493'&&residenceIndex493(m.id)!==null)return residenceEligible493(S,m.n)&&homeCount477(m.n)<homeEvents477[m.n].length?'!':'';if(m.kind==='r'&&['trainer','rival'].includes(n.action)){let k=(n.action==='rival'?'rival':'r')+m.n,g=n.action==='trainer'&&phoneGift395(k);return g&&Number.isSafeInteger((S.bag[g.item]||0)+g.qty)?'*':!S.won[k]?'!':''}if(m.kind==='g'){let b=gymBadge35(m.n);if(!gymReady35(b))return '';if(n.action==='gymTrainer35')return !S.won[gymKey35(b,n.trial)]?'!':'';if(n.action==='insideHint')return gymNewPending41289(b)?'!':'';if(n.action==='leader')return !S.badges.includes(b)&&gymDone35(b)&&(!gymPuzzle35(b)||S.extra.quests.includes(gymSeal35(b)))?'!':'';return ''}if(m.id==='league'&&n.action==='elite')return S.badges.length>=8&&!S.champ?'!':'';if(m.id==='lab'&&n.action==='labAid378')return !aidClaimed378()||shareReady448()||researchEggReady379()&&S.extra.eggId<0?'*':'';if(m.id==='h1'&&n.action==='healAide390')return researchEggReady379()&&S.extra.eggId<0?'*':'';if(m.id==='r1'&&n.action==='berryGift394')return S.extra.quests.includes('berryGift394')?'':'*';if(m.kind==='r'&&n.action==='routeHint'){if(m.id==='r0')return lessonPending41215()?'!':'';return exchangePending41215(roadExchange417[m.id])?'!':'';}if(m.kind!=='t')return '';if(n.action==='quest')return questRules489.some(questReady489)?'*':'';if(n.action==='hint'&&Object.prototype.hasOwnProperty.call(townGift413,m.id)){let c=townGift413[m.id];return S.badges.length>=c.badge&&!S.extra.quests.includes(c.flag)&&Number.isSafeInteger((S.bag[c.item]||0)+c.amount)?'*':''}if(n.action==='moveTutor')return S.extra.quests.includes('tmGift'+m.n)?'':'*';if(m.id==='t1'&&n.action==='guide392')return S.extra.quests.includes(mapFlag392)?'':'!';if(n.action==='stroll444'){let h=residentHints485(m.n);return h.includes('keepsake')||h.includes('return')?'*':h.length?'!':''}if(n.action==='fishman'&&!S.extra.quests.includes('rod'))return '!';return ''}
+const publicTalk488=interact;interact=function(n){if(S&&map&&n&&map.npcs.includes(n)&&!n.marker&&!n.fixture343&&!title&&!battle&&!auto32&&!S.intro32&&!memoryActive325()&&!match26&&!saveFailed28&&!conflict28&&!document.hidden&&!bgQuiet420()&&(['moveTutor','berryGift394','guide392','labAid378','healAide390','fishman','quest'].includes(n.action)||(n.action==='hint'&&Object.prototype.hasOwnProperty.call(townGift413,map.id))||(n.action==='routeHint'&&Object.prototype.hasOwnProperty.call(roadExchange417,map.id)))){let dx=S.x-n.x,dy=S.y-n.y;if(Math.abs(dx)+Math.abs(dy)===1){n.face=dx>0?3:dx<0?2:dy>0?0:1;dirty=true}}return publicTalk488(n)};
+function paintHint41215(x,y,k){if(!k)return;rect(x+10,y,6,7,'#263e35');rect(x+11,y+1,4,5,k==='*'?'#f7d17b':'#d9f0d1');if(k==='!'){rect(x+12,y+1,2,3,'#263e35');rect(x+12,y+5,2,1,'#263e35')}else{rect(x+12,y+2,2,3,'#263e35');rect(x+11,y+3,4,1,'#263e35')}}
+const hintDraw485=drawMap;drawMap=function(){hintDraw485();if(!hintScene485())return;let ox=clamp(S.x-7,0,W-VIEWX),oy=clamp(S.y-5,0,H-VIEWY);for(let n of map.npcs){let x=(n.x-ox)*T,y=(n.y-oy)*T;if(x<0||y<0||x>=240||y>=160)continue;paintHint41215(x,y,npcHint485(n))}if(map.kind==='r'){let day=date24();for(let t of currentFruits441()){let x=(t.x-ox)*T,y=(t.y-oy)*T;if(x>=0&&y>=0&&x<240&&y<160&&fruitReady41215(t,day))paintHint41215(x,y,'*')}}};
+function residentSummary486(i){let h=residentHints485(i);if(!friendRecord473(i)||!h.length)return '';let keys={friend:'友情互動',interest:'共同興趣',gift:'自願贈禮',residence:'前往共同住宅',request:'旅途交流及好友委託',need:'生活委託',keepsake:'紀念待確認',return:'委託可推進',outing:'一起散步',relation:'愛情互動',support:'好友談心',heart:'心意交流',story:'個人故事',coupleStory:'相伴時光'};return '<p>'+friendText473('可選互動')+'：'+h.map(k=>friendText473(k==='relation'?relationNext41264(i):keys[k])).filter((v,i,a)=>a.indexOf(v)===i).join('、')+'</p>'}
+/* V4.12.64: derive resident labels only when a relevant panel is opened. */
+function relationNext41264(i){let a=relation474(),stage=friendRecord473(i),w=wedding476();if(!a.adult)return '先開啟成年生活篇';if(stage<4)return '繼續建立友情';if(!a.outings.includes(i))return '一起散步';if(a.partner===null)return '詢問交往意願';if(a.partner!==i)return '目前已有伴侶';if(w.stage==='married'){if(!S.extra.visits.includes(residenceId493(i)))return '前往共同住宅';return homeCount477(i)<homeEvents477[i].length?'婚後日常':'生活回憶'}return w.stage==='engaged'?'舉行婚禮':dateCount475(i)<2?'約會':'求婚'}
+function residentHintLabel41264(i,h){return h.includes('keepsake')?'紀念待確認':h.includes('return')?'委託可推進':h.includes('residence')?'前往共同住宅':h.includes('relation')?relationNext41264(i):h.includes('coupleStory')?'相伴時光':h.includes('heart')?'心意交流':h.includes('outing')?'一起散步':'尚有互動'}
+function residentList485(){if(!friendAllowed473()||map.kind!=='t')return;let t=friendText473,keys=Object.keys(S.extra.friends473||{}).map(Number).filter(i=>S.extra.visits.includes('t'+i)&&residentHints485(i).length).sort((a,b)=>a-b),items=keys.map(i=>{let h=residentHints485(i);return {label:tr361(friendNames473[i])+' · '+tr361(towns[i])+' · '+tr361(residentHintLabel41264(i,h)),fn:()=>friendDetail473(i,residentList485)}});items.push({label:tr361('返回'),fn:travelMenu25});show('<h2>'+t('居民互動')+'</h2><p>'+t('驚嘆號表示目前可體驗的新互動或首次挑戰；金色加號表示委託可推進或有可領取的獎勵。完成後消失，有新內容時重新出現。普通對話、重複活動及隱藏內容不提示。')+'</p><p>'+t('只列已結識且已到訪的居民；未結識居民請在城鎮內自然遇見。居民可能暫時不在場。')+'</p>'+(keys.length?'':'<p>'+t('目前沒有已結識居民的新互動。')+'</p>')+(map.id==='t1'&&map.npcs.some(n=>n.action==='bikeGift25'&&!n.fixture343)&&S.badges.includes(1)&&!travel25().bike?'<p>'+t('本城鎮有可領取的自行車。')+'</p>':''),items,true,travelMenu25)}
+
+
+/* V4.9.0: optional mutual support and consent-based relationship conversations. */
+function supportReady490(i){return friendRecord473(i)===4&&relation474().outings.includes(i)&&bond481(i)>0}
+function socialRecord490(k,i){return ((S.extra.social490||{})[k]||{})[i]||0}
+function socialReady490(k,i,n){return friendNear473(n,i)&&(k==='friend'?supportReady490(i):k==='partner'&&dateAllowed475(i,n)&&dateCount475(i)===2)}
+const socialTopics490={friend:['最近旅途還順利嗎？有時候休息也是冒險的一部分。','分享最近的收穫','聊聊休息的方法','你們互相分享最近的收穫，為彼此打氣。','你們聊起如何照顧自己，也約定有空再見。'],partner:['我想聽聽你對相處時光的想法，我們都能自由安排自己的旅程。','一起規劃相處時光','尊重彼此獨處時間','你們約定有空一起旅行，不必為此放棄各自的目標。','你們約定尊重彼此的空間，也珍惜相聚的時光。']};
+function socialMenu490(k,i,n,back){if(!friendAllowed473()||!Object.prototype.hasOwnProperty.call(socialTopics490,k))return;let v=socialRecord490(k,i),ready=socialReady490(k,i,n),t=friendText473,d=socialTopics490[k],title=k==='friend'?'好友談心':'心意交流';if(!v&&!ready)return;let items=[1,2].filter(j=>(v&j)||ready).map(j=>({label:tr361(d[j]),fn:()=>{if(socialRecord490(k,i)&j)socialMemory490(k,i,j,()=>socialMenu490(k,i,n,back));else socialChoose490(k,i,n,j,back)}}));items.push({label:tr361('返回'),fn:back});show('<h2>'+t(!ready||v===3?(k==='friend'?'扶持回憶':'心意回憶'):title)+' · '+t(friendNames473[i])+'</h2><p>'+t(d[0])+'</p><p>'+t('兩種選擇都沒有資源成本，也不影響其他關係事件。')+'</p><p>'+Number(!!(v&1)+!!(v&2))+'/2</p>',items,false,back)}
+function socialMemory490(k,i,j,back){if(!friendAllowed473()||![1,2].includes(j)||!(socialRecord490(k,i)&j))return;let t=friendText473,d=socialTopics490[k];show('<h2>'+t(d[j])+' · '+t(friendNames473[i])+'</h2><p>'+t(d[j+2])+'</p>',[{label:tr361('返回'),fn:back}],false,back)}
+function socialChoose490(k,i,n,j,back){let v=socialRecord490(k,i);if(![1,2].includes(j)||!socialReady490(k,i,n)||(v&j))return false;let a=S.extra.social490||{};if(!reward3510([[S.extra,'social490',{...a,[k]:{...(a[k]||{}),[i]:v|j}}]],'關係交流 '+k+' '+i)){rewardError3510();return false}socialMemory490(k,i,j,()=>socialMenu490(k,i,n,back));return true}
+const socialValid490=valid;valid=function(s){if(!socialValid490(s))return false;let e=s.extra||{},a=e.social490,r=e.relation474;if(a===undefined)return true;if(!a||typeof a!=='object'||Array.isArray(a)||!r||s.intro32)return false;return Object.keys(a).every(k=>['friend','partner'].includes(k)&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])&&Object.keys(a[k]).every(i=>/^(?:[0-9]|1[0-7])$/.test(i)&&[1,2,3].includes(a[k][i])&&(e.friends473||{})[i]===4&&r.outings.includes(Number(i))&&(k==='friend'?((e.gifts477||{})[i]===true||(e.interests481||[]).includes(Number(i))):r.past.includes(Number(i))&&(r.dates475||{})[i]===2)))};
+
+
+/* V4.9.1: optional individual stories, no gender restriction, no resource rewards. */
+const individualStories491=["小禾邀你靜靜聽鳥鳴，說起自己如何從清晨的聲音找到勇氣。", "阿鈴說起家中的風鈴，邀你分享一段想念家鄉的回憶。", "岩青展示自己畫下的石頭輪廓，笑著說每一塊石頭都有不同的故事。", "沐葉談起池邊的新葉，和你約定慢慢成長也值得珍惜。", "海澄分享第一次看海的記憶，邀你說說最想記住的風景。", "雷羽說雨後的天空總讓自己重新振作，邀你分享旅途中重拾信心的時刻。", "霧梨喜歡在安靜的街道整理思緒，和你分享不必急著回答的自在時光。", "星沙說想記下每次看夜空的心情，請你形容一個難忘的夜晚。", "雪晴分享冬日散步的小習慣，提醒你再忙也可以留些時間給自己。", "冠寧喜歡聽不同旅人的故事，這次特別想聽你如何選擇自己的道路。", "白帆用浪聲形容旅途中的起伏，和你分享遇到挫折時的想法。", "瓷安說起陶器花紋背後的耐心，邀你聊聊曾經慢慢完成的事。", "穗音回想收集落葉的樂趣，邀你分享一件看似平凡卻重要的小事。", "霜秋說每一朵霜花都不同，和你聊起不必與別人比較的生活。", "日暖說港邊日光讓自己想到親友的支持，邀你分享曾經受到的鼓勵。", "桂月聊起桂花香氣帶來的回憶，邀你說說讓自己安心的日常。", "霞夕說夕陽每天都不一樣，和你一起回想旅途裡意外的美好。", "穹悠邀你想像晴天下的遠方，聊聊下一次想自己選擇的冒險。"],coupleStories491={"4": "海澄和你分享海風中的片刻，約定彼此都能保有獨立的旅程，也能隨時相聚。", "9": "冠寧和你輪流分享心中想完成的事，約定遇到不同想法時先聽彼此說完。"};
+const invitations492={"friend": ["今天的鳥鳴真清楚，陪我聽一會兒嗎？", "風鈴的聲音讓你想起哪裡？", "我畫了幾塊石頭，想看看嗎？", "池邊長出新葉了，聊聊最近的變化吧？", "還記得第一次看見海的心情嗎？", "雨後總能重新出發，想聊聊嗎？", "這裡很安靜，願意陪我一下嗎？", "你有特別難忘的夜晚嗎？", "最近有留時間給自己散步嗎？", "願意分享你選擇自己道路的故事嗎？", "浪有高低，旅途也是如此。想聊聊嗎？", "有些花紋要慢慢完成，你也有這種經驗嗎？", "我喜歡收集落葉，你有珍惜的小事嗎？", "霜花各有模樣，聊聊走自己的路吧？", "港邊陽光讓我想起鼓勵我的人，你呢？", "桂花香氣讓我安心，你也有這樣的日常嗎？", "今天的夕陽不同，你曾遇見什麼意外的美好？", "下次想自己選擇去哪裡冒險？"], "partner": {"4": "陪我吹吹海風嗎？想聽聽你的安排。", "9": "想和你交換最近的小目標，慢慢聊就好。"}};
+function storyDone491(k,i){return !!((S.extra.stories491||{})[k]||[]).includes(i)}
+function storyReady491(k,i,n){return !!(n&&map.npcs.includes(n)&&friendNear473(n,i)&&(k==='friend'?supportReady490(i):k==='partner'&&dateAllowed475(i,n)&&dateCount475(i)===2))}
+function storyMenu491(k,i,n,back){if(!friendAllowed473()||!['friend','partner'].includes(k))return;let done=storyDone491(k,i),ready=storyReady491(k,i,n),text=(k==='friend'?individualStories491:coupleStories491)[i],t=friendText473;if(!text||!done&&!ready)return;let title=k==='friend'?(done?'個人回憶':'個人故事'):(done?'相伴回憶':'相伴時光');show('<h2>'+t(title)+' · '+t(friendNames473[i])+'</h2><p>'+t(done?text:invitations492[k][i])+'</p>',(done?[]:[{label:tr361('一起聊聊'),fn:()=>storyComplete491(k,i,n,back)}]).concat([{label:tr361('返回'),fn:back}]),false,back)}
+function storyComplete491(k,i,n,back){if(!storyReady491(k,i,n)||storyDone491(k,i))return false;let a=S.extra.stories491||{};if(!reward3510([[S.extra,'stories491',{...a,[k]:(a[k]||[]).concat(i)}]],'個人交流 '+k+' '+i)){rewardError3510();return false}storyMenu491(k,i,n,back);return true}
+const storiesValid491=valid;valid=function(s){if(!storiesValid491(s))return false;let e=s.extra||{},a=e.stories491,r=e.relation474;if(a===undefined)return true;if(!a||typeof a!=='object'||Array.isArray(a)||!r||s.intro32)return false;return Object.keys(a).every(k=>['friend','partner'].includes(k)&&Array.isArray(a[k])&&new Set(a[k]).size===a[k].length&&a[k].every(i=>Number.isInteger(i)&&i>=0&&i<18&&(e.friends473||{})[i]===4&&r.outings.includes(i)&&(k==='friend'?((e.gifts477||{})[i]===true||(e.interests481||[]).includes(i)):r.past.includes(i)&&(r.dates475||{})[i]===2&&Object.prototype.hasOwnProperty.call(coupleStories491,i))))};
+
+const refreshForeground490=refresh;refresh=function(){if(bgQuiet420())return;let changed=dirty,r=refreshForeground490();if(changed&&fishingQuick4114())document.getElementById('location').textContent+=' · '+tr361('Z／Enter 或 A：釣魚');return r};
+
+/* V4.9.3: optional walkable shared residence; same married-life progression. */
+function residenceId493(i){return 'residence493'+i}
+function residenceIndex493(id){return /^residence493[49]$/.test(id)?Number(id.slice(-1)):null}
+function residenceEligible493(s,i){let a=s&&s.extra&&s.extra.relation474;return !!(a&&s.champ===true&&!s.intro32&&a.adult&&a.partner===i&&a.wedding476&&a.wedding476.stage==='married'&&[4,9].includes(i))}
+const residenceValid493=valid;valid=function(s){if(!residenceValid493(s))return false;let i=residenceIndex493(s.loc);return i===null||residenceEligible493(s,i)&&s.x>=2&&s.x<=27&&s.y>=2&&s.y<=18};
+const residenceMap493=makeMap;makeMap=function(id){let i=residenceIndex493(id);if(i===null)return residenceMap493(id);let m={id,kind:'u',n:i,name:'共同住宅',tiles:Array.from({length:H},()=>Array(W).fill('iwall')),npcs:[],warps:{'15,19':{d:'t'+i,x:15,y:11}}};for(let y=2;y<=18;y++)for(let x=2;x<=27;x++)m.tiles[y][x]=x>=11&&x<=19&&y>=8&&y<=18?'carpet':'floor';for(let x=7;x<=9;x++)for(let y=5;y<=6;y++)m.tiles[y][x]='bed32';for(let x=21;x<=23;x++)m.tiles[5][x]='shelf32';m.tiles[9][13]='table343';m.tiles[9][14]='table343';m.tiles[5][13]='plant343';m.tiles[5][17]='book343';m.tiles[19][15]='door';m.npcs.push({x:15,y:12,face:0,home343:[15,12],sign:friendNames473[i],action:'residencePartner493',gender419:i===4?'male':'female',age421:'adult',style421:['plain',i===4?'#718eaa':'#a96679','#e0ab72']});return m};
+function residenceTravel493(id,x,y){if(!friendAllowed473())return false;let i=residenceIndex493(id),from=residenceIndex493(map.id);if(i!==null&&(!residenceEligible493(S,i)||map.id!=='t'+i))return false;if(from!==null&&(id!=='t'+from||i!==null))return false;let next=makeMap(id);if(i===null){let p=[[15,11],[14,11],[16,11],[15,12],[15,10]].find(([a,b])=>freeTile343(next,a,b)&&!next.npcs.some(n=>n.x===a&&n.y===b));if(!p)return false;[x,y]=p}let v=S.extra.visits.includes(id)?S.extra.visits:S.extra.visits.concat(id),t=travel25();if(!reward3510([[S,'loc',id],[S,'x',x],[S,'y',y],[S.extra,'visits',v],[t,'riding',false]],'共同住宅移動')){rewardError3510();return false}map=next;resetNPC343();terrain343=null;closeUI();dirty=true;cue365('door');wake343();return true}
+function residenceEnter493(i,n){if(!married477(i,n))return false;return residenceTravel493(residenceId493(i),15,16)}
+const residenceGo493=go;go=function(d,x,y){if(residenceIndex493(d)!==null||map&&residenceIndex493(map.id)!==null)return residenceTravel493(d,x,y);return residenceGo493(d,x,y)};
+function residenceNear493(i,n){return residenceEligible493(S,i)&&friendAllowed473()&&map.id===residenceId493(i)&&n&&n.action==='residencePartner493'&&near400(n,map.id)}
+function residenceTalk493(n){let i=map.n;if(!residenceNear493(i,n))return;let dx=S.x-n.x,dy=S.y-n.y;if(Math.abs(dx)+Math.abs(dy)===1)n.face=dx>0?3:dx<0?2:dy>0?0:1;let t=friendText473,j=homeCount477(i),items=[];if(j<homeEvents477[i].length)items.push({label:tr361('一起度過時光'),fn:()=>residenceDo493(i,n,j)});if(j)items.push({label:tr361('生活回憶'),fn:()=>homeHistory477(i,()=>residenceTalk493(n))});items.push({label:tr361('日常相聚'),fn:()=>socialVisit41269(i,n,'home',()=>residenceTalk493(n))},{label:tr361('返回'),fn:closeUI});show('<h2>'+t('共同住宅')+' · '+t(friendNames473[i])+'</h2><p>'+t('歡迎回家。你可以自由走動，門口通往原本的城鎮。')+'</p><p>'+j+'/'+homeEvents477[i].length+' · '+(j<homeEvents477[i].length?t('下一段生活時光')+'：'+t(homeEvents477[i][j][0]):t('目前的生活事件已全部完成，可以隨時回顧。'))+'</p>',items,false,closeUI)}
+function residenceDo493(i,n,j){if(!residenceNear493(i,n)||homeCount477(i)!==j||!homeEvents477[i][j])return false;let a=relation474();if(!relationSave474({...a,home477:{...(a.home477||{}),[i]:j+1}}))return false;homeMemory477(i,j,closeUI);return true}
+const residenceFly493=flyMenu;flyMenu=function(){if(map&&residenceIndex493(map.id)!==null)return dialog(tr361('請先從門口離開共同住宅。'),fieldMenu);return residenceFly493()};
+const residenceMemory493=memoryStart325;memoryStart325=function(){if(map&&residenceIndex493(map.id)!==null)return dialog(tr361('請先從門口離開共同住宅。'),memoryMenu325);return residenceMemory493()};
+const residenceInteract493=interact;interact=function(n){if(n&&n.action==='residencePartner493')return residenceTalk493(n);return residenceInteract493(n)};
+
+/* V4.9.7: public objects and finite challenges are discoverable by default. Explicit exceptions: hidden content, puzzle solutions, repeat-only services. */
+const publicObjects497=Object.freeze({
+ d1:{label:'雙石機關',pending:()=>!S.extra.quests.includes(caveReward405)||!S.extra.quests.includes('caveExplorerGift407')},
+ d2:{label:'潮痕調查',pending:()=>!S.extra.quests.includes(tideReward408)},
+ d3:{label:'古塔碑文',pending:()=>!S.extra.quests.includes('towerReward400')},
+ d4:{label:'遺跡祭壇',pending:()=>!S.extra.quests.includes('ruinsReward400')},
+ d5:{label:'冰面機關',pending:()=>!S.extra.quests.includes(iceReward409)},
+ d6:{label:'熱壓機關',pending:()=>!S.extra.quests.includes(heatReward410)||!S.extra.quests.includes('heatExplorerGift411')},
+ d7:{label:'星風觀測',pending:()=>!S.extra.quests.includes(skyReward412)}
+});
+/* V4.9.8: finite public return paths and original challenges; never build maps to discover content. */
+const storyTowns498=[2,4,6,11,15];
+const deeperAreas498=Object.freeze({d8:['霧月古塔二樓','d3',6],d9:['霧月古塔三樓','d8',6],d10:['星砂遺跡密室','d4',7],d11:['星紋研究室','d10',7],d27:['霧月古塔頂層','d9',6]});
+function storyReady498(i){let q=S.extra.quests;return i>=0&&!q.includes('story'+i)&&(i===0||q.includes('story'+(i-1)))}
+function storyFollow498(i){let q=S.extra.quests;return i===0&&(rivalReady36()&&!rivalDone36()||q.includes('story0')&&!q.includes(rescueReward423))||i===1&&q.includes('story1')&&!q.includes(harborReward424)||i===2&&q.includes('story2')&&!q.includes(baseReward425)||i===3&&signalReady445()&&!signalHas445('reward')}
+function guardianReady498(i){let a=areas[i];return !!(a&&!S.extra.quests.includes('guardian'+i)&&(i<3||S.badges.includes(Math.min(8,Math.max(1,a[1]-1)))&&!S.caught.includes(legendaryStart+i-3)))}
+function treasureReady498(i){return !!(areas[i]&&!S.extra.quests.includes('treasure'+i)&&Number.isSafeInteger(S.bag.great+3)&&Number.isSafeInteger(S.cash+500))}
+function deeperPending498(id){let q=S.extra.quests,has=k=>q.includes(k);switch(id){
+ case 'd8':return towerFlags400.every(has)&&(!has(towerFloors401.d8.key)||deeperPending498('d9'));
+ case 'd9':return has(towerFloors401.d8.key)&&(!has(towerFloors401.d9.key)||deeperPending498('d27'));
+ case 'd27':return rainbowHas465()&&has(towerFloors401.d9.key)&&!chimeOwned454(summitId467);
+ case 'd10':return has('ruinsSolved400')&&(!has('ruinsChamberReward402')||deeperPending498('d11'));
+ case 'd11':return has('ruinsChamberSolved402')&&!has('ruinsResearchReward403');
+ }return false}
+function extraHint498(m,n){let q=S.extra.quests,has=k=>q.includes(k);switch(n.action){
+ case 'guardian':return m.id==='d'+n.area&&guardianReady498(n.area)?'!':'';
+ case 'treasure':return m.id==='d'+n.area&&treasureReady498(n.area)?'*':'';
+ case 'story':return m.kind==='t'&&(storyReady498(storyTowns498.indexOf(m.n))||storyFollow498(storyTowns498.indexOf(m.n)))?'!':'';
+ case 'final':return m.id==='t17'&&S.badges.length>=16&&!S.extra.final?'!':'';
+ case 'towerSage452':return m.id==='d3'&&signalHas445('bell')&&sages452[n.slot]&&!has(sageKey452(n.slot))?'!':'';
+ case 'towerStair401':return (m.id==='d3'&&n.target==='d8'||m.id==='d8'&&n.target==='d9')&&deeperPending498(n.target)?'!':'';
+ case 'towerTrial401':return towerFloors401[m.id]&&!has(towerFloors401[m.id].key)?'!':'';
+ case 'chamberDoor402':return m.id==='d4'&&deeperPending498('d10')?'!':'';
+ case 'chamberLamp402':case 'chamberHint402':return m.id==='d10'&&!has('ruinsChamberSolved402')?'!':'';
+ case 'chamberChest402':return m.id==='d10'&&has('ruinsChamberSolved402')&&!has('ruinsChamberReward402')?'*':'';
+ case 'galleryDoor403':return m.id==='d10'&&deeperPending498('d11')?'!':'';
+ case 'galleryRiddle403':return m.id==='d11'&&!has(galleryKey403(n.slot))?'!':'';
+ case 'galleryResearch403':return m.id==='d11'&&!has('ruinsResearchReward403')?(gallerySolved403()&&galleryMons403.every(id=>S.caught.includes(id))?'*':'!'):'';
+ case 'summitUp466':return m.id==='d9'&&deeperPending498('d27')?'!':'';
+ case 'summitAltar466':return m.id==='d27'&&deeperPending498('d27')?'!':'';
+ }return ''}
+function extraRows498(add,known,t){
+ for(let i=0;i<areas.length;i++){let id='d'+i;if(!known(id))continue;if(guardianReady498(i))add('guardian:'+i,'area',id,t('遺跡守護者'));if(treasureReady498(i))add('originalChest:'+i,'area',id,t('遺跡寶箱'))}
+ for(let [i,n] of storyTowns498.entries()){if(!known('t'+n))continue;if(storyReady498(i))add('story:'+i,'area','t'+n,t('灰幕團事件'));if(i!==3&&i!==2&&storyFollow498(i))add('storyFollow:'+i,'area','t'+n,t('尚有事件可推進'));}
+ if(known('t17')&&S.badges.length>=16&&!S.extra.final)add('final','area','t17',t('天穹決戰'));
+ for(let i=0;i<17;i++)if(known('r'+i)&&!S.won['rival'+i])add('rival:'+i,'area','r'+i,t('旅行訓練家')+' · '+t('首次挑戰'));
+ if(known('d3')&&signalHas445('bell'))for(let i=0;i<sages452.length;i++)if(!S.extra.quests.includes(sageKey452(i)))add('sage:'+i,'area','d3',t('守護者試煉')+' '+(i+1));
+ // Show only known floors; unknown descendants are represented by the nearest known entrance, not named or counted individually.
+ for(let [id,[name,parent]] of Object.entries(deeperAreas498)){if(!deeperPending498(id))continue;if(!known(id)&&known(parent))add('entrance:'+id,'area',parent,t('尚有區域可探索'));else if(known(id)){let q=S.extra.quests;let own=id==='d8'||id==='d9'?!q.includes(towerFloors401[id].key):id==='d10'?!q.includes('ruinsChamberReward402'):true;if(own)add('deeper:'+id,'area',id,t(id==='d8'||id==='d9'?'古塔修行者':id==='d10'?'密室機關':id==='d11'?'遺跡研究員':'祭壇挑戰'))}}
+}
+
+/* V4.9.9: finite signal tower discovery, using the existing route gates and flags. No hidden destination names before visit. */
+const signalAreas499=Object.freeze({d21:['訊號塔 1F・接待大廳','t11',11],d22:['訊號塔 2F・廣播區','d21',11],d23:['訊號塔 3F・隔離通道','d22',11],d24:['訊號塔 4F・辦公通道','d23',11],d18:['訊號塔 5F・辦公區','d24',11],d26:['訊號塔・地下迷宮','d21',11],d19:['訊號塔・地下室','d26',11],d25:['訊號塔 4F・門卡側','d23',11],d20:['訊號塔 5F・控制室','d25',11]});
+function signalStage499(){if(!signalReady445())return null;let h=signalHas445;if(!h('boss')){if(!h('fake'))return h('floorGuard')?['d18','signalFake445']:['d22','signalFloorGuard449'];if(!h('card')){if(!signalRivalPassed450())return ['d26','signalRival450'];if(!h('guard'))return ['d19','signalGuard445'];if(!h('s1'))return ['d19','signalSwitch445'];return ['d19','signalDirector445']}return ['d20','signalBoss445']}if(!h('bell'))return ['d20','signalBell451'];if(!h('reward'))return ['t11','story'];return null}
+function signalPath499(from,to){let path=id=>{let a=[id];while(signalAreas499[id]){id=signalAreas499[id][1];a.push(id)}return a};let a=path(from),b=path(to);if(from===to)return '';let i=a.findIndex(x=>b.includes(x));if(i<0)return '';return i?a[1]:b[b.indexOf(from)-1]||''}
+function signalHint499(m,n){if(!signalAreas499[m.id]&&m.id!=='t11')return '';let stage=signalStage499();if(!stage)return '';if(m.id===stage[0]&&n.action===stage[1])return n.action==='signalBell451'||n.action==='story'?'*':'!';if(m.id==='t11'&&n.action==='story')return '!';let to=signalFloorRoutes449[m.id]&&signalFloorRoutes449[m.id][n.action];return to&&to===signalPath499(m.id,stage[0])&&signalRoute449(m.id,n.action,to)?'!':''}
+function signalRows499(add,known,t){let stage=signalStage499();if(!stage)return;let id=stage[0];while(signalAreas499[id]&&!known(id))id=signalAreas499[id][1];if(!known(id))return;let label=id!==stage[0]?'尚有區域可探索':stage[1]==='signalBell451'?'澄音鈴':stage[1]==='story'?'回報訊號塔調查':'尚有事件可推進';add('signal:next','area',id,t(label))}
+
+/* V4.10.0: base main chapter and local discovery view. */
+const baseAreas4100={d14:['灰幕團地下基地 B1','t6',6],d15:['灰幕團地下基地 B2','d14',6],d16:['灰幕團地下基地 B3','d15',6]};
+function baseStage4100(){if(!baseHas425('story2'))return null;let h=baseHas425;if(!h(baseGuard425))return ['d14','baseGuard425'];if(!baseClues425.every(h))return ['d14','baseClue425'];if(!h(baseDoor425))return ['d14','baseDoor425'];if(!baseRelays425.every(h))return ['d15','baseRelay425'];if(!h(baseBoss425))return ['d15','baseBoss425'];if(!h(baseLog425))return ['d15','baseLog425'];if(!h(baseReward425))return ['t6','story'];return null}
+function securityStage4100(){if(!baseHas425('story2'))return null;let h=baseHas425;if(!h(secOff426))return ['d14',h(secGuard426)?'secSwitch426':'secEngineer426'];if(!baseReady425())return null;if(!secClues426.every(h))return ['d16','secClue426'];if(!h(secDoor426))return ['d16','secDoor426'];if(!secPower426.every(h))return ['d16','secPower426'];if(!h(secPrize426))return ['d16','secPrize426'];return null}
+function baseHint4100(m,n){let id=m.id,k=n.action,h=baseHas425;if(!baseAreas4100[id]&&id!=='t6')return '';let stages=[baseStage4100(),securityStage4100()].filter(Boolean);if(!stages.length)return '';if(id==='t6'&&k==='story')return stages.some(a=>a[0]==='t6')?'*':'!';for(let [target,action] of stages){if(id===target&&k===action){if(k==='baseClue425'&&h(baseClues425[n.slot])||k==='baseRelay425'&&h(baseRelays425[n.slot])||k==='secClue426'&&h(secClues426[n.slot])||k==='secPower426'&&h(secPower426[n.slot]))continue;return k==='secPrize426'?'*':'!'}if(id==='d14'&&k==='baseDoor425'&&['d15','d16'].includes(target)&&h(baseDoor425)&&baseClues425.every(h))return '!';if(id==='d15'&&k==='secDown426'&&target==='d16'&&baseReady425())return '!';if(id==='d15'&&k==='baseUp425'&&['d14','t6'].includes(target)||id==='d16'&&k==='secUp426'&&target!=='d16'||id==='d14'&&k==='baseExit425'&&target==='t6')return '!'}return ''}
+function baseRows4100(add,known,t){for(let [key,stage] of [['base:next',baseStage4100()],['base:security',securityStage4100()]]){if(!stage)continue;let [id,action]=stage;while(baseAreas4100[id]&&!known(id))id=baseAreas4100[id][1];if(known(id))add(key,'area',id,t(action==='story'?'回報基地調查':action==='secPrize426'&&id===stage[0]?'備用晶石紀錄':'尚有事件可推進'))}}
+function localArea4100(id){if(!id)return null;let a=baseAreas4100[id]||signalAreas499[id]||deeperAreas498[id];if(a)return 't'+a[2];if(/^d[0-7]$/.test(id))return 't'+areas[Number(id.slice(1))][1];if(id==='d12')return 't2';if(id==='d13')return 't4';if(id==='d17')return 't6';let home=residenceIndex493(id);if(home!==null)return 't'+home;if(/^[ghs][0-9]+$/.test(id))return 't'+id.slice(1);if(id==='home'||id==='home2'||id==='lab')return 't0';if(id==='league')return 't9';return id}
+function localRow4100(r){return !!r.area&&localArea4100(r.area)===localArea4100(map.id)}
+
+function objectHint497(m,n){let q=S.extra.quests,has=k=>q.includes(k),all=ks=>ks.every(has),missing=k=>!has(k);if(n.fixture343)return '';let base=baseHint4100(m,n);if(base)return base;let signal=signalHint499(m,n);if(signal)return signal;let extra=extraHint498(m,n);if(extra)return extra;
+ if(n.action==='treasure437'){let a=treasureCaches437[m.id];return a&&!a.hidden&&missing(treasureFlag437(m.id))&&Number.isSafeInteger((S.bag[a.k]||0)+1)?'*':''}
+ switch(m.id){
+ case 'd1':if(n.action==='caveSwitch405')return missing(caveReward405)&&caveFlags405[n.slot]&&missing(caveFlags405[n.slot])?'!':'';if(n.action==='caveReward405')return missing(caveReward405)&&all(caveFlags405)?'*':'';if(n.action==='caveHint')return has(caveReward405)&&missing('caveExplorerGift407')?'*':'';break;
+ case 'd2':if(n.action==='tideSurvey408')return missing(tideReward408)&&tideSurvey408[n.slot]&&missing(tideSurvey408[n.slot])?'!':'';if(n.action==='caveHint'&&missing(tideReward408))return all(tideSurvey408)?'*':'!';break;
+ case 'd3':if(n.action==='towerLore400'){if(n.slot===3)return missing('towerReward400')?(all(towerFlags400)?'*':'!'):'';return towerFlags400[n.slot]&&missing(towerFlags400[n.slot])?'!':''}break;
+ case 'd4':if(n.action==='ruinsRune400'){if(n.slot===3)return missing('ruinsReward400')?(has('ruinsSolved400')?'*':'!'):'';return missing('ruinsSolved400')?'!':''}break;
+ case 'd5':if(n.action==='iceSlide409')return missing(iceReward409)?'!':'';break;
+ case 'd6':if(n.action==='heatBalance410')return missing(heatReward410)?'!':'';if(n.action==='caveHint')return has(heatReward410)&&missing('heatExplorerGift411')?'*':'';break;
+ case 'd7':if(n.action==='skySurvey412')return missing(skyReward412)&&skyFlags412[n.slot]&&missing(skyFlags412[n.slot])?'!':'';if(n.action==='caveHint'&&missing(skyReward412))return all(skyFlags412)?'*':'!';break;
+ }return ''}
+const objectDraw497=drawMap;drawMap=function(){objectDraw497();if(!discoveryAllowed496()||ui||arrival463||chimeAnim454||walkingTour393||(!publicObjects497[map.id]&&!treasureCaches437[map.id]&&!deeperAreas498[map.id]&&!signalAreas499[map.id]&&!baseAreas4100[map.id]&&!/^d[0-7]$/.test(map.id)&&map.kind!=='t'&&!['d12','d13','d17','d28','d29','d30'].includes(map.id)))return;let ox=clamp(S.x-7,0,W-VIEWX),oy=clamp(S.y-5,0,H-VIEWY);for(let n of map.npcs){let x=(n.x-ox)*T,y=(n.y-oy)*T;if(x<0||x>=240||y<0||y>=160)continue;let k=objectHint497(map,n);paintHint41215(x,y,k)}};
+
+/* V4.9.6: global discovery register. Evaluate only when opening discovery or world map. Register finite public content with live gates and completion; no version/read flags, no hidden locations, no map generation. */
+function discoveryAllowed496(){return !!(S&&map&&!title&&!S.intro32&&!battle&&!auto32&&!match26&&!memoryActive325()&&!saveFailed28&&!conflict28&&!document.hidden&&!bgQuiet420())}
+function discoveryRows496(){
+ if(!discoveryAllowed496())return [];
+ let rows=[],e=S.extra,q=e.quests,v=new Set(e.visits),t=tr361;
+ const add=(id,group,area,label,fn=null)=>rows.push({id,group,area,label,fn});
+ const town=i=>'t'+i, known=id=>v.has(id), finite=(id,group,area,label,ready,fn=null)=>{if(ready&&(!area||known(area)))add(id,group,area,label,fn)};
+ if(S.champ&&!relation474().adult)add('relationship41262','feature',null,t('愛情與人際關係（自願開啟）'),()=>relationProfile474(()=>discoveryMenu496('feature')));
+ // Only visited public areas. Residents may be temporarily indoors; do not reveal unseen names.
+ for(let i=0;i<friendNames473.length;i++){let id=town(i);if(!known(id))continue;let h=residentHints485(i);if(h.length)add('resident:'+i,'resident',id,friendRecord473(i)?t(friendNames473[i])+' · '+t(residentHintLabel41264(i,h)):t('尚未結識居民'),friendRecord473(i)?()=>friendDetail473(i,()=>discoveryMenu496('resident')):null)}
+ for(let [id,c] of Object.entries(townGift413))finite('gift:'+id,'area',id,t(c.name),S.badges.length>=c.badge&&!q.includes(c.flag)&&Number.isSafeInteger((S.bag[c.item]||0)+c.amount));
+ for(let [id,c] of Object.entries(roadExchange417))finite('exchange:'+id,'area',id,t(c.name)+' · '+t(c.costName)+' '+Math.min(c.need,S.bag[c.cost]||0)+'/'+c.need,exchangePending41215(c));
+ finite('captureLesson41215','area','r0',t('捕捉教學'),lessonPending41215());
+ for(let i of [0,1,3,5,7,10,13,16])finite('tm:'+i,'area',town(i),t('招式導師'),!q.includes('tmGift'+i));
+ finite('mapCard','area','t1',t('風鈴鎮導覽'),!q.includes(mapFlag392));
+ finite('bike','area','t1',t('自行車取得方式'),S.badges.includes(1)&&!travel25().bike);
+ finite('tide','area','t1',t('水岸旅人補給'),fieldUnlocked('hm03')&&!q.includes('tideGift393')&&Number.isSafeInteger((S.bag.tideDrop393||0)+1));
+ finite('berry','area','r1',t('樹果旅人補給'),!q.includes('berryGift394'));
+ // Fishing rod can be obtained at any of these public towns; one shared reward.
+ let rod=[4,10,14].map(town).find(known);if(rod)finite('rod','area',rod,t('釣竿'),!q.includes('rod'));
+ let achievements=questRules489.filter(questReady489).length;if(achievements)finite('travelQuest','area','t0',t('旅行委託')+' · '+achievements,true);
+ for(let [k,c] of Object.entries(travel25().contacts)){let gift=phoneGift395(k),id='r'+routeNum25(k);if(gift&&Number.isSafeInteger((S.bag[gift.item]||0)+gift.qty))finite('phone:'+k,'area',id,t('路線訓練家')+' · '+giftName395(gift),true)}
+ // Visible map objects only. Hidden caches must never appear in this register.
+ for(let [id,c] of Object.entries(treasureCaches437))if(!c.hidden)finite('cache:'+id,'area',id,t('探索寶物'),!q.includes(treasureFlag437(id))&&Number.isSafeInteger((S.bag[c.k]||0)+1));
+ // Public finite exploration and first-time battles. No map construction, no hidden solutions.
+ for(let [id,c] of Object.entries(publicObjects497))if(known(id)&&c.pending())add('object:'+id,'area',id,t(c.label));
+ for(let i=0;i<17;i++)if(known('r'+i)&&!S.won['r'+i])add('trainer:r'+i,'area','r'+i,t('路線訓練家')+' · '+t('首次挑戰'));
+ for(let i=1;i<18;i++){if(i===9||!known(town(i)))continue;let b=gymBadge35(i);if(gymReady35(b)){if(!gymDone35(b)||!S.badges.includes(b)||gymPuzzle35(b)&&!S.extra.quests.includes(gymSeal35(b)))add('gym:'+i,'area',town(i),t('道館首次挑戰'));else if(gymNewPending41289(b))add('gymLogic:'+i,'area',town(i),t('新版印記可補體驗'))}}
+ if(known('t9')&&S.badges.length>=8&&!S.champ)add('league','area','t9',t('聯盟首次挑戰'));
+ // Non-NPC content: unfinished permanent stages and unclaimed achievement rewards.
+ let res=Array.from({length:12},(_,i)=>i).filter(i=>resUnlock368(i)&&!resDone368(i));if(res.length)add('resonance','feature',null,t('晶石共鳴')+' · '+t('可挑戰關卡')+' '+res.map(i=>i+1).join('、'),resonanceMenu368);
+ let tickets=ticketBadges406.filter((_,i)=>{let a=ticketStatus406('badge',i);return a.ready&&ticketBalance406()+a.qty<=TICKET_CAP406}).length;if(tickets)add('badgeTickets','feature',null,t('徽章成就')+' · '+tickets+' '+t('可以領取'),()=>ticketMenu406(()=>discoveryMenu496('feature'),'badge'));
+ extraRows498(add,known,t);
+ signalRows499(add,known,t);
+ baseRows4100(add,known,t);
+ if(e.eggId>=0)add('egg4111','feature',null,t('培育蛋資訊')+' · '+Math.min(159,e.eggSteps)+'/160',()=>eggJournal3510(()=>discoveryMenu496('feature')));
+ let research=researchReady4110();if(research.length)add('dexResearch4110','feature',null,t('圖鑑研究獎勵')+' · '+research.length+' '+t('可以領取'),researchMenu27);
+ if(auroraReady4115()){
+  let back=()=>discoveryMenu496('feature');
+  if(!forestDone4116())add('aurora41265','feature',null,t('曦風群島')+' · '+t('尚有事件可推進'),()=>auroraAtlas4115(back));
+  else {let count=auroraTrialSpecs41247.filter((_,i)=>auroraTrialDone41247(i)).length;if(count<auroraTrialSpecs41247.length)add('auroraTrial41265','feature',null,t('曦風進階試煉')+' · '+count+'/'+auroraTrialSpecs41247.length,()=>auroraTrials41247(back));}
+  let ready=journeyAchievementSummary41265(journeyAchievementRows41248()).ready;
+  if(ready)add('journeyRewards41265','feature',null,t('旅程成就')+' · '+ready+' '+t('可以領取'),()=>journeyAchievements41248(back,true));
+ }
+ if(shareReady448())finite('share','area','t0',t('研究助手補給'),true);
+ return rows;
+}
+function discoveryArea496(id){if(baseAreas4100[id])return tr361(baseAreas4100[id][0]);if(signalAreas499[id])return tr361(signalAreas499[id][0]);if(deeperAreas498[id])return tr361(deeperAreas498[id][0]);let i=Number(id.slice(1));return id[0]==='r'?tr361(towns[i])+' ↔ '+tr361(towns[i+1]):id[0]==='d'?tr361(areas[i][0]):tr361(towns[i]);}
+function discoveryLabel496(){let n=discoveryRows496().length;return tr361('待體驗內容')+(n?' ('+n+')':'');}
+function discoveryMenu496(group='all',back=adventureNotice470,page=0){if(!discoveryAllowed496())return;let rows=discoveryRows496(),t=tr361,labels={local:'目前地區',resident:'居民互動',area:'地區回訪',feature:'功能與成就'},local=rows.filter(localRow4100),groups={all:rows,local,resident:rows.filter(r=>r.group==='resident'),area:rows.filter(r=>r.group==='area'),feature:rows.filter(r=>r.group==='feature')};if(!groups[group]||!groups[group].length)group='all';let shown=groups[group];let pages=Math.max(1,Math.ceil(shown.length/8));page=Math.max(0,Math.min(pages-1,page));let filters41218=Object.keys(groups).filter(k=>k==='all'||groups[k].length);if(filters41218.length===1)filters41218=[];let items=filters41218.map(k=>({label:(k===group?'● ':'')+t(k==='all'?'全部':labels[k])+' ('+groups[k].length+')',fn:()=>discoveryMenu496(k,back)}));let html='<h2>'+esc(t('待體驗內容'))+'</h2><p>'+esc(t('依目前存檔列出已探索區域與已解鎖的公開內容；完成後移除，新內容符合條件時重新出現。'))+'</p><p>'+esc(t('清單逐步擴充，不包含秘密、普通服務或每日重複活動；沒有提示不代表全遊戲已通關。'))+'</p>'+(pages>1?'<p>'+esc(t('頁數'))+' '+(page+1)+' / '+pages+'</p>':'');for(let r of shown.slice(page*8,page*8+8)){html+='<div class="entry">'+esc(r.area?discoveryArea496(r.area)+' · ':'')+esc(r.label)+'</div>';if(r.fn)items.push({label:'! '+r.label,fn:r.fn})}if(!shown.length)html+='<p>'+esc(t('目前此分類沒有待體驗內容。'))+'</p>';if(page>0)items.push({label:t('上一頁'),fn:()=>discoveryMenu496(group,back,page-1)});if(page+1<pages)items.push({label:t('下一頁'),fn:()=>discoveryMenu496(group,back,page+1)});items.push({label:t('冒險通知'),fn:adventureNotice470},{label:t('返回'),fn:back});show(html,items,true,back);let buttons=P.querySelector(".choices"),filters=document.createElement("div");filters.className="choices";for(let i=0;i<filters41218.length;i++)filters.appendChild(buttons.firstElementChild);if(filters41218.length)P.insertBefore(filters,P.children[1]);P.scrollTop=0}
+const discoveryMap496=worldMap;worldMap=function(){if(!discoveryAllowed496())return discoveryMap496();let counts=new Map();for(let r of discoveryRows496()){if(!r.area)continue;let id=localArea4100(r.area);if(id[0]==='t'&&S.extra.visits.includes(id))counts.set(id,(counts.get(id)||0)+1)}let t=tr361;show('<h2>'+esc(t(auroraReady4115()?'地區地圖':'雙地區地圖'))+'</h2><p>'+esc(t('！表示此已探索城鎮有已登記的待體驗內容。道路與其他玩法請查看待體驗內容。'))+'</p><div class="scroll">'+towns.map((name,i)=>'<div class="entry">'+esc((localArea4100(map.id)==='t'+i||map.kind==='r'&&map.n===i?'▶':'・')+' '+t(name)+(i===9?'　'+t('晶霧聯盟'):i===10?'　'+t('曜海地區'):i===0?'　'+t('起點'):'')+(counts.has('t'+i)?'　！ '+counts.get('t'+i):''))+'</div>').join('')+'</div>',[...(auroraReady4115()?[{label:(forestDone4116()?'':'！ ')+t('曦風群島'),fn:()=>auroraAtlas4115(worldMap)}]:[]),{label:'地區旅程',fn:()=>regionOverview41278(worldMap)},{label:t('目前地區'),fn:()=>discoveryMenu496('local',worldMap)},{label:t('待體驗內容'),fn:()=>discoveryMenu496('all',worldMap)},{label:t('返回'),fn:menu}],true,menu)};
+
+/* V4.11.1 capacity recovery: explicit single release of ordinary, untrained duplicates only. */
+function ordinaryDuplicate4111(m){return !!m&&!m.shiny&&!hasMark404(m)&&!isLegend27(m.id)&&baseEgg24(m.id)===m.id&&!m.heldItem&&m.xp===0&&m.bond<=70&&!m.growthExp41282&&m.ev.every(v=>v===0)&&!(m.custom||[]).some(Boolean)&&!(m.ppUp440||[]).some(Boolean)}
+/* V4.12.68: read-only training comparisons, calculated only when opened. */
+const trainingModes41268={iv:'個體值優先',hp:'體力優先',atk:'攻擊優先',def:'防禦優先',spa:'特攻優先',spd:'特防優先',spe:'速度優先'};
+function trainingRows41268(mode='iv',partyOnly=false){
+ if(!S)return [];let rows=S.party.map((m,i)=>({m,i,party:true}));if(!partyOnly)rows=rows.concat(S.box.map((m,i)=>({m,i,party:false})));
+ let best=new Map();for(let m of S.party.concat(S.box))best.set(m.id,Math.max(best.get(m.id)||0,ivTotal41267(m)));
+ for(let r of rows){let m=r.m,a=derived30({id:m.id,l:100,iv:m.iv,ev:[0,0,0]});r.iv=ivTotal41267(m);r.hp=a.max;r.atk=a.atk;r.def=Math.floor(a.def);r.spa=a.spa;r.spd=a.spd;r.spe=a.spe;r.best=r.iv===best.get(m.id);r.ev=m.ev.reduce((a,b)=>a+b,0)}
+ if(!Object.prototype.hasOwnProperty.call(trainingModes41268,mode))mode='iv';return rows.sort((a,b)=>b[mode]-a[mode]||b.iv-a.iv||b.m.l-a.m.l||Number(b.party)-Number(a.party)||a.i-b.i)
+}
+/* V4.13.6: generation-neutral six-axis IV storage, with equivalent legacy conversion. */
+const statAxes41306=Object.freeze(['hp','atk','def','spa','spd','spe']);
+function statIVValid41306(v){return Array.isArray(v)&&v.length===6&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=31)}
+function statIVNew41306(){return Array.from({length:6},()=>rnd(32))}
+function statIVView41306(m){if(statIVValid41306(m.iv))return m.iv;let v=m.iv||[0,0,0];return [v[0],v[1],v[2],v[1],v[2],v[1]].map(x=>x*2)}
+function statIVScaled41306(m){return statIVView41306(m).map(x=>x/2)}
+function upgradeIV41306(s){for(let m of s.party.concat(s.box))if(!statIVValid41306(m.iv))m.iv=statIVView41306(m)}
+function statIVGen2View41306(v){if(!statIVValid41306(v))throw Error('Invalid six-axis IV');let atk=v[1]>>1,def=v[2]>>1,spe=v[5]>>1,sp=v[3]>>1;return {hp:(atk%2)*8+(def%2)*4+(spe%2)*2+sp%2,atk,def,sp,spe}}
+/* V4.13.9: read-only six-EV migration feasibility. Not a live conversion. */
+function growthEVProjection41309(m){if(!validGrowth(m))throw Error('Invalid growth source');let ev=growthEffective41314(m),need=ev.slice(3).reduce((a,b)=>a+b,0),room=510-ev.slice(0,3).reduce((a,b)=>a+b,0);return {desired:ev,remainingBudget:room,additionalNeeded:need,overflow:Math.max(0,need-room),requiresProtection:need>room}}
+/* V4.12.72: read-only conversion candidate. No migration, rewards or combat changes. */
+function growthProjection41272(m){
+ let iv=m.iv||[0,0,0],ev=m.ev||[0,0,0],atk=iv[1],def=iv[2],spe=atk,sp=Math.max(atk,def);
+ let hp=(atk%2)*8+(def%2)*4+(spe%2)*2+sp%2;
+ return {iv:[hp,atk,def,sp,spe],exp:[ev[0]*ev[0],ev[1]*ev[1],ev[2]*ev[2],Math.max(ev[1],ev[2])**2,0],oldHP:iv[0],hpDelta:hp-iv[0]};
+}
+/* V4.12.73: candidate compatibility math only; no save or battle integration. */
+function growthRaw41273(m,q,l=m.l){
+ let v=q.iv,e=q.exp.map(x=>Math.floor(Math.sqrt(x))),a=derived30({id:m.id,l,iv:[v[0],v[1],v[2]],ev:[e[0],e[1],e[2]]});
+ let sp=derived30({id:m.id,l,iv:[v[0],v[3],v[3]],ev:[e[0],e[3],e[3]]});
+ let speed=derived30({id:m.id,l,iv:[v[0],v[4],v[2]],ev:[e[0],0,e[2]]}).spe+Math.floor(Math.floor(e[4]/4)*l/100);
+ return [a.max,a.atk,a.def,sp.spa,sp.spd,speed];
+}
+function growthProtection41273(m,l=m.l,current=null){
+ let anchor=growthProjection41272(m),a=derived30(m,l),legacy=[a.max,a.atk,a.def,a.spa,a.spd,a.spe],raw=growthRaw41273(m,anchor,l),next=current?growthRaw41273(m,current,l):raw;
+ let adjustment=legacy.map((x,i)=>x-raw[i]);return {legacy,raw,adjustment,protected:next.map((x,i)=>x+adjustment[i])};
+}
+/* V4.12.74: isolated migration rehearsal, not used by live save or combat. */
+function growthAnchor41274(m){
+ let iv=m.iv||[0,0,0],ev=m.ev||[0,0,0];
+ if(!Array.isArray(iv)||iv.length!==3||!iv.every(x=>Number.isInteger(x)&&x>=0&&x<=15)||!Array.isArray(ev)||ev.length!==3||!ev.every(x=>Number.isInteger(x)&&x>=0&&x<=252)||ev.reduce((a,b)=>a+b,0)>510)throw Error('Invalid legacy growth');
+ return {v:1,iv:iv.slice(),ev:ev.slice()};
+}
+function growthRehearse41274(m,anchor,l=m.l,current=null){
+ if(!anchor||anchor.v!==1||!Array.isArray(anchor.iv)||!Array.isArray(anchor.ev)||!Number.isInteger(l)||l<1||l>100||!species[m.id])throw Error('Invalid growth rehearsal');
+ let base=growthAnchor41274(anchor),legacy={id:m.id,l,iv:base.iv,ev:base.ev},q=growthProjection41272(legacy);
+ if(current&&(!Array.isArray(current.iv)||current.iv.length!==5||current.iv.some((x,i)=>x!==q.iv[i])||!Array.isArray(current.exp)||current.exp.length!==5||current.exp.some((x,i)=>!Number.isInteger(x)||x<q.exp[i]||x>65535)))throw Error('Invalid growth increment');
+ return growthProtection41273(legacy,l,current);
+}
+function growthHp41274(hp,oldMax,newMax){
+ if(![hp,oldMax,newMax].every(Number.isSafeInteger)||oldMax<1||newMax<1||hp<0||hp>oldMax)throw Error('Invalid HP rehearsal');
+ return hp===0?0:Math.max(1,Math.min(newMax,hp+newMax-oldMax));
+}
+
+/* V4.12.75: isolated migration draft. Never called during live loading, saving or battle. */
+function growthDraftPlan41275(s){
+ if(!s||!valid(s)||!s.ledger342||!ledgerCheck342(s)||s.interrupted28)throw Error('Invalid migration source');
+ let seen=new Set(),rows=[];
+ for(let m of s.party.concat(s.box)){
+  if(!uidPattern342.test(m.uid342||'')||seen.has(m.uid342))throw Error('Invalid migration identity');seen.add(m.uid342);
+  let anchor=growthAnchor41274(m),q=growthProjection41272(anchor),a=growthRehearse41274(m,anchor);
+  if(a.legacy.some((v,i)=>v!==a.protected[i])||growthHp41274(m.hp,a.legacy[0],a.protected[0])!==m.hp)throw Error('Migration protection mismatch');
+  rows.push({uid:m.uid342,anchor,iv:q.iv,exp:q.exp});
+ }
+ return {v:1,source:hash342(canonical342([s.party,s.box])),rows};
+}
+function growthDraftFromSave41275(raw){
+ if(typeof raw!=='string'||!raw.startsWith('CM28.'))throw Error('Encrypted migration source required');
+ return growthDraftPlan41275(inspect341(raw));
+}
+function growthDraftMatches41275(s,draft){
+ try{return !!draft&&canonical342(growthDraftPlan41275(s))===canonical342(draft)}catch(e){return false}
+}
+
+/* V4.12.76: isolated candidate stat experience award. Never used by live battle. */
+function growthYield41276(id){
+ if(!Number.isInteger(id)||id<0||!species[id]||!speciesStats41309[id])throw Error('Invalid growth opponent');
+ let p=speciesStats41309[id];return [p[0][0],p[1][0],p[2][0],Math.max(Math.round(p[3][0]*p[3][2]),Math.round(p[4][0]*p[4][2])),Math.max(1,Math.round(p[5][0]*p[5][2]))].map(x=>Math.max(0,Math.round(x)));
+}
+function growthAward41276(m,anchor,current,enemyId){
+ let old=growthRehearse41274(m,anchor,m.l,current),q=current||growthProjection41272(anchor),yield5=growthYield41276(enemyId);
+ if(!Number.isSafeInteger(m.hp)||m.hp<=0||m.hp>old.protected[0])throw Error('Invalid growth recipient HP');
+ let next={iv:q.iv.slice(),exp:q.exp.map((x,i)=>Math.min(65535,x+yield5[i]))},after=growthRehearse41274(m,anchor,m.l,next);
+ if(after.protected.some((x,i)=>x<old.protected[i]))throw Error('Growth decreased');
+ return {next,granted:next.exp.map((x,i)=>x-q.exp[i]),before:old.protected,after:after.protected,hp:growthHp41274(m.hp,old.protected[0],after.protected[0])};
+}
+
+/* V4.12.77: alternative shared endpoint rehearsal, never called by combat or saving. */
+function growthFair41277(m,anchor,l=m.l,current=null){
+ let validated=growthRehearse41274(m,anchor,l,current),q=growthProjection41272(anchor),next=current||q;
+ let fresh={v:1,iv:anchor.iv.slice(),ev:[0,0,0]},zero=growthProjection41272(fresh);
+ let target=growthRehearse41274(m,fresh,l,{iv:zero.iv,exp:[65535,65535,65535,65535,65535]}).protected;
+ // Rounding at intermediate levels can leave the zero-training projection one point below a legal legacy maximum.
+ let legalA=derived30({id:m.id,l,iv:fresh.iv,ev:[252,252,0]}),legalB=derived30({id:m.id,l,iv:fresh.iv,ev:[0,0,252]});
+ let legalMax=[legalA.max,legalA.atk,legalB.def,legalA.spa,legalB.spd,legalA.spe];
+ target=target.map((v,i)=>Math.max(v,legalMax[i]));
+ let axis=[0,1,2,3,3,4];
+ let stats=validated.legacy.map((v,i)=>{let k=axis[i],start=q.exp[k],end=65535,progress=next.exp[k];if(target[i]<v)throw Error('Candidate endpoint below legacy');if(progress===end)return target[i];return v+Math.floor((target[i]-v)*(progress-start)/(end-start));});
+ return {legacy:validated.legacy,target,stats};
+}
+
+function growthPreview41272(page=0,partyOnly=false,back=partyMenu){
+ if(!discoveryAllowed496())return back();let t=k=>esc(tr361(k)),n=S.party.length+(partyOnly?0:S.box.length),pages=Math.max(1,Math.ceil(n/5));page=clamp(page,0,pages-1);let items=[],body='';
+ for(let i=page*5;i<Math.min(n,page*5+5);i++){let party=i<S.party.length,m=party?S.party[i]:S.box[i-S.party.length],q=growthProjection41272(m),anchor=growthAnchor41274(m),a=growthRehearse41274(m,anchor),b=growthRehearse41274(m,anchor,100),fair=growthFair41277(m,anchor,100),h=growthHp41274(m.hp,a.legacy[0],a.protected[0]);let fmt=xs=>xs.map(x=>Number.isInteger(x)?x:x.toFixed(1)).join(" / ");body+='<div class="entry"><b>'+esc(companionName41233(m))+' Lv.'+m.l+'</b><br><small>'+t(party?'隊伍':'寄存箱')+' #'+(party?i+1:i-S.party.length+1)+'</small><br>'+t('原個體值（體力／物攻／物防）')+' '+(m.iv||[0,0,0]).join('/')+'<br>'+t('試算個體值（體力／物攻／物防／特殊／速度）')+' '+q.iv.join('/')+'<br>'+t('試算能力經驗（同上順序）')+' '+q.exp.join('/')+'<br>'+t('體力個體值差異')+' '+(q.hpDelta>0?'+':'')+q.hpDelta+(q.hpDelta<0?' · '+t('需評估保護配套'):'')+'<br><b>'+t('六項能力保護試算')+'</b><br><small>'+t('體力／物攻／物防／特攻／特防／速度')+'</small><br>'+t('原能力')+' '+fmt(a.legacy)+'<br>'+t('直接換算')+' '+fmt(a.raw)+'<br>'+t('保護後')+' '+fmt(a.protected)+'<br>'+t('滿級保護後（保留現有養成）')+' '+fmt(b.protected)+'<br>'+t('滿級共同養成上限（候選）')+' '+fmt(fair.target)+'<br>'+t('現有HP保護試算')+' '+m.hp+'/'+a.legacy[0]+' → '+h+'/'+a.protected[0]+'</div>'}
+ if(page>0)items.push({label:'上一頁',fn:()=>growthPreview41272(page-1,partyOnly,back)});if(page+1<pages)items.push({label:'下一頁',fn:()=>growthPreview41272(page+1,partyOnly,back)});items.push({label:'返回',fn:back});
+ show('<h2>'+t('能力轉換預覽')+'</h2><p>'+t('這是未定案的換算試算，不會修改夥伴、戰鬥能力或存檔。')+'<br>'+t('保留物攻與物防個體值；速度沿用物攻，特殊取攻防較高值。體力依四項個體值推算。')+'<br>'+t('既有努力值平方換算能力經驗；特殊取攻防較高值，速度暫從零試算。')+'<br>'+t('此處差異並非實際能力損失；正式轉換前須完成保護配套與平衡驗證。')+'<br>'+t('保護試算以原能力為基準，抵銷換算差異；未來新增培育才增加能力。此候選公式尚未啟用。')+'<br>'+t('共同上限僅比較相同原個體值及形態，尚未套用戰鬥或定案。')+'</p><p>'+t('頁數')+' '+(page+1)+' / '+pages+'</p>'+body,items,true,back);
+}
+function trainingGuide41268(mode='iv',page=0,partyOnly=false,back=partyMenu){
+ if(!discoveryAllowed496())return back();let t=k=>esc(tr361(k)),rows=trainingRows41268(mode,partyOnly),pages=Math.max(1,Math.ceil(rows.length/5));page=clamp(page,0,pages-1);let open=(m,p=0,only=partyOnly)=>trainingGuide41268(m,p,only,back),items=Object.keys(trainingModes41268).map(k=>({label:tr361(trainingModes41268[k]),disabled:k===mode,fn:()=>open(k)}));
+ items.push({label:tr361(partyOnly?'比較全部持有夥伴':'僅比較隊伍'),fn:()=>open(mode,0,!partyOnly)});if(page>0)items.push({label:'上一頁',fn:()=>open(mode,page-1)});if(page+1<pages)items.push({label:'下一頁',fn:()=>open(mode,page+1)});items.push({label:'返回',fn:back});
+ let body=rows.slice(page*5,page*5+5).map((r,j)=>{let m=r.m;return '<div class="entry"><b>'+(page*5+j+1)+'. '+esc(companionName41233(m))+' · '+t(species[m.id][1])+' Lv.'+m.l+'</b><br><small>'+t(r.party?'隊伍':'寄存箱')+' #'+(r.i+1)+(r.best?' · '+t('同種最高個體值合計'):'')+'</small><br>'+t('個體值')+' '+statIVView41306(m).join('/')+' ('+r.iv+'/186) · '+t('現行努力值額度')+' '+r.ev+'/510<br>'+t('六項有效培育值（體力／物攻／物防／特攻／特防／速度）')+'<br>'+growthEffective41314(m).join(' / ')+'<br>'+t('體力')+' '+r.hp+' · '+t('物攻')+' '+r.atk+' · '+t('物防')+' '+r.def+'<br>'+t('特攻')+' '+r.spa+' · '+t('特防')+' '+r.spd+' · '+t('速度')+' '+r.spe+'</div>'}).join('');
+ show('<h2>'+t('培育建議')+'</h2><p>'+t('可依個體值或六項能力排序，配合隊伍需求選擇。')+'<br>'+t('六項個體值獨立計算；舊版夥伴等價轉換，原能力不變。現行培育經驗暫保留，不重複加成。')+'<br>'+t('以下能力為目前形態 Lv.100、未計努力值及能力經驗的參考，不含未來進化、招式及屬性相剋。')+'<br>'+t('六項有效培育值為目前養成，以下滿級參考能力不含養成；六項合計不適用510點上限。')+'</p><p>'+t(trainingModes41268[mode])+' · '+t('頁數')+' '+(page+1)+' / '+pages+' · '+rows.length+'</p>'+body,items,true,back);P.scrollTop=0
+}
+
+/* V4.12.67: optional trained duplicate release; never remove the last same-species companion. */
+function releaseSafe41267(m){return !!m&&!m.shiny&&!hasMark404(m)&&!isLegend27(m.id)&&!m.heldItem}
+function ivTotal41267(m){return statIVView41306(m).reduce((a,b)=>a+b,0)}
+function releaseCompare41267(m){let best=null;for(let x of S.party.concat(S.box))if(x!==m&&x.id===m.id&&(!best||ivTotal41267(x)>ivTotal41267(best)))best=x;return best}
+function cleanupAvailable41246(){if(!S||!S.box.length)return false;if(S.box.length>=1000)return true;let counts=new Map();for(let m of S.party.concat(S.box))counts.set(m.id,(counts.get(m.id)||0)+1);return S.box.some(m=>releaseSafe41267(m)&&counts.get(m.id)>1)}
+function cleanupAllowed4111(){return discoveryAllowed496()&&cleanupAvailable41246()}
+function cleanupEligible4111(m){return releaseSafe41267(m)&&!!releaseCompare41267(m)}
+function boxCleanup4111(page=0,back=boxMenu){if(!cleanupAllowed4111())return back();let counts=new Map();for(let m of S.party.concat(S.box))counts.set(m.id,(counts.get(m.id)||0)+1);let list=S.box.map((m,i)=>({m,i})).filter(({m})=>releaseSafe41267(m)&&counts.get(m.id)>1),pages=Math.max(1,Math.ceil(list.length/6));page=Math.max(0,Math.min(page,pages-1));let t=k=>esc(tr361(k));let items=list.slice(page*6,page*6+6).map(({m,i})=>({label:'#'+(i+1)+' '+companionName41233(m)+' Lv.'+m.l+' · '+tr361('個體值')+' '+statIVView41306(m).join('/')+(!ordinaryDuplicate4111(m)?' · '+tr361('需再次確認'):''),fn:()=>boxCleanupConfirm4111(m,i,page,back)}));if(page>0)items.push({label:'上一頁',fn:()=>boxCleanup4111(page-1,back)});if(page+1<pages)items.push({label:'下一頁',fn:()=>boxCleanup4111(page+1,back)});items.push({label:'返回',fn:back});show('<h2>'+t('整理普通重複夥伴')+'</h2><p>'+t('已養成的普通重複夥伴也可整理；異色、傳說、特殊標記、攜帶道具及最後一隻同種夥伴受保護。')+'</p><p>'+t('放生後無法復原，且不提供獎勵。建議先備份存檔。')+'</p>'+(pages>1?'<p>'+t('頁數')+' '+(page+1)+' / '+pages+'</p>':'')+(list.length?'':'<p>'+t('沒有符合安全整理條件的夥伴。')+'</p>'),items,true,back)}
+function boxCleanupConfirm4111(m,i,page,back){const owner=S;if(!cleanupAllowed4111()||S.box[i]!==m||!cleanupEligible4111(m))return boxCleanup4111(page,back);let t=k=>esc(tr361(k)),ret=()=>boxCleanup4111(page,back),best=releaseCompare41267(m),risk=!ordinaryDuplicate4111(m)||m.l>best.l||statIVView41306(m).some((v,j)=>v>statIVView41306(best)[j]);let desc=x=>esc(companionName41233(x))+' Lv.'+x.l+' · '+t('個體值')+' '+statIVView41306(x).join('/')+' ('+t('合計')+' '+ivTotal41267(x)+') · '+t('六項有效培育值（體力／物攻／物防／特攻／特防／速度）')+' '+growthEffective41314(x).join(' / ');let body='<p>'+t('預計放生')+'：#'+(i+1)+' '+desc(m)+'</p><p>'+t('保留同種中個體值合計最高者')+'：'+desc(best)+'</p><p>'+t('放生後無法復原，且不提供獎勵。建議先備份存檔。')+'</p>';let valid=()=>S===owner&&cleanupAllowed4111()&&S.box[i]===m&&cleanupEligible4111(m)&&releaseCompare41267(m)===best;let commit=()=>{if(S!==owner)return closeUI();if(!valid())return ret();if(!reward3510([[S,'box',S.box.filter((_,j)=>j!==i)]],'放生普通重複夥伴'))return rewardError3510();dialog(tr361('已釋出一個寄存位置。'),back)};show('<h2>'+t('確認放生')+'</h2>'+body,[{label:'取消',fn:ret},{label:risk?tr361('繼續確認'):tr361('確認放生'),fn:()=>{if(S!==owner)return closeUI();if(!valid())return ret();if(!risk)return commit();show('<h2>'+t('再次確認放生')+'</h2>'+body+'<p>'+t('此夥伴可能已投入養成資源，或具有較高等級或部分個體值。放生不會轉移養成成果。')+'</p>',[{label:'取消',fn:ret},{label:'確認放生',fn:commit}],true,ret)}}],true,ret)}
+
+/* V4.11.0: voluntary long-term goals, derived on demand from existing progress. No rewards, storage or background loop. */
+function researchReady4110(){let n=collectionCount41281(S);return research27.filter(r=>n>=r[0]&&!S.extra.quests.includes('dex27-'+r[0]))}
+function goalsData4110(back=explore470){

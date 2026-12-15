@@ -1,0 +1,501 @@
+/* V3.0.1: independent four-direction patrol. No player coordinates in scheduling.
+   Direction and dwell are picked before each turn, with a private RNG stream.
+   Active-map time only; no new timer, save field or network request. */
+let patrolMap301=null,patrolEntries301=[],patrolLast301=null,patrolClock301=0,patrolNext301=Infinity,patrolPos358=null;
+function patrolRandom301(){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}
+// Mixture of short, ordinary and long dwell times; sampled without player data.
+function patrolDwell31(){const p=patrolRandom301(),r=patrolRandom301();return p<.22?160+Math.floor(r*741):p<.80?901+Math.floor(r*3600):4501+Math.floor(r*4500)}
+function patrolPlan301(entry,now){
+  const near=patrolProximity358(entry.n);
+  entry.alert358=near?near.dist:0;
+  entry.due=now+(near?Math.min(patrolDwell31(),patrolAlertDelay358(near.dist)):patrolDwell31());
+}
+function pausePatrol301(){patrolLast301=null}
+function patrolTick301(){
+  if(!S||!map||title||!['r','g'].includes(map.kind)){patrolMap301=null;patrolEntries301=[];patrolNext301=Infinity;patrolPos358=null;pausePatrol301();return}
+  if(ui||battle||document.hidden||saveFailed28||conflict28||!ambientActive422(performance.now())){pausePatrol301();return}
+  const now=performance.now();
+  if(patrolMap301!==map){
+    patrolMap301=map;patrolClock301=0;patrolLast301=now;patrolNext301=Infinity;patrolPos358=S.x+','+S.y;
+    patrolEntries301=map.npcs.filter(n=>n.sight&&['trainer','rival','gymTrainer35'].includes(n.action)).map(n=>{const e={n};patrolPlan301(e,0);patrolNext301=Math.min(patrolNext301,e.due);return e});
+    forceTrainer30();return;
+  }
+  if(patrolLast301!==null)patrolClock301+=Math.max(0,Math.min(10000,now-patrolLast301));
+  patrolLast301=now;
+  const pos=S.x+','+S.y;
+  if(pos!==patrolPos358){patrolPos358=pos;for(const e of patrolEntries301){const near=patrolProximity358(e.n),dist=near?near.dist:0;if(dist&&(!e.alert358||dist<e.alert358))e.due=Math.min(e.due,patrolClock301+patrolAlertDelay358(dist));e.alert358=dist;patrolNext301=Math.min(patrolNext301,e.due)}}
+  if(patrolClock301<patrolNext301)return;
+  patrolNext301=Infinity;
+  let turned=false;
+  for(const e of patrolEntries301){
+    if(patrolClock301>=e.due){e.n.face=patrolFace358(e.n);patrolPlan301(e,patrolClock301);turned=true}
+    patrolNext301=Math.min(patrolNext301,e.due);
+  }
+  if(turned){dirty=true;forceTrainer30()}
+}
+document.addEventListener('visibilitychange',pausePatrol301);
+window.addEventListener('pagehide',pausePatrol301);
+
+/* V3.5.4: eight cumulative foreground training hours, within the unchanged network-time campaign. */
+const TEST_WINDOW302=8*3600000,TEST_INTERVAL302=10000,TEST_MAX302=2880,TEST_CAMPAIGN_MS303=72*3600000;
+let testCampaign303=null;
+function setCampaign303(data){let c=data&&data.freeTrainingEvent;let start=c&&typeof c.startsAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/.test(c.startsAt)?Date.parse(c.startsAt):NaN;testCampaign303=c&&c.id==='free-training-302'&&Number.isSafeInteger(start)&&start>0&&start<8640000000000000-TEST_CAMPAIGN_MS303?{start:start,end:start+TEST_CAMPAIGN_MS303}:null}
+// Old saves have no actual-runtime counter: preserve all attempts and debit their minimum 10s pacing.
+function testUsed354(t){return t.activeMs354===undefined?Math.min(TEST_WINDOW302,t.attempts*TEST_INTERVAL302):t.activeMs354}
+function testRemaining354(t){return Math.max(0,TEST_WINDOW302-testUsed354(t))}
+function testEnd303(t){return testCampaign303?testCampaign303.end:null}
+function testDuration354(ms){let n=Math.max(0,Math.ceil(ms/1000));return Math.floor(n/3600)+' 小時 '+Math.floor(n%3600/60)+' 分 '+n%60+' 秒'}
+function campaignText303(){return testCampaign303?[testCampaign303.start,testCampaign303.end].map(n=>new Date(n+8*3600000).toISOString().slice(0,16).replace('T',' ')).join(' ～ ')+'（台灣時間）':'等待線上活動資料'}
+const ensure302=ensureExtra;ensureExtra=function(s){let e=ensure302(s);if(e.trainTest302===undefined)e.trainTest302={start:0,next:0,attempts:0,wins:0,xp:0};return e};
+// Test campaign rewards: a bounded fraction of the ordinary wild battle EXP.
+const TEST_XP_CAP384=20;
+function testXP384(level){return Math.min(TEST_XP_CAP384,Math.max(1,Math.floor((level*8+12)/5)))}
+const valid302=valid;valid=function(s){if(!valid302(s))return false;let t=s.extra&&s.extra.trainTest302;if(t===undefined)return true;if(!t||typeof t!=='object'||Array.isArray(t)||!['start','next','attempts','wins','xp'].every(k=>Number.isSafeInteger(t[k])&&t[k]>=0))return false;let modern=t.activeMs354!==undefined;if(modern&&(!Number.isSafeInteger(t.activeMs354)||t.activeMs354<0||t.activeMs354>TEST_WINDOW302))return false;if(!t.start)return t.next===0&&t.attempts===0&&t.wins===0&&t.xp===0&&(!modern||t.activeMs354===0);return t.start<=8640000000000000-TEST_WINDOW302&&t.next>=t.start&&t.next<=(modern?8640000000000000:t.start+TEST_WINDOW302+TEST_INTERVAL302)&&t.attempts<=TEST_MAX302&&t.wins<=t.attempts&&t.xp<=t.wins*TEST_XP_CAP384&&t.next>=t.start+t.attempts*TEST_INTERVAL302};
+function trainCombat302(m,e,observe){let turns=0;stages30=new WeakMap();trainingField30={weather30:'clear',weatherTurns30:0};function record(msg,actor){if(observe)observe(msg,actor,turns,trainingField30.weather30)}function act(a,b,i,actor){let msg=turnMove30(a,b,i);record(msg,actor)}try{record('野生 '+species[e.id][0]+' 出現了！','intro');while(m.hp>Math.ceil(attributes(m).max*.35)&&e.hp>0&&turns<20){turns++;let i=pick30(m,e);if(i<0)break;let j=pick30(e,m),v=moves(m)[i],w=j<0?struggle30:moves(e)[j];if(first30(m,v,e,w)){act(m,e,i,'player');if(e.hp>0&&m.hp>0)act(e,m,j,'enemy')}else{act(e,m,j,'enemy');if(e.hp>0&&m.hp>0)act(m,e,i,'player')}let msg=finishRound30();if(msg)record(msg,'weather')}}finally{trainingField30=null;stages30=new WeakMap()}return e.hp<=0&&m.hp>0}
+function testTimeReason353(t,now,activate){if(!testCampaign303)return '尚未取得線上活動日期，請同步網路時間';if(now===null)return '網路時間尚未驗證，請立即同步時間';if(now<testCampaign303.start)return '三天免費活動尚未開始';if(now>=testCampaign303.end)return '三天免費活動已結束';if(!t.start)return activate?'':'請先啟用活動';if(now<t.start)return '網路時間早於個人啟用時間，請稍後重新校時';if(testRemaining354(t)<=0)return '本次八小時測試已結束（累計訓練八小時已滿）';if(t.attempts>=TEST_MAX302)return '本次八小時測試場次上限已滿';return ''}
+function testStamp353(ms){return Number.isFinite(ms)?new Date(ms+8*3600000).toISOString().slice(0,19).replace('T',' '):'尚未啟用'}
+function testMenu302(){return trainMenu28()}
+
+/* V2.9.1: same-origin HTTPS time, shared with update request. Game zone: UTC+8. */
+const clockInfo291=document.createElement('div');clockInfo291.className='tip';clockInfo291.setAttribute('role','status');adjacent415(document.getElementById('updateStatus'),'afterend',clockInfo291);
+let anchor291=null, lastServer291=0, clockReason322='等待驗證', syncClock322=null, clockReceipt41222=null;
+function clockRetryUI322(){show('<h2>網路時間尚未驗證</h2><p>'+esc(clockReason322)+'。請使用 HTTPS 線上遊戲。同步成功後再次採集；不會使用電腦時間發放獎勵。</p>',[{label:'立即同步時間',fn:()=>{closeUI();if(syncClock322)syncClock322()}},{label:'返回',fn:closeUI}],false,closeUI)}
+const clockTTL291=180000;
+function clockNow291(){if(!anchor291||hiddenBlocks394()||navigator.onLine===false)return null;let elapsed=performance.now()-anchor291.mono;return elapsed>=0&&elapsed<=clockTTL291?anchor291.utc+elapsed:null}
+function clockDate291(){let now=clockNow291();return now===null?null:new Date(now+8*3600000)}
+function clockText291(){let d=clockDate291();return d?date24(d)+' '+d.toISOString().slice(11,19)+' (UTC+8)':'未驗證'}
+function clockInvalid291(reason){anchor291=null;clockReceipt41222=null;clockReason322=reason;clockInfo291.textContent='網路時間：'+reason+'｜限時功能暫停';dirty=true}
+// A verified HTTP receipt is separate from the extrapolated gameplay clock.
+// A later settlement must request a new receipt; no persistent/client-supplied proof.
+function clockEvidence41222(after){let r=clockReceipt41222,now=performance.now();if(document.hidden||!r||!Number.isFinite(after)||r.sent<after||now<r.received||now-r.received>15000||clockNow291()===null||r.age!==0||!r.sameOrigin)return null;return {utc:r.utc,sent:r.sent,received:r.received}}
+function clockAccept291(xhr,sent){try{if(location.protocol!=='https:'||hiddenBlocks394()||navigator.onLine===false)throw Error('需 HTTPS 線上遊玩');let now=performance.now(),raw=xhr.getResponseHeader('Date'),age=xhr.getResponseHeader('Age'),utc=raw?Date.parse(raw):NaN,elapsed=now-sent,source=xhr.responseURL,sameOrigin=false;if(source){let u=new URL(source,location.href);sameOrigin=u.protocol==='https:'&&u.origin===location.origin;if(!sameOrigin)throw Error('校時來源不符')}if(!Number.isFinite(utc))throw Error('伺服器未提供有效 Date 時間');if(!Number.isFinite(elapsed)||elapsed<0||elapsed>10000)throw Error('校時回應逾時');if(age!==null&&(!/^\d+$/.test(age)||Number(age)>5))throw Error('伺服器快取尚未重新驗證（Age '+String(age).slice(0,12)+' 秒）');if(lastServer291&&utc<lastServer291-2000)throw Error('時間回應倒退');let prev=anchor291?anchor291.utc+now-anchor291.mono:0;if(anchor291&&utc<prev-10000)throw Error('時間回應可能仍是舊快取');lastServer291=Math.max(lastServer291,utc);anchor291={utc:Math.max(lastServer291,utc,prev),mono:now};clockReceipt41222={utc,sent,received:now,age:age===null?0:Number(age),sameOrigin};clockReason322='已同步';clockInfo291.textContent='網路時間已驗證：'+clockText291()+'｜UTC+8 遊戲日';dirty=true;return true}catch(e){clockInvalid291(e.message);return false}}
+clockInvalid291('等待驗證');
+
+/* V3.2: visible, bounded auto-training travel. No extra interval or image assets. */
+let auto32=null,autoResume32=null;
+var quietFocus420=false, pendingSave420=null,bgFlush41240=false;
+const BG_STEP420=5000,BG_WALK_SAVE420=15000;
+// Background callbacks can be throttled to roughly a minute. Advance the existing
+// state machine on its scheduled timeline, never fabricate rewards or persist debt.
+const BG_CATCHUP41240=65000,BG_MAX_GAP41240=120000,BG_MAX_TICKS41240=64;
+function bgMark41240(a){if(a)a.bgSample41240={mono:performance.now(),wall:Date.now(),day:date24()}}
+function bgRun41240(){let a=auto32;if(!bgActive394())return;let now=performance.now(),wall=Date.now(),day=date24(),prev=a.bgSample41240,delta=prev?now-prev.mono:0,wallDelta=prev?wall-prev.wall:0;bgMark41240(a);
+ // No catch-up after an unverified clock, date rollover, explicit freeze, sleep-like gap or clock jump.
+ let eligible=!!(day&&prev&&prev.day===day&&delta>=0&&delta<=BG_MAX_GAP41240&&wallDelta>=0&&Math.abs(delta-wallDelta)<=2000+delta*.25&&!a.clockWait353&&!a.resumeClock356);
+ if(!eligible){a.due=Math.max(a.due,now);if(a.due<=now)autoTick32();return}
+ // Keep the existing time anchor fresh even if update polling is suppressed in the background.
+ if(anchor291&&now-anchor291.mono>=90000&&syncClock322&&now>=(a.bgClockDue41240||0)){let wait=syncClock322(true);a.bgClockDue41240=now+Math.max(15000,Number.isFinite(wait)?wait:15000)}
+ let floor=Math.max(now-BG_CATCHUP41240,prev.mono);if(a.due<floor){let shift=floor-a.due;a.due=floor;a.nextFight+=shift}
+ let started=performance.now();for(let i=0;i<BG_MAX_TICKS41240&&bgActive394()&&auto32===a&&a.due<=now&&performance.now()-started<35;i++){
+  if(clockNow291()===null||a.clockWait353||a.resumeClock356){a.due=performance.now();autoTick32();break}
+  let scheduled=a.due,real=performance.now(),offset=Math.max(0,real-scheduled),phase=a.phase;
+  a.due=real;a.nextFight+=offset;
+  autoTick32();
+  if(auto32!==a||!bgActive394())break;
+  // A route batch has a time cost, even though its individual steps are not rendered.
+  let after=performance.now();a.nextFight-=offset;
+  if(a.clockWait353||a.resumeClock356){a.nextFight=Math.max(after,a.nextFight);break}
+  let delay=Math.max(phase==='combatReplay'?200:BG_STEP420,a.due-real);a.due=scheduled+delay;
+ }
+}
+function bgQuiet420(){return bgFlush41240||document.hidden||(quietFocus420&&(!auto32||auto32.mode==='paid'&&auto32.background394))}
+function collapseReplay420(a){if(!a||a.phase!=='combatReplay'||!a.replay||a.quietReplay420)return;let now=performance.now(),remain=Math.max(0,a.due-now);for(let i=a.replayIndex+1;i<a.replay.length;i++)remain+=a.replay[i].actor==='result'?1600:750;a.replay=null;a.preview=null;a.quietReplay420=true;a.due=now+remain;autoText32('戰鬥已結算・等待下一次訓練')}
+function enterQuiet420(){held=null;pauseSound365();if(timer343!==null){clearTimeout(timer343);timer343=null}pausePatrol301();terrain343=null;resetNPC343();if(bgActive394()){collapseReplay420(auto32);auto32.sample370=null;if(!auto32.bgSample41240)bgMark41240(auto32);wake343(Math.max(BG_STEP420,auto32.due-performance.now()))}else autoPause356()}
+function leaveQuiet420(){if(bgQuiet420())return;let a=auto32;if(a&&a.bgSample41240){if(bgActive394()&&a.due<=performance.now()){bgFlush41240=true;try{bgRun41240()}finally{bgFlush41240=false}}a.bgSample41240=null}touchActivity422();autoResume356();if(pendingSave420!==null){let t=pendingSave420;pendingSave420=null;saveStatus28(t)}if(auto32){auto32.sample370=null;autoStatus32.textContent=auto32.text;if(words361)textLocale361(autoStatus32);autoProgress355(auto32)}dirty=true;wake343()}
+
+const bgKey394='crystal_mist_background_training_v394';
+function bgPref394(){try{let v=localStorage.getItem(bgKey394);return v===null||v==='1'}catch(e){return false}}
+function bgToggle394(){try{localStorage.setItem(bgKey394,bgPref394()?'0':'1')}catch(e){dialog(tr361('無法儲存背景設定。'),trainMenu28);return}trainMenu28()}
+function bgActive394(){return !!(auto32&&auto32.mode==='paid'&&auto32.background394&&!auto32.paused356&&!ui&&!battle&&!title&&!saveFailed28&&!conflict28)}
+function hiddenBlocks394(){return bgQuiet420()&&!bgActive394()}
+
+const autoBar32=document.createElement('div');autoBar32.className='auto32 hidden';autoBar32.innerHTML='<div><strong id="autoMode32"></strong><span id="autoStatus32"></span><span id="autoProgress355"></span></div><button type="button" id="autoStop32">停止訓練</button>';adjacent415(document.querySelector('.hud'),'afterend',autoBar32);
+const autoStatus32=document.getElementById('autoStatus32'),autoMode32=document.getElementById('autoMode32');
+const autoProgressEl355=document.getElementById('autoProgress355');
+function autoProgress355(a){if(bgQuiet420()&&a)return;let msg='';if(a&&S){if(a.daily435){msg=tr361('八小時訓練剩餘時間')+' '+(date24()?dailyDuration435(dailyLeft435()):tr361('等待校時'))}else if(a.mode==='test'){let t=S.extra.trainTest302;msg='剩餘 '+testDuration354(testRemaining354(t))+'｜'+t.attempts+'/'+TEST_MAX302+' 場｜'+t.xp+' EXP'}else{let t=S.extra.training;msg=tr361('免費剩餘場次')+' '+freeLeft367()+'｜'+tr361('訓練券')+' '+ticketBalance406()+'｜'+tr361('金幣訓練')+' '+t.used+'/30｜40G／'+tr361('場')}}if(autoProgressEl355.textContent!==msg)autoProgressEl355.textContent=msg}
+function autoText32(t){if(auto32&&auto32.text!==t){auto32.text=t;if(!bgQuiet420())autoStatus32.textContent=t;dirty=true}}
+function autoLayout353(active){document.body.classList.toggle('training353',active);let notice=document.getElementById('updateNotice');if(active)adjacent415(autoBar32,'afterend',notice);else adjacent415(closest415(C,'.screen'),'beforebegin',notice)}
+const oldStop32=stopTrain28;stopTrain28=function(){oldStop32();if(auto32){autoResume32={road:auto32.road,origin:auto32.origin};auto32=null;if(bgQuiet420()&&timer343!==null){clearTimeout(timer343);timer343=null}autoProgress355(null);autoLayout353(false);autoBar32.classList.add('hidden');held=null;dirty=true}};
+// Pause only the in-memory session. No background training or offline settlement.
+function autoPause356(){let a=auto32;if(!a||a.paused356)return;if(a.daily435)a.dailyMark435=null;let now=performance.now();a.paused356={due:Math.max(0,a.due-now),fight:Math.max(0,a.nextFight-now),text:a.text};a.budgetRunning354=false;a.budgetMark354=now;a.clockWait353=0;held=null;if(a.maps&&a.maps.release)a.maps.release();autoText32('背景省電暫停・返回後自動繼續');autoProgress355(a)}
+function autoResume356(allowBackground=false){let a=auto32;if(!a||!a.paused356||(bgQuiet420()&&!(allowBackground&&a.mode==='paid'&&a.background394)))return;if(!S||ui||battle||title||saveFailed28||conflict28||!storageOK28()){autoStop32('無法安全續訓，請確認存檔及冒險狀態');return}let now=performance.now(),p=a.paused356;a.paused356=null;if(a.daily435)a.dailyMark435=null;a.due=now+p.due;a.nextFight=now+p.fight;a.budgetMark354=now;a.budgetRunning354=false;a.budgetSave354=now;a.clockWait353=0;a.resumeClock356=true;bgMark41240(a);autoText32(a.preview?p.text:'返回遊戲・確認網路時間後繼續');autoProgress355(a);dirty=true;wake343()}
+function clearStoppedText41217(){if(auto32)return;trainMessage28='';autoBar32.classList.add('hidden');autoStatus32.textContent='';autoMode32.textContent='';autoProgressEl355.textContent=''}
+function autoStop32(t){if(t)trainMessage28=t;stopTrain28();if(S&&!battle&&!saveFailed28&&!conflict28)commit28();if(t&&trainingQuotaStop41216(t)){if(!saveFailed28&&!conflict28){clearStoppedText41217();return}t=tr361('存檔異常，請先處理');trainMessage28=t}if(t&&!ui&&!battle&&!title){autoStatus32.textContent=t;autoMode32.textContent='訓練已停止';autoBar32.classList.remove('hidden');document.getElementById('autoStop32').textContent='關閉'}}
+document.getElementById('autoStop32').onclick=e=>{if(!e.isTrusted)return;if(auto32){let a=auto32;if(confirm(tr361('確定停止自動訓練？'))&&auto32===a)autoStop32('已手動停止；角色停留在目前位置。')}else clearStoppedText41217()};
+const autoDirs32=[[0,1],[0,-1],[-1,0],[1,0]];
+function walkable32(m,x,y){if(x<0||x>=W||y<0||y>=H)return false;let t=m.tiles[y][x];return !['tree','water','roof','wall','iwall','pillar','cut','rock','fruitTree','door','counter32','bed32','shelf32'].includes(t)&&!m.npcs.some(n=>n.x===x&&n.y===y&&!n.marker)}
+function autoMaps32(road){let n=Number(road.slice(1)),ids=new Set([road,'t'+n,'t'+(n+1),'h'+n,'h'+(n+1)]),cache=new Map();if(map&&ids.has(map.id))cache.set(map.id,map);return {has:id=>ids.has(id),get:id=>{if(!ids.has(id))return undefined;if(!cache.has(id))cache.set(id,makeMap(id));return cache.get(id)},set:(id,m)=>{if(ids.has(id))cache.set(id,m)},release:()=>{cache.clear();if(map&&ids.has(map.id))cache.set(map.id,map)}}}
+// Breadth-first search only on the current road and its two adjacent towns; a warp is an actual edge.
+// V3.5.3: conservative union of four trainer sight lines for automated routes only.
+function autoDanger353(m,x,y){if(!m||m.kind!=='r')return false;return m.npcs.some(n=>n.sight&&['trainer','rival'].includes(n.action)&&!S.won[(n.action==='rival'?'rival':'r')+m.n]&&((n.x===x&&Math.abs(n.y-y)<=n.sight)||(n.y===y&&Math.abs(n.x-x)<=n.sight)))}
+function autoWalk353(m,x,y){return walkable32(m,x,y)&&!autoDanger353(m,x,y)}
+function autoWarp353(m,w){let r=rivalData34();return !(r&&r.stage===2&&m.id==='t1'&&w.d==='r0')}
+function autoPath32(maps,start,goal,allowWarps=true){let key=p=>p.id+':'+p.x+','+p.y,queue=[start],parents=new Map([[key(start),null]]),pos=new Map([[key(start),start]]),found=null;for(let i=0;i<queue.length;i++){let p=queue[i],m=maps.get(p.id);if(!m)continue;if(goal(p,m)){found=p;break}for(let d=0;d<4;d++){let x=p.x+autoDirs32[d][0],y=p.y+autoDirs32[d][1],w=m.warps[x+','+y],q;if(w){if(!allowWarps||!maps.has(w.d)||(w.d==='r9'&&!S.champ)||!autoWarp353(m,w)||!autoWalk353(maps.get(w.d),w.x,w.y))continue;q={id:w.d,x:w.x,y:w.y,dir:d,warp:true}}else{if(!autoWalk353(m,x,y))continue;q={id:p.id,x,y,dir:d,warp:false}}let k=key(q);if(parents.has(k))continue;parents.set(k,key(p));pos.set(k,q);queue.push(q)}}if(!found)return null;let path=[],k=key(found);while(parents.get(k)!==null){path.push(pos.get(k));k=parents.get(k)}return {path:path.reverse(),goal:found}}
+function autoPos32(){return {id:S.loc,x:S.x,y:S.y}}
+function autoSame32(p,q){return p.id===q.id&&p.x===q.x&&p.y===q.y}
+function autoHealTarget32(p,m){return m.kind==='h'&&m.npcs.some(n=>n.action==='heal'&&n.x===p.x&&n.y+1===p.y)}
+function autoRoute32(){if(!S||battle||!map)return null;if(map.kind==='r')return map.id;if(autoResume32&&['t','h'].includes(map.kind)){let n=Number(autoResume32.road.slice(1));if(map.n===n||map.n===n+1)return autoResume32.road}return null}
+function autoLimit32(mode,activate=false){if(!S||battle||!map)return '請先前往野外道路';if(!autoRoute32()&&!auto32)return '請先前往野外道路';if(saveFailed28||conflict28||!storageOK28())return '存檔異常，請先處理';let now=clockNow291();if(now===null)return '網路時間尚未驗證，請連線檢查更新';if(mode==='paid'){let t=trainData28();if(t.date!==date24()||S.extra.login367&&S.extra.login367.day>date24())return '存檔日期超前，暫停訓練';if(dailyActive435()){let eventReason=dailyReason435();if(eventReason)return eventReason;}else if(!freeLeft367()&&!ticketBalance406()){if(!S.badges.includes(1))return '請先領取累積補給；使用金幣訓練需第一枚徽章';if(t.used>=30)return '今日額度已用完';if(S.cash<40)return '金幣不足'}if(alive()<0)return '全隊倒下，請先恢復';}else{let t=S.extra.trainTest302,reason=testTimeReason353(t,now,activate);if(reason)return reason;if(alive()<0)return '請先恢復正式隊伍'}return ''}
+function autoMon32(){return auto32.mode==='paid'?S.party[0]:auto32.shadow}
+function needsHeal32(m){return m.hp<=Math.ceil(attributes(m).max*.35)||!moves(m).some((v,i)=>usable(m,i))}
+function restore32(m){m.hp=attributes(m).max;m.pp=defaultPP.map((_,i)=>maxPP(m,i));cureMon(m)}
+// V3.2.4: bounded random walk planning, with short-lived recent-cell memory.
+function roamKey324(p){return p.id+':'+p.x+','+p.y}
+function roamRemember324(a,p){let k=roamKey324(p),h=a.recent||(a.recent=[]);if(h[h.length-1]!==k){h.push(k);if(h.length>16)h.shift()}}
+function roamPath324(a,m,start){
+  if(m.id!==a.road)return null;
+  roamRemember324(a,start);
+  let queue=[{p:start,path:[]}],seen=new Set([roamKey324(start)]),candidates=[],recent=new Set(a.recent),prev=a.recent[a.recent.length-2];
+  for(let i=0;i<queue.length;i++){
+    let node=queue[i],p=node.p,dist=node.path.length;
+    if(dist&&m.tiles[p.y][p.x]==='grass'){
+      let novel=node.path.filter(q=>!recent.has(roamKey324(q))).length;
+      let score=novel/dist*7+Math.min(dist,5)*.65+(recent.has(roamKey324(p))?0:3)-(roamKey324(node.path[0])===prev?5:0)+Math.random()*4;
+      candidates.push({path:node.path,goal:p,score});
+    }
+    if(dist>=8)continue;
+    let dirs=[0,1,2,3];for(let j=3;j>0;j--){let k=rnd(j+1),t=dirs[j];dirs[j]=dirs[k];dirs[k]=t}
+    for(let d of dirs){let x=p.x+autoDirs32[d][0],y=p.y+autoDirs32[d][1];if(!autoWalk353(m,x,y)||m.warps[x+','+y])continue;let q={id:m.id,x,y,dir:d,warp:false},k=roamKey324(q);if(seen.has(k))continue;seen.add(k);queue.push({p:q,path:node.path.concat(q)})}
+  }
+  if(candidates.length){candidates.sort((a,b)=>b.score-a.score);return candidates[0]}
+  // Sparse grass: fall back to a reachable grass tile without crossing a map exit.
+  return autoPath32(new Map([[m.id,m]]),start,(p,m)=>m.tiles[p.y][p.x]==='grass'&&!autoSame32(p,start),false);
+}
+function autoPlan32(a,kind){let maps=a.maps||(a.maps=autoMaps32(a.road)),start=autoPos32(),r;maps.set(map.id,map);if(kind==='heal')r=autoPath32(maps,start,autoHealTarget32);else if(kind==='return')r=autoPath32(maps,start,p=>autoSame32(p,a.origin),start.id!==a.road);else{if(maps.release)maps.release();r=roamPath324(a,map,start)}if(!r)return false;a.path=r.path;a.phase=kind;autoText32(kind==='heal'?'生命或 PP 不足・返回最近療癒站':kind==='return'?'補給完成・返回原訓練草地':'野外走動・尋找怪物');return true}
+function autoStart32(mode){
+  trainMessage28='';
+  if(!['paid','test'].includes(mode)||auto32||title||!S||S.intro32||match26||memoryActive325()){trainMessage28='請先完成目前的冒險或劇情回顧';return false}
+  let err=autoLimit32(mode,true),road=autoRoute32();if(err||!road){trainMessage28=err||'請先前往野外道路';return false}
+  // Plan before consuming an activity activation or changing the live character.
+  let start=autoPos32(),maps=autoMaps32(road);if(autoDanger353(map,start.x,start.y)){trainMessage28='目前位於未擊敗訓練家的巡視範圍，請移到安全草地或先完成對戰';return false}let origin=map.kind==='r'?autoPath32(maps,start,(p,m)=>p.id===road&&m.tiles[p.y][p.x]==='grass',false):null;
+  if(!origin&&autoResume32&&autoResume32.road===road){let q=autoResume32.origin,m=maps.get(road);if(autoWalk353(m,q.x,q.y)&&m.tiles[q.y][q.x]==='grass'&&!m.warps[q.x+','+q.y])origin={goal:q}}
+  if(!origin){trainMessage28='找不到避開訓練家的草地路線，請移到安全草地或先擊敗訓練家';return false}
+  let supply=autoPath32(maps,origin.goal,autoHealTarget32);if(!supply||!autoPath32(maps,supply.goal,p=>autoSame32(p,origin.goal))){trainMessage28='目前沒有安全補給往返路線，請先完成道路訓練家或勁敵對戰';return false}
+  let shadow=mode==='test'?JSON.parse(JSON.stringify(S.party[0])):null;if(shadow)restore32(shadow);
+  let phase=needsHeal32(shadow||S.party[0])?'heal':'return';
+  let route=phase==='heal'?autoPath32(maps,start,autoHealTarget32):autoPath32(maps,start,p=>autoSame32(p,origin.goal),start.id!==road);
+  if(!route){trainMessage28=phase==='heal'?'找不到可達療癒站，請先手動補給':'無法前往訓練草地，請先移到可通行位置';return false}
+  let t=S.extra.trainTest302,oldStart=t.start,oldNext=t.next,oldActive=t.activeMs354,oldRide=travel25().riding,oldResume=S.extra.autoResume355;
+  if(mode==='test'){if(!t.start){let now=Math.floor(clockNow291());t.start=now;t.next=now+TEST_INTERVAL302}if(t.activeMs354===undefined)t.activeMs354=testUsed354(t)}
+  travel25().riding=false;S.extra.autoResume355={road,origin:{id:road,x:origin.goal.x,y:origin.goal.y}};
+  if(!commit28()){t.start=oldStart;t.next=oldNext;if(oldActive===undefined)delete t.activeMs354;else t.activeMs354=oldActive;travel25().riding=oldRide;if(oldResume===undefined)delete S.extra.autoResume355;else S.extra.autoResume355=oldResume;trainMessage28='存檔未成功，未開始訓練；請先處理存檔';return false}
+  // The menu is closed only after the start is committed; no legacy menu timer.
+  closeUI();++panelToken27;P.textContent='';held=null;let now=performance.now();
+  auto32={mode,daily435:mode==='paid'&&dailyLaunch435,background394:mode==='paid'&&bgPref394(),road,origin:origin.goal,shadow,maps,path:route.path,phase,due:now,nextFight:now+10000,lastSave:now,budgetMark354:now,budgetSave354:now,budgetRunning354:mode==='test',preview:null,finish:false,text:''};
+  autoLayout353(true);autoBar32.classList.remove('hidden');autoMode32.textContent=auto32.daily435?tr361('每日八小時訓練（試行）'):mode==='test'?tr361('免費測試（模擬隊伍）'):tr361('一般自動訓練');if(auto32.daily435)dailyMark435(auto32);document.getElementById('autoStop32').textContent='停止訓練';
+  autoProgress355(auto32);autoText32(phase==='heal'?'生命或 PP 不足・返回最近療癒站':'訓練已啟動・前往草地');dirty=true;refresh();wake343();return true
+}
+// A failed start is an explicit, visible outcome, never an automatic return to the same modal.
+function trainingLaunch352(mode){let ok=autoStart32(mode);if(!ok){let reason=trainMessage28||'目前無法開始訓練';closeUI();++panelToken27;P.textContent='';autoStop32(reason);dirty=true;refresh();wake343()}let screen=closest415(C,'.screen');if(screen){let r=screen.getBoundingClientRect();if(r.top<0||r.bottom>window.innerHeight)screen.scrollIntoView({block:'start',behavior:'auto'})}return ok}
+
+function autoMove32(a){let q=a.path.shift();if(!q)return true;let x=S.x+autoDirs32[q.dir][0],y=S.y+autoDirs32[q.dir][1];if(q.warp){let w=map.warps[x+','+y];if(!w||w.d!==q.id||w.x!==q.x||w.y!==q.y||(w.d==='r9'&&!S.champ)||!autoWarp353(map,w)||!autoWalk353(a.maps.get(w.d),w.x,w.y)){autoStop32('路線變動或前方有訓練家／劇情，已停止');return false}S.dir=q.dir;go(w.d,w.x,w.y);if(!auto32||saveFailed28)return false;}else{if(map.id!==q.id||q.x!==x||q.y!==y||!autoWalk353(map,x,y)||map.warps[x+','+y]){if(!autoPlan32(a,a.phase))autoStop32('路線受阻，找不到安全替代路線');return false}S.dir=q.dir;S.x=x;S.y=y;walkFrame=1-walkFrame;stepAt=performance.now();dirty=true;} // No egg, step-based gifts, phone or passive friendship farming.
+if(a.phase==='roam')roamRemember324(a,autoPos32());if(performance.now()-a.lastSave>=(bgQuiet420()?BG_WALK_SAVE420:1000)){a.lastSave=performance.now();if(!commit28()){autoStop32('存檔失敗');return false}}if(bgQuiet420()?autoDanger353(map,S.x,S.y):forceTrainer30()){autoStop32('遇到未擊敗的訓練家，請手動對戰');return false}return auto32===a}
+/* V3.2.3: resolve and commit once; play only the captured combat states. */
+function autoFrame323(m,e,msg,actor,turn,weather){return {m:JSON.parse(JSON.stringify(m)),e:JSON.parse(JSON.stringify(e)),msg,actor,turn,weather}}
+function autoFight32(a){let err=autoLimit32(a.mode);if(err){autoStop32(err);return}let t=a.mode==='test'?S.extra.trainTest302:trainData28(),now=Math.floor(clockNow291());if(a.mode==='test'&&now<t.next)return;let before=JSON.parse(JSON.stringify(S)),m=autoMon32(),pool=adventurePool358(wildPools[map.n]),e=wildEncounter362(pool,map.n,true);if(a.mode==='paid'){if(a.daily435){if(!dailyFight435(a))return;}else if(freeLeft367())spendFree41280();else if(ticketBalance406())S.extra.trainTickets406--;else{S.cash-=40;t.used++}}else{t.next=now+TEST_INTERVAL302;t.attempts++}if(a.mode==='paid')addUnique(S.seen,e.id);let quiet=bgQuiet420()&&a.mode==='paid',frames=[],frameCount=0,win=trainCombat302(m,e,(msg,actor,turn,weather)=>{frameCount++;if(!quiet)frames.push(autoFrame323(m,e,msg,actor,turn,weather))}),msg='對戰 '+species[e.id][0]+'：';if(win){if(a.mode==='paid'){battle={kind:'wild'};try{msg+=gain(m,e);t.total++}finally{battle=null}}else{t.wins++;let real=S.party[0],oldMax=attributes(m).max;if(real.l<100){let xp=testXP384(e.l);t.xp+=xp;msg+='勝利，'+xp+' EXP。'+gainXP302(real,xp,false).replace(/^ 獲得 \d+ 經驗。/,'')}else msg+='勝利，已滿級';m.id=real.id;m.l=real.l;m.xp=real.xp;m.hp=clamp(m.hp+attributes(m).max-oldMax,0,attributes(m).max)}}else msg+='未獲勝，0 EXP';if(!commit28()){S=before;ledgerStop342('本場戰鬥未確認寫入，請重新載入已保存的進度');autoStop32('本場戰鬥存檔未確認，請重新整理');return}autoProgress355(a);a.phase='combatReplay';a.quietReplay420=quiet;trainMessage28=msg;if(quiet){a.replay=null;a.preview=null;a.replayIndex=0;a.due=performance.now()+850+Math.max(0,frameCount-1)*750+1600;autoText32(msg)}else{frames.push(autoFrame323(m,e,msg,'result',frames.length?frames[frames.length-1].turn:0,'clear'));a.replay=frames;a.replayIndex=0;a.preview=frames[0];a.due=performance.now()+850;autoText32(a.preview.msg)}dirty=true;if(a.mode==='paid'&&alive()<0)a.finish=true;}
+function autoReplay323(a){if(saveFailed28||conflict28||!storageOK28()){autoStop32('存檔異常，停止播放');return}if(a.quietReplay420||++a.replayIndex>=a.replay.length){a.quietReplay420=false;a.replay=null;a.preview=null;a.phase='roam';a.nextFight=performance.now()+10000;dirty=true;if(a.finish){autoStop32('全隊倒下，訓練停止');return}autoText32('戰鬥結束・繼續尋怪');return}a.preview=a.replay[a.replayIndex];a.due=performance.now()+(a.preview.actor==='result'?1600:750);autoText32(a.preview.msg);dirty=true;}
+
+// Count only active, visible, clock-verified intervals. Ignore suspended-device gaps and never backfill time.
+function autoBudget354(a){if(a.daily435)return dailyBudget435(a);if(a.mode!=='test')return true;let now=performance.now(),utc=clockNow291(),t=S.extra.trainTest302,delta=Math.floor(now-a.budgetMark354);a.budgetMark354=now;let running=!document.hidden&&!ui&&!battle&&!title&&!saveFailed28&&!conflict28&&utc!==null&&testCampaign303&&utc>=testCampaign303.start&&utc<testCampaign303.end&&utc>=t.start&&!a.clockWait353;
+ if(running&&a.budgetRunning354&&delta>0&&delta<=5000){t.activeMs354=Math.min(TEST_WINDOW302,testUsed354(t)+delta);a.budgetDirty428=true;}
+ a.budgetRunning354=!!running;
+ if(a.budgetDirty428&&(!running||now-a.budgetSave354>=5000||testRemaining354(t)===0&&a.budgetSave354!==Infinity)){a.budgetSave354=testRemaining354(t)===0?Infinity:now;if(!commit28()){autoStop32('訓練時間存檔失敗，已停止');return false}a.budgetDirty428=false}
+ return auto32===a}
+function autoTick32(){let a=auto32;if(!a||performance.now()<a.due)return;if(hiddenBlocks394()||a.paused356)return;if(ui||battle||title){autoStop32('離開冒險畫面，訓練停止');return}if(!autoBudget354(a))return;autoProgress355(a);if(a.phase==='combatReplay'){autoReplay323(a);return}if(clockNow291()===null&&!saveFailed28&&!conflict28){if(!a.clockWait353)a.clockWait353=Math.max(1,performance.now());let delay=syncClock322?syncClock322():30000;a.due=performance.now()+Math.max(5000,Number.isFinite(delay)?delay:15000);autoText32(tr361('網路校時暫停・恢復後自動繼續，不扣費'));return}if(a.resumeClock356&&a.mode==='test'){let gap=S.extra.trainTest302.start-clockNow291();if(gap>0&&gap<=2000){a.due=performance.now()+Math.ceil(gap)+100;autoText32('等待網路時間同步・暫停尋怪，不扣費');return}}if(a.clockWait353||a.resumeClock356){if(a.daily435)a.dailyMark435=null;a.clockWait353=0;a.resumeClock356=false;autoText32('網路時間已恢復・繼續訓練')}let err=autoLimit32(a.mode);if(err){autoStop32(err);return}a.due=performance.now()+200;if(a.phase==='result'){a.preview=null;dirty=true;if(a.finish){autoStop32('全隊倒下，訓練停止');return}a.phase='roam'}if(a.phase==='healing'){if(a.mode==='paid'){heal();S.party.forEach(restore32);S.heals++;}else restore32(a.shadow);if(!commit28()){autoStop32('補給存檔失敗');return}if(!autoPlan32(a,'return'))autoStop32('無法返回訓練地點');return}if(a.phase!=='heal'&&a.phase!=='return'&&needsHeal32(autoMon32())){if(!autoPlan32(a,'heal'))autoStop32('找不到可達療癒站');return}if(a.phase==='roam'&&map.id===a.road&&map.tiles[S.y][S.x]==='grass'&&performance.now()>=a.nextFight&&(a.mode!=='test'||clockNow291()>=S.extra.trainTest302.next)){a.path=[];autoFight32(a);return}if(bgQuiet420()&&a.mode==='paid'&&a.phase==='roam'&&map.id===a.road&&map.tiles[S.y][S.x]==='grass'&&!autoDanger353(map,S.x,S.y)&&performance.now()<a.nextFight){a.due=a.nextFight;return}if(a.path.length){if(bgQuiet420()&&a.mode==='paid'){let phase=a.phase;for(let i=0;i<12&&auto32===a&&bgActive394()&&a.phase===phase&&a.path.length;i++){let q=a.path[0];if(!autoMove32(a)||q.warp)break}}else autoMove32(a);return}if(a.phase==='heal'){if(!autoHealTarget32(autoPos32(),map)){autoStop32('未抵達療癒站');return}a.phase='healing';a.due=performance.now()+1200;autoText32('抵達療癒站・正在恢復 HP / PP');return}if(a.phase==='return'){a.phase='roam';if(needsHeal32(autoMon32())){if(!autoPlan32(a,'heal'))autoStop32('找不到可達療癒站');return}}if(map.id!==a.road){autoStop32('離開訓練道路');return}if(map.tiles[S.y][S.x]==='grass'&&performance.now()>=a.nextFight&&(a.mode!=='test'||clockNow291()>=S.extra.trainTest302.next)){autoFight32(a);return}if(!autoPlan32(a,'roam'))autoStop32('沒有可達草地，已停止')}
+// Render snapshots without changing persistent game state or rerolling combat.
+const autoDraw32=drawMap;drawMap=function(){if(!auto32||!auto32.preview){autoDraw32();return}let p=auto32.preview,b=battle,real=S.party[0];try{battle={kind:'wild',enemies:[p.e],ei:0,pi:0};S.party[0]=p.m;drawBattle()}finally{S.party[0]=real;battle=b}rect(3,115,234,42,'#465c49');rect(5,117,230,38,'#f8f3d9');let label=p.actor==='intro'?'自動遭遇':p.actor==='result'?'戰鬥結果':('第 '+p.turn+' 回合・'+(p.actor==='player'?'我方行動':p.actor==='enemy'?'野生怪物行動':'天氣變化'));txt(label,9,126,'#52694e',7);let chars=Array.from(p.msg||''),lines=[];while(chars.length&&lines.length<2)lines.push(chars.splice(0,27).join(''));if(chars.length)lines[1]=lines[1].slice(0,-1)+'…';lines.forEach((t,i)=>txt(t,9,137+i*11,'#273a32',8));if(p.actor==='player'||p.actor==='enemy'){let prev=auto32.replay[auto32.replayIndex-1],target=p.actor==='player'?'e':'m',hitTarget=prev&&p[target].hp<prev[target].hp;if(hitTarget){let x=p.actor==='player'?187:55,y=p.actor==='player'?48:80;rect(x-2,y-6,4,12,'#fff0af');rect(x-6,y-2,12,4,'#fff0af');rect(x-1,y-1,2,2,'#fff')}else{txt('▶',p.actor==='player'?8:139,p.actor==='player'?65:22,'#a0783f',9)}}};
+
+const autoLoop32=loop;loop=function(){if(document.hidden){if(!bgActive394())autoPause356();autoLoop32();return}if(auto32&&auto32.preview){autoTick32();if(auto32&&auto32.preview){refresh();return}}autoLoop32();autoTick32();refresh()};
+const autoPress32=press;press=function(k){if(auto32){held=null;return}autoPress32(k)};
+const autoLoad32=load;load=function(s){stopTrain28();autoResume32=null;clearStoppedText41217();autoLoad32(s);if(S&&S.extra&&S.extra.autoResume355)autoResume32=JSON.parse(JSON.stringify(S.extra.autoResume355))};
+// Both modes launch directly from the same panel. Revalidate at click time.
+function trainingQuotaStop41216(t){return ['今日八小時訓練額度已用完','今日額度已用完','三天免費活動已結束','本次八小時測試已結束（累計訓練八小時已滿）','本次八小時測試場次上限已滿','已手動停止；角色停留在目前位置。'].some(k=>t===k||t===tr361(k))}
+function testVisible41216(a,now){return !!(testCampaign303&&now!==null&&now>=testCampaign303.start&&now<testCampaign303.end&&testRemaining354(a)>0&&a.attempts<TEST_MAX302)}
+// Check each mode using its actual launch eligibility, without starting or consuming anything.
+function dailyMenuReason41221(){let r=dailyReason435();if(r)return r;let old=dailyLaunch435;dailyLaunch435=true;try{return autoLimit32('paid',true)}finally{dailyLaunch435=old}}
+trainMenu28=function(){if(!S||battle||!S.party.length)return;let t=trainData28(),paid=autoLimit32('paid',true),a=S.extra.trainTest302,now=clockNow291(),end=testEnd303(a),left=testRemaining354(a),day=date24(),dailyShow=!dailyReason435(),testShow=testVisible41216(a,now),dailyReason=dailyShow?dailyMenuReason41221():'',free=testShow?autoLimit32('test',true):'',bg=bgPref394(),login=loginDayReason41210(day),txt=k=>esc(tr361(k)),items=[];
+let normalShow=!(paid==='今日額度已用完'||(day&&S.badges.includes(1)&&!freeLeft367()&&!ticketBalance406()&&t.date===day&&t.used>=30));
+let html='<h2>'+txt('自動野外訓練')+'</h2>';
+if(dailyShow){html+='<p><b>'+txt('每日八小時訓練（試行）')+'</b><br>'+txt('八小時訓練剩餘時間')+' '+dailyDuration435(dailyLeft435())+(dailyReason?'<br>'+txt(dailyReason):'')+'</p>';items.push({label:tr361('開始八小時訓練'),disabled:!!dailyReason,fn:()=>launchDaily435()})}
+html+='<p><b>'+txt('一般訓練')+'</b><br>'+txt('免費剩餘場次')+' '+freeLeft367()+'｜'+txt('訓練券')+' '+ticketBalance406()+'｜'+txt('金幣訓練')+' '+t.used+'/30'+(paid&&normalShow&&paid!==dailyReason?'<br>'+txt(paid):'')+'</p>';
+if(normalShow)items.push({label:'開始一般訓練',disabled:!!paid,fn:()=>trainingLaunch352('paid')});
+html+='<p>'+txt('背景訓練')+'：'+txt(bg?'開啟':'關閉')+'<br>'+txt(bg?'背景訓練會持續推進；瀏覽器限制時，喚醒後有限度補進度。':'切換背景時暫停；返回遊戲後繼續。')+'<br>'+txt('一般訓練關頁不補算；離線訓練請另行啟動。')+'</p>';
+items.push({label:tr361('離線訓練'),fn:offlineMenu41283});
+if(dailyShow||normalShow)items.push({label:tr361(bg?'關閉背景訓練':'開啟背景訓練'),fn:bgToggle394});
+if(login!=='今日已領取')items.push({label:'累積旅程補給',fn:loginMenu367});
+items.push({label:'訓練券與獎勵',fn:()=>ticketMenu406(trainMenu28)});
+if(testShow){html+='<p><b>'+txt('免費八小時測試')+'</b><br>'+txt('剩餘')+' '+testDuration354(left)+'｜'+txt('場次')+' '+a.attempts+'｜EXP '+a.xp+(free?'<br>'+txt(free):'')+'</p>';items.push({label:a.start?'繼續免費測試':'啟用八小時免費測試',disabled:!!free,fn:()=>trainingLaunch352('test')})}
+if(trainMessage28&&!trainingQuotaStop41216(trainMessage28))html+='<p>'+esc(trainMessage28)+'</p>';
+let sync={label:'立即同步時間',fn:()=>{closeUI();if(syncClock322)syncClock322(true)}};
+items.push({label:tr361('訓練說明'),fn:()=>show('<h2>'+txt('訓練說明')+'</h2><p>'+txt('每日免費8小時，正常訓練收益；不扣免費場次、訓練券及金幣。')+'<br>'+txt('台灣時間每日重置，額度用完停止；活動未來可能調整。')+'</p><p>'+txt('平日免費120場，週末180場，先領登入獎勵。')+'<br>'+txt('不需第一枚徽章即可使用每日免費場次。')+'<br>'+txt('每日免費 → 訓練券 → 金幣；每張券抵一場。')+'<br>'+txt('金幣訓練')+' 40G／'+txt('場')+'，30/'+txt('日')+'。<br>'+txt('勝利後獲得一般野生夥伴戰鬥的經驗值、努力值及親密度。')+'</p><p>'+txt('前往野外道路再開始；角色會自動尋怪及補給。')+'<br>'+txt('一般訓練使用目前隊伍；HP／PP 不足時返回療癒站，無安全路線時停止。')+'<br>'+txt('一般及八小時訓練可在背景繼續尋怪、戰鬥與補給；瀏覽器節流時可能較慢，休眠、關頁或校時失敗期間不補算。')+'<br>'+txt('離線訓練須另行啟動，返回後安全結算。')+'</p>'+(testShow?'<p>'+txt('勝利後獲得一般野生夥伴戰鬥經驗值的 20%（無條件捨去，每場上限 20 點），不提供其他收益。')+'<br>'+esc(campaignText303())+'<br>'+txt('個人啟用')+' '+esc(testStamp353(a.start||null))+'<br>'+txt('全站截止')+' '+esc(testStamp353(end))+'<br>'+txt('已訓練')+' '+testDuration354(testUsed354(a))+'<br>'+txt('切換背景暫停，重新整理或關閉網頁需手動開始。')+'</p>':''),[sync,{label:tr361('返回'),fn:trainMenu28}],true,trainMenu28)});
+if(!day)items.push(sync);items.push({label:'返回遊戲',fn:closeUI});show(html,items,true,closeUI)};
+testMenu302=trainMenu28;
+
+/* V3.2: all existing building doors lead to explorable interiors. */
+const buildingMap32=makeMap;
+function buildingDoor32(n,action){return action==='heal'?'h'+n:action==='shop'?'s'+n:action==='lab'?'lab':action==='league'?'league':'g'+n}
+makeMap=function(id){
+  if(/^(?:[hs](?:[0-9]|1[0-7])|lab)$/.test(id)){
+    const n=id==='lab'?0:Number(id.slice(1)),kind=id==='lab'?'l':id[0],name=kind==='h'?'療癒站':kind==='s'?'旅人商店':'晶霧研究所',x=kind==='h'?7:kind==='s'?14:22;
+    const m={id,kind,n,name:towns[n]+'・'+name,tiles:Array.from({length:H},()=>Array(W).fill('floor')),npcs:[],warps:{'15,19':{d:'t'+n,x,y:8}}};
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(y<2||y===H-1||x<2||x>=W-2)m.tiles[y][x]='iwall';
+    for(let y=12;y<19;y++)for(let x=13;x<=17;x++)m.tiles[y][x]='carpet';
+    for(let x=11;x<=19;x++)m.tiles[9][x]='counter32';
+    m.tiles[9][15]='floor';m.tiles[19][15]='door';
+    m.npcs.push({x:15,y:9,sign:kind==='h'?'療癒員':kind==='s'?'商店店員':'研究員',action:kind==='h'?'heal':kind==='s'?'shop':'lab'}, {x:20,y:13,sign:'訪客',action:'houseHint32'});
+    for(let x=4;x<=8;x++)for(let y=5;y<=7;y++)m.tiles[y][x]=kind==='h'?'bed32':'shelf32';
+    for(let x=22;x<=25;x++)for(let y=5;y<=7;y++)m.tiles[y][x]=kind==='h'?'bed32':'shelf32';
+    return m;
+  }
+  const m=buildingMap32(id);if(m.kind==='t')for(const a of m.npcs.filter(a=>['heal','shop','lab','gym','league'].includes(a.action))){m.warps[a.x+','+(a.y-1)]={d:buildingDoor32(m.n,a.action),x:15,y:17};}
+  return m;
+};
+const buildingBlocked32=blocked;blocked=function(x,y){return !!(map&&map.tiles[y]&&['counter32','bed32','shelf32'].includes(map.tiles[y][x]))||buildingBlocked32(x,y)};
+const buildingPix32=pixTile;pixTile=function(t,x,y,i,j){if(!['counter32','bed32','shelf32'].includes(t)){buildingPix32(t,x,y,i,j);return}buildingPix32('floor',x,y,i,j);if(t==='counter32'){rect(x,y+2,16,12,'#7a8778');rect(x,y+2,16,4,'#b8cbb4');rect(x,y+13,16,2,'#4d6259')}else if(t==='bed32'){rect(x+1,y+1,14,14,'#769895');rect(x+2,y+2,12,4,'#f0e9cf');rect(x+2,y+7,12,7,'#a4c9b2')}else{rect(x+1,y,14,16,'#856b50');rect(x+2,y+2,12,5,'#d2bb8d');rect(x+2,y+9,12,5,'#d2bb8d');rect(x+4,y+3,3,3,'#6e929c');rect(x+9,y+10,3,3,'#a66357')}};
+const buildingInteract32=interact;interact=function(n){if(!n)return;if(map.kind==='t'&&['heal','shop','lab','gym','league'].includes(n.action)){if(n.action==='league'&&S.badges.length<8){dialog('需要集齊八枚徽章，才能進入冠峰聯盟。');return}go(buildingDoor32(map.n,n.action),15,17);closeUI();return}if(n.action==='houseHint32'){dialog(map.kind==='h'?'訪客：在櫃台前按確認，就能恢復隊伍。':map.kind==='s'?'訪客：和店員對話即可購買補給。':'訪客：研究員正在調查各地的怪物。');return}buildingInteract32(n)};
+const buildingStep32=step;step=function(k){if(S&&!ui&&!battle&&map.kind==='t'&&S.badges.length<8){let d=['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].indexOf(k);if(d>=0){let a=autoDirs32[d],w=map.warps[(S.x+a[0])+','+(S.y+a[1])];if(w&&w.d==='league'){dialog('需要集齊八枚徽章，才能進入冠峰聯盟。');return}}}buildingStep32(k)};
+
+/* Opening story: the mysterious watcher is the future rival, independent of the Grey Veil faction. */
+const storyMap32=makeMap;
+makeMap=function(id){
+ if(id==='home'||id==='home2'){
+  const upstairs=id==='home2',m={id,kind:'u',n:0,name:upstairs?'主角的家・二樓':'主角的家・一樓',tiles:Array.from({length:H},()=>Array(W).fill('floor')),npcs:[],warps:{}};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(y<2||y===H-1||x<2||x>=W-2)m.tiles[y][x]='iwall';
+  for(let y=8;y<15;y++)for(let x=10;x<20;x++)m.tiles[y][x]='carpet';
+  for(let y=4;y<7;y++)for(let x=5;x<9;x++)m.tiles[y][x]=upstairs?'bed32':'shelf32';
+  for(let y=4;y<7;y++)for(let x=21;x<25;x++)m.tiles[y][x]='shelf32';
+  m.tiles[4][26]='door';m.warps['26,4']={d:upstairs?'home':'home2',x:26,y:5};
+  if(!upstairs){m.tiles[19][15]='door';m.warps['15,19']={d:'t0',x:5,y:17};m.npcs.push({x:15,y:10,sign:'媽媽',action:'mother32'});}
+  else m.npcs.push({x:10,y:6,sign:'書桌',action:'desk32',marker:true});
+  return m;
+ }
+ const m=storyMap32(id);
+ if(id==='t0'){
+  for(let y=13;y<=16;y++)for(let x=3;x<=7;x++)m.tiles[y][x]=y<=14?'roof':'wall';
+  m.tiles[16][5]='door';m.tiles[17][5]='path';m.warps['5,16']={d:'home',x:15,y:17};m.npcs.push({x:5,y:17,sign:'主角的家',action:'home32',marker:true});
+
+ }
+ return m;
+};
+const introValid32=valid;valid=function(s){if(!introValid32(s))return false;if(s.intro32!==undefined&&typeof s.intro32!=='boolean')return false;if(s.intro32)return ['home','home2','t0','lab'].includes(s.loc)&&s.party.length===0&&s.box.length===0&&s.caught.length===0&&s.seen.length===0&&s.badges.length===0&&!s.champ&&s.elite===0;return s.party.length>0};
+function openingFlag32(k){return S.extra.quests.includes(k)}
+function openingMark32(k){addUnique(S.extra.quests,k)}
+function openingWatcher32(){return watcherTalk430(map&&map.npcs.find(n=>n.action==='watcher32'))}
+/* V4.10.2: optional beginner and postgame guide, no new progress flags or rewards. */
+function playerGuide4102(back,topic='start'){
+ if(battle||auto32||match26||memoryActive325()||document.hidden||bgQuiet420())return;
+ let active=!!(S&&!title&&!S.intro32),champ=!!(active&&S.champ),t=k=>esc(tr361(k));
+ let tabs=[['start','基本操作'],['battle','戰鬥與捕捉'],['care','隊伍與恢復'],['safe','存檔與遊玩節奏']];if(champ)tabs.push(['next','冠軍後的旅程']);
+ if(!tabs.some(a=>a[0]===topic))topic='start';
+ let lines=topic==='start'?['方向鍵或 WASD 移動；Z／Enter 或畫面 A 確認；X／Esc 或畫面 B 返回；M 開啟選單。','走進門口進出建築；站到人物旁邊並面向對方，電腦按 Z 或 Enter，手機按畫面 A 交談。','初次冒險先下樓找媽媽，再找博士領取夥伴；不用先了解所有功能。','驚嘆號表示有可推進的公開內容；金色加號表示可推進委託或領取獎勵。']:
+ topic==='battle'?['草地可能遇到野生怪物；戰鬥時選擇招式，對手也會行動。','HP 是生命值，PP 是招式剩餘使用次數。HP 歸零時該夥伴無法繼續戰鬥。','野生怪物可用捕捉球收服：先降低 HP，但不要打倒牠，再從戰鬥背包使用球。','遇到困難可回療癒站恢復隊伍、培育其他屬性的夥伴或先探索別處。']:
+ topic==='care'?['回家找媽媽，或到城鎮療癒站與療癒員交談，可免費恢復生命值、招式次數及異常狀態。','隊伍最多六位夥伴。收服時若隊伍已滿，新夥伴會自動送到寄存箱；寄存箱最多一千隻。','從旅程選單開啟隊伍或寄存箱，可調整同行夥伴；先騰出隊伍位置再取出寄存夥伴。','培育蛋依手動探索步數孵化，無須付費加速。隊伍及寄存箱已滿時，請先釋出空間，再繼續探索。']:
+ topic==='safe'?['遊戲會自動存檔，也可手動儲存。定期匯出備份，避免清除瀏覽器資料後遺失旅程。','不必每天登入，也不必完成所有活動；按照自己的速度探索。','如果畫面不流暢，可調低畫質；不需要開啟自動訓練才能冒險。']:
+ [S.badges.length<16?'冠軍只是新的起點。東方地區已開放，還可以挑戰其他道館。':'十六枚徽章已取得，仍可回訪地區及體驗其他玩法。','可依自己的喜好選擇探索、收藏、居民互動或進階戰鬥。','待體驗內容依目前存檔顯示已開放的公開玩法；新增內容符合條件時也會出現。'];
+ let items=tabs.map(([k,label])=>({label:(k===topic?'● ':'')+tr361(label),fn:()=>playerGuide4102(back,k)}));
+ if(active&&topic==='battle'&&lessonAllowed385(true))items.push({label:'捕捉教學',fn:()=>lessonStage385(0,true,()=>playerGuide4102(back,topic))});
+ if(champ&&topic==='next'&&friendAllowed473())items.push({label:tr361('愛情與人際關係'),fn:()=>relationProfile474(()=>playerGuide4102(back,topic))});
+ if(champ&&topic==='next'&&discoveryAllowed496())items.push({label:'待體驗內容',fn:()=>discoveryMenu496('all',()=>playerGuide4102(back,topic))},{label:'主線進度導覽',fn:progress369},{label:'長期旅程目標',fn:()=>goalsMenu4110(()=>playerGuide4102(back,topic))});
+ items.push({label:'返回',fn:back});show('<h2>'+t('旅程指南')+'</h2>'+lines.map(x=>'<p>'+t(x)+'</p>').join(''),items,true,back);P.scrollTop=0;
+}
+function openingHint4103(){let mom=openingFlag32('openingMother32');if(map.id==='home2')return '樓梯在房間右上方，走到樓梯即可下樓。';if(map.id==='home')return mom?'從一樓下方的門離開家，再前往鎮上東北方的研究所。':'媽媽在一樓中央，站到她旁邊面向她交談。';if(map.id==='lab')return '博士在研究所內，靠近並面向博士交談，選擇第一位夥伴。';return mom?'前往鎮上東北方的研究所，找博士領取第一位夥伴。':'先找鎮上西南方的家，與媽媽交談後再去研究所。'}
+function openingChoose32(){if(!S||!S.intro32||map.id!=='lab')return;show('<h2>博士的第一份委託</h2><p>青杉博士：研究所附近有人徘徊，請帶一位夥伴前往風鈴鎮，向星禾研究員取回神祕的蛋。三位夥伴各有特色，你想選誰？</p><p>'+esc(tr361('草、火、水各有優勢與弱點，沒有唯一正確的選擇；之後也能收服其他屬性的夥伴。'))+'</p>',[0,2,4].map(id=>({label:species[id][0]+'（'+species[id][1]+'）',fn:()=>{if(!S.intro32||map.id!=='lab'||S.party.length)return;S.party.push(mon(id,5));addUnique(S.seen,id);addUnique(S.caught,id);S.intro32=false;openingMark32('openingStarter32');S.extra.rival34={stage:1,starter:id,name:'',paid:false,required:true};commit28();dialog('青杉博士：'+species[id][0]+' 已成為你的夥伴！往東穿過第一道路，到風鈴鎮南側找星禾研究員，取回神祕的蛋。回家也能找媽媽休息。')}})),true,closeUI)}
+function startNew357(profile){if(!title||!profileValid357(profile)||!storageOK28()||recovery341)return false;let s=fresh(0);s.party=[];s.seen=[];s.caught=[];s.intro32=true;s.loc='home2';s.x=10;s.y=8;s.dir=0;ensureExtra(s).profile357=profile;try{archive341();load(s)}catch(e){alert('未能開始新旅程：'+e.message);startTitle();return false}dialog('清晨，'+profile.name+'，你在自己的房間醒來。媽媽說青杉博士有事找你。先下樓與媽媽說話，再前往研究所。');return true}
+starter=function(){profileWizard357(true,startTitle)};
+const introInteract32=interact;interact=function(n){if(!n)return;if(n.action==='home32'){go('home',15,17);return}if(n.action==='desk32'){dialog('書桌：冒險筆記。方向鍵移動，Z 確認，X 返回。樓梯在右上方。');return}if(n.action==='mother32'){if(S.intro32){gearGift390()}else{heal();S.party.forEach(restore32);S.heals++;commit28();dialog('媽媽：歡迎回家！休息一下，隊伍已完全恢復。')}return}if(n.action==='watcher32'){openingWatcher32();return}if(S.intro32){if(n.action==='lab'&&map.id==='lab'){openingChoose32();return}if(n.action==='lab'&&map.id==='t0'){go('lab',15,17);return}if(n.action==='hint'||n.action==='sign'||n.action==='houseHint32'){dialog('先前往鎮上東北方的研究所，向青杉博士領取第一位夥伴。');return}dialog('先向博士領取第一位夥伴，再開始冒險。');return}introInteract32(n)};
+const introStep32=step;step=function(k){if(S&&S.intro32&&!ui&&!battle&&!title){let d=['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].indexOf(k);if(d>=0){let a=autoDirs32[d],w=map.warps[(S.x+a[0])+','+(S.y+a[1])];if(w){if(map.id==='home'&&w.d==='t0'&&!openingFlag32('openingMother32')){dialog('先和媽媽說一聲再出門吧。');return}if(!['home','home2','t0','lab'].includes(w.d)){dialog('先領取博士的夥伴才能前往其他地方。');return}}}}introStep32(k)};
+const introMenu32=menu;menu=function(){if(S&&S.intro32){show('<h2>冒險準備</h2><p>'+esc(tr361(openingHint4103()))+'</p>',[{label:'返回冒險',fn:closeUI},{label:'新手指南',fn:()=>playerGuide4102(menu)},{label:'人物資料',fn:profileMenu357},{label:'冒險時鐘',fn:adventureMenu358},{label:'儲存',fn:()=>safeSave()}],false,closeUI);return}introMenu32()};
+
+
+/* V3.2.5: daily adventure quiz. Stable IDs and saved shuffled options prevent refresh rerolls. */
+let quizCache342=null,quizIndex342=null;
+function quizBank325(){return quizCache342||(quizCache342=Object.freeze([
+ ['q01','冒險開始','主角的第一位夥伴由誰贈送？','青杉博士','主角的媽媽','療癒員','商店店員'],
+ ['q02','冒險開始','芽尾是哪種屬性？','草','火','水','電'],
+ ['q03','冒險開始','炭狐是哪種屬性？','火','草','水','岩'],
+ ['q04','冒險開始','泡獺是哪種屬性？','水','草','火','風'],
+ ['q05','冒險開始','主角的家有幾層？','2 層','1 層','3 層','4 層'],
+ ['q06','探索','野外訓練家首次看到玩家時會如何？','發起強制對戰','贈送金幣','立即離開','自動補血'],
+ ['q07','探索','道路訓練家巡視時，哪種方向可能被看見？','當前正面','全部方向同時','只有背面','只有左側'],
+ ['q08','探索','什麼能遮擋道路訓練家的視線？','樹木及牆壁','玩家等級','玩家金幣','怪物親密度'],
+ ['q09','探索','首次戰勝道路訓練家之後？','不再被該訓練家強制對戰','每走一步都強制戰鬥','失去金幣','不能再經過道路'],
+ ['q10','探索','使用飛翔需要取得第幾枚徽章？','第 6 枚','第 1 枚','第 2 枚','第 4 枚'],
+ ['q11','探索','使用衝浪需要取得第幾枚徽章？','第 4 枚','第 1 枚','第 2 枚','第 6 枚'],
+ ['q12','探索','哪項秘傳技能可以清除小樹？','居合斬','衝浪','飛翔','碎岩'],
+ ['q13','探索','哪項秘傳技能可以破壞裂岩？','碎岩','居合斬','衝浪','飛翔'],
+ ['q14','探索','秘傳技能在場外使用是否占用戰鬥招式欄？','不占用','占用全部招式欄','固定占兩格','必須忘掉所有招式'],
+ ['q15','培育','隊伍最多能攜帶幾隻怪物？','6 隻','3 隻','8 隻','10 隻'],
+ ['q16','培育','回復果的主要用途？','恢復 HP','增加金幣','提高金幣數量','增加隊伍欄位'],
+ ['q17','培育','清心果的主要用途？','解除異常狀態','增加金幣','回復全部 HP','更換屬性'],
+ ['q18','培育','蜜心果每次增加多少親密度？','12 點','1 點','50 點','100 點'],
+ ['q19','培育','親密度特殊進化需要至少多少親密度？','220','50','100','150'],
+ ['q20','培育','親密度特殊進化至少需要幾級？','Lv.15','Lv.5','Lv.50','Lv.100'],
+ ['q21','培育','蘑菇仔特殊進化使用哪種道具？','青葉石','赤焰石','潮汐石','月影石'],
+ ['q22','培育','熔蜥特殊進化使用哪種道具？','赤焰石','青葉石','潮汐石','月影石'],
+ ['q23','培育','礁蟹特殊進化使用哪種道具？','潮汐石','赤焰石','青葉石','月影石'],
+ ['q24','培育','墨鴉特殊進化使用哪種道具？','月影石','青葉石','赤焰石','潮汐石'],
+ ['q25','戰鬥','道館挑戰的有效等級上限會永久扣掉原本的等級嗎？','不會，只調整挑戰中的能力','會永久降至 1 級','會清空所有經驗','會刪除怪物'],
+ ['q26','戰鬥','哪種方式能恢復隊伍的 HP 與 PP？','前往療癒站接受服務','捕捉球','地區地圖','金幣欄'],
+ ['q27','戰鬥','招式未命中時，PP 是否會消耗？','會','永遠不會','只有逃跑才消耗','只消耗金幣'],
+ ['q28','戰鬥','一般訓練家對戰可以直接逃跑嗎？','不可以','可以且必定成功','可以換取金幣','可以獲得徽章'],
+ ['q29','戰鬥','烈日會強化哪一種屬性傷害？','火','水','岩','普通'],
+ ['q30','戰鬥','雨天會強化哪一種屬性傷害？','水','火','岩','普通'],
+ ['q31','生活','每日活動以哪種時間為基準？','已驗證的網路時間 UTC+8','玩家任意修改的電腦時間','遊戲等級','怪物步數'],
+ ['q32','生活','果樹一般每天可採集幾次？','1 次','無限次','10 次','30 次'],
+ ['q33','生活','哪種設備可加快地圖移動？','自行車','捕捉球','地區地圖','療傷藥'],
+ ['q34','生活','訓練家電話再戰通常需在上次勝利後走多少步？','120 步','10 步','30 步','500 步'],
+ ['q35','生活','靜謐電台對野外遇怪率有何影響？','降低遇怪率','提高遇怪率','強制開戰','沒有野外怪物'],
+ ['q36','生活','一般訓練使用金幣時，每場消耗多少金幣？','40 G','0 G','100 G','500 G'],
+ ['q37','生活','一般訓練使用金幣時，每日最多幾場？','30 場','3 場','10 場','無限場'],
+ ['q38','生活','自動訓練生命不足時如何補給？','尋路返回療癒站','無限制免費瞬間補滿','自動增加金幣','消耗捕捉球'],
+ ['q39','競賽','蟲類捕捉大會在哪個城鎮？','翠沼鎮','晨露村','雷鳴城','雪松城'],
+ ['q40','競賽','舊版捕捉大會原本在哪些星期開放？','週二、四、六','週一、三、五','只在週日','每天'],
+ ['q41','競賽','戰鬥塔勝利主要獎勵哪種點數？','BP','HP','PP','IV'],
+ ['q42','競賽','戰鬥塔參賽隊伍需要幾隻怪物？','3 隻','1 隻','6 隻','10 隻'],
+ ['q43','競賽','戰鬥塔參賽怪物統一調整至幾級？','Lv.50','Lv.5','Lv.10','Lv.100'],
+ ['q44','聯盟','晶霧旅程目前共有幾座道館？','16 座','4 座','8 座','32 座'],
+ ['q45','聯盟','取得聯盟冠軍後開放哪項競賽？','戰鬥塔','初始夥伴領取','第一次果樹採集','主角家'],
+ ['q46','圖鑑','圖鑑研究里程碑獎勵可以重複領取嗎？','每個里程碑只可領一次','每次刷新都可領','每走一步可領','每場戰鬥可領'],
+ ['q47','培育','怪物身上的異色外觀代表什麼？','稀有外觀','一定是 Lv.100','一定無法捕捉','一定不會進化'],
+ ['q48','探索','玩家如何確認怪物已習得的招式？','查看隊伍中的怪物詳情','查看金幣數量','查看更新通知','查看地區地圖'],
+ ['q49','培育','NPC 通訊進化應前往哪裡？','療癒站通訊員','任意草地','主角二樓','廣播電台'],
+ ['q50','培育','NPC 通訊進化的金幣費用？','1,000G','10G','0G','100G'],
+ ['q51','培育','道具型通訊進化需如何準備進化石？','讓夥伴攜帶指定進化石','直接賣給商店','放入寄存箱即可','使用捕捉球'],
+ ['q52','培育','NPC 通訊進化至少需要幾枚徽章？','2 枚','0 枚','8 枚','16 枚'],
+ ['q53','劇情','神祕怪物蛋由哪位研究員保管？','星禾研究員','療癒員','青杉博士','商店店員'],
+ ['q54','劇情','研究所失竊事件中，窗邊少年是誰？','未來的勁敵','商店店員','療癒員','主角的媽媽'],
+ ['q55','道館','館內印記的機關規則應向誰詢問？','接待員','療癒員','商店店員','野生怪物'],
+ ['q57','競賽','捕捉大會未結算的成績跨日後會怎樣？','保留成績與剩餘場次','全部重置','只保留金幣','必須重新捕捉'],
+ ['q56','培育','要查看夥伴的進化條件，可使用什麼？','怪物圖鑑','地區地圖','金幣欄','更新通知']
+].map(q=>Object.freeze(q))))}
+function quizLookup325(){return quizIndex342||(quizIndex342=new Map(quizBank325().map(q=>[q[0],q])))}
+const quizIds342=new Set(["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20", "q21", "q22", "q23", "q24", "q25", "q26", "q27", "q28", "q29", "q30", "q31", "q32", "q33", "q34", "q35", "q36", "q37", "q38", "q39", "q40", "q41", "q42", "q43", "q44", "q45", "q46", "q47", "q48", "q49", "q50", "q51", "q52", "q53", "q54", "q55", "q56", "q57"]);
+function quizScore325(q){return q.items.reduce((n,v)=>n+(v.a!==null&&v.o[v.a]===0?1:0),0)}
+function quizComplete325(q){return q.items.every(v=>v.a!==null)}
+const quizValidBase325=valid;valid=function(s){if(!quizValidBase325(s))return false;let q=s.extra&&s.extra.quiz325;if(q===undefined)return true;if(!q||typeof q!=='object'||Array.isArray(q)||typeof q.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(q.day)||!Array.isArray(q.items)||q.items.length!==5||typeof q.paid!=='boolean')return false;let blank=false,ids=new Set();for(let v of q.items){if(!v||!quizIds342.has(v.id)||ids.has(v.id)||!Array.isArray(v.o)||v.o.length!==4||new Set(v.o).size!==4||!v.o.every(x=>Number.isInteger(x)&&x>=0&&x<4))return false;ids.add(v.id);if(v.a===null)blank=true;else if(blank||!Number.isInteger(v.a)||v.a<0||v.a>3)return false}return q.paid===quizComplete325(q)&&(q.abandoned472===undefined||q.abandoned472===true&&!q.paid)};
+function quizShuffle325(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+/* V3.8.7: explicit unlock predicates, no preview of unavailable content. */
+function quizEligible387(id,s=S){if(!s||s.intro32)return false;const e=s.extra||{},v=e.visits||[],bad=s.badges||[],has=n=>bad.includes(n),road=v.some(x=>/^r\d+$/.test(x))||/^r\d+$/.test(s.loc),contact=Object.keys(prop414(e.travel,'contacts')||{}).length>0,harvest=e.harvest||{},caught=s.caught||[],r=e.rival34,bag=s.bag||{},mons=s.party.concat(s.box),gymVisit=v.some(x=>/^g\d+$/.test(x)),berry=k=>!!bag[k]||Object.keys(harvest).some(k2=>trees24.some(t=>t.id===k2&&t.item===k)),training=!!e.login367||!!prop414(e.training,'total');
+ switch(id){
+ case 'q01':case 'q02':case 'q03':case 'q04':case 'q05':case 'q15':case 'q31':case 'q48':case 'q56':return true;
+ case 'q06':case 'q07':case 'q08':case 'q27':case 'q28':return road;
+ case 'q09':case 'q34':return contact;
+ case 'q10':return has(6);case 'q11':return has(4);case 'q12':return has(1);case 'q13':return has(2);case 'q14':return has(1);
+ case 'q16':return berry('berry');case 'q17':return berry('remedyBerry');case 'q18':return berry('bondBerry');
+ case 'q19':case 'q20':return caught.some(i=>[16,18].includes(i))&&mons.some(m=>m.l>=15);
+ case 'q21':return caught.includes(17)&&!!bag.leafStone;case 'q22':return caught.includes(20)&&!!bag.fireStone;case 'q23':return caught.includes(21)&&!!bag.waterStone;case 'q24':return caught.includes(19)&&!!bag.moonStone;
+ case 'q25':return gymVisit||bad.length>0;case 'q26':return v.some(x=>/^h\d+$/.test(x))||s.heals>0;
+ case 'q29':case 'q30':return has(4); // weather knowledge unlocked conservatively by mid-game
+ case 'q32':return Object.keys(harvest).length>0;case 'q33':return !!prop414(e.travel,'bike');
+ case 'q35':return prop414(e.travel,'station')===3;case 'q36':case 'q37':return has(1);case 'q38':return training;
+ case 'q39':case 'q40':case 'q57':return has(1)&&v.includes('t3');case 'q41':case 'q42':case 'q43':case 'q45':return !!s.champ&&v.includes('t9');case 'q44':return bad.length>=16;
+ case 'q46':return caught.length>=10;case 'q47':return mons.some(m=>m.shiny);
+ case 'q49':case 'q50':case 'q51':case 'q52':return has(2)&&v.some(x=>/^h\d+$/.test(x));
+ case 'q53':return !!r&&r.stage>=2;case 'q54':return !!r&&r.stage>=4;
+ case 'q55':return bad.some(n=>gymPuzzle35(n));default:return false;
+ }}
+function quizPool387(s=S){return quizBank325().filter(b=>b[0]!=='q40'&&quizEligible387(b[0],s))}
+function quizAllowed325(){return !!(S&&!S.intro32&&!memoryActive325()&&!battle&&!auto32&&!match26&&!saveFailed28&&!conflict28&&storageOK28())}
+// Only the last retained legacy record can be repaired. Already correct items are never replaced.
+function quizRepairTargets387(q){return !q||q.rules387||!S?[]:q.items.filter(v=>(v.a===null||v.o[v.a]!==0)&&!quizEligible387(v.id))}
+function quizCanRepair387(q,day){return !!(q&&!q.abandoned472&&day&&q.day<=day&&quizRepairTargets387(q).length)}
+const quizValid387=valid;valid=function(s){if(!quizValid387(s))return false;let q=s.extra&&s.extra.quiz325;if(!q)return true;if(q.rules387===undefined)return q.credit387===undefined&&q.carry387===undefined;if(q.rules387!==true||!Number.isInteger(q.credit387)||q.credit387<0||q.credit387>4||typeof q.carry387!=='boolean'||(!q.carry387&&q.credit387!==0))return false;return quizScore325(q)>=q.credit387};
+function quizItem387(b){return {id:b[0],o:quizShuffle325([0,1,2,3]),a:null}}
+function quizRepair387(){if(!quizSync471())return quizBlocked471();let day=date24(),old=S.extra.quiz325;if(!quizCanRepair387(old,day))return false;let targets=quizRepairTargets387(old),ids=new Set(targets.map(v=>v.id)),keep=old.items.filter(v=>!ids.has(v.id)),pool=quizShuffle325(quizPool387().filter(b=>!keep.some(v=>v.id===b[0])));if(pool.length<targets.length)return false;let items=keep.filter(v=>v.a!==null).concat(keep.filter(v=>v.a===null),pool.slice(0,targets.length).map(quizItem387));let q={day:old.day,items,paid:false,rules387:true,credit387:old.paid?quizScore325(old):0,carry387:old.paid};if(!reward3510([[S.extra,'quiz325',q]],'問答更換未解鎖題目')){rewardError3510();return false}if(!quizWrite471(q))return quizBlocked471();quizRecovered471=false;quizMenu325();return true}
+/* V4.7.1: independent local quiz checkpoint. Not a server or an atomic cross-tab lock. */
+function quizKey471(){return KEY+'.quiz471.'+String(S.started)}
+function quizRead471(){let raw=localStorage.getItem(quizKey471());if(raw===null)return null;if(raw.length>4096)throw Error('quiz journal size');let q=JSON.parse(raw);if(!q||typeof q.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(q.day)||!Array.isArray(q.items)||q.items.length!==5||typeof q.paid!=='boolean')throw Error('quiz journal format');let ids=new Set(),blank=false;for(let v of q.items){if(!v||!quizIds342.has(v.id)||ids.has(v.id)||!Array.isArray(v.o)||v.o.length!==4||new Set(v.o).size!==4||!v.o.every(x=>Number.isInteger(x)&&x>=0&&x<4))throw Error('quiz journal item');ids.add(v.id);if(v.a===null)blank=true;else if(blank||!Number.isInteger(v.a)||v.a<0||v.a>3)throw Error('quiz journal answer')}if(q.paid!==quizComplete325(q)||q.abandoned472!==undefined&&(q.abandoned472!==true||q.paid))throw Error('quiz journal terminal');if(q.rules387!==undefined&&(q.rules387!==true||!Number.isInteger(q.credit387)||q.credit387<0||q.credit387>4||typeof q.carry387!=='boolean'||(!q.carry387&&q.credit387!==0)||quizScore325(q)<q.credit387))throw Error('quiz journal rules');return q}
+function quizWrite471(q){if(!q)return true;try{if(!storageOK28())return false;let old=quizRead471();if(old&&old.day>q.day)return false;put341(quizKey471(),JSON.stringify(q));return true}catch(e){return false}}
+function quizExtends471(q,old){if(!q||q.day!==old.day||old.abandoned472)return false;if(q.abandoned472){let copy=Object.assign({},q);delete copy.abandoned472;return !old.paid&&canonical342(copy)===canonical342(old)}if(q.items.every((v,i)=>v.id===old.items[i].id&&v.o.join(',')===old.items[i].o.join(',')&&(old.items[i].a===null||v.a===old.items[i].a)))return !old.paid&&q.items.filter(v=>v.a!==null).length>old.items.filter(v=>v.a!==null).length;/* legacy repair can change only unavailable items */if(old.rules387||!q.rules387||q.credit387!==(old.paid?quizScore325(old):0)||q.carry387!==old.paid)return false;return old.items.filter(v=>v.a!==null&&(v.o[v.a]===0||quizEligible387(v.id))).every(v=>q.items.some(w=>canonical342(w)===canonical342(v)))}
+let quizRecovered471=false;
+function quizSync471(){if(!quizAllowed325())return false;try{let old=quizRead471(),q=S.extra.quiz325;if(!old)return quizWrite471(q);if(q&&canonical342(q)===canonical342(old))return true;if(q&&(q.day>old.day||quizExtends471(q,old)))return quizWrite471(q);if(!old.paid&&!old.abandoned472&&old.items.some(v=>v.a===null&&!quizEligible387(v.id)))return false;if(!reward3510([[S.extra,'quiz325',old]],'問答紀錄復原'))return false;quizRecovered471=!!old.paid;return true}catch(e){return false}}
+function quizBlocked471(){show('<h2>冒險知識問答</h2><p>'+quizText387('問答紀錄尚未核對成功，請重試或重新整理。冒險進度不受影響。')+'</p>',[{label:'返回',fn:menu}],true,menu);return false}
+function quizNextDay41280(old,now){let n=dayNumber41280(now);if(n===null)return '';if(!old)return now;let d=dayNumber41280(old.day);return d!==null&&d<n&&(old.paid||old.abandoned472)?dayText41280(d+1):''}
+function quizPractice41280(){if(!S||S.intro32||battle||auto32||match26||memoryActive325())return;let q=S.extra.quiz325,pool=quizPool387().filter(b=>!q||q.paid||q.abandoned472||!q.items.some(v=>v.id===b[0]));if(!pool.length){show('<h2>練習問答</h2><p>目前沒有可練習的題目。</p>',[{label:'返回',fn:quizMenu325}],true,quizMenu325);return}let b=pool[rnd(pool.length)],order=quizShuffle325([0,1,2,3]);show('<h2>練習問答</h2><p>自由練習，不發放獎勵，不修改存檔。<br>'+esc(b[2])+'</p>',order.map(i=>({label:b[3+i],fn:()=>{show('<h2>練習問答</h2><p>'+quizText387(i===0?'答對了':'答錯了')+'<br>'+quizText387('答案')+'：'+esc(b[3])+'</p>',[{label:'再練一題',fn:quizPractice41280},{label:'返回',fn:quizMenu325}],true,quizMenu325)}})).concat([{label:'返回',fn:quizMenu325}]),true,quizMenu325)}
+function quizStart325(){if(!quizSync471())return quizBlocked471();let old=S.extra.quiz325,day=quizNextDay41280(old,date24());if(!day)return false;let pool=quizPool387(),fresh=pool.filter(b=>!old||!old.items.some(v=>v.id===b[0]));if(fresh.length>=5)pool=fresh;if(pool.length<5)return false;let q={day,items:quizShuffle325(pool).slice(0,5).map(quizItem387),paid:false,rules387:true,credit387:0,carry387:false};if(!reward3510([[S.extra,'quiz325',q]],'每日問答開始')){rewardError3510();return false}if(!quizWrite471(q))return quizBlocked471();quizRecovered471=false;quizMenu325();return true}
+function quizAnswer325(day,id,index){if(!quizAllowed325()||!Number.isInteger(index)||index<0||index>3)return false;if(!quizSync471())return quizBlocked471();let old=S.extra.quiz325,now=date24();if(!old||old.day!==day||old.paid||old.abandoned472||!now||now<day||quizCanRepair387(old,now))return false;let i=old.items.findIndex(v=>v.a===null),v=old.items[i];if(!v||v.id!==id||!old.rules387&&!quizEligible387(id))return false;let q=Object.assign({},old,{items:old.items.map((v,j)=>j===i?Object.assign({},v,{a:index}):v)}),changes=[[S.extra,'quiz325',q]];if(quizComplete325(q)){let score=quizScore325(q);q.paid=true;changes.push([S,'cash',S.cash+(score-(q.credit387||0))*50]);if(score===5)changes.push([S.bag,'ball',S.bag.ball+2])}if(!reward3510(changes,'每日問答作答')){rewardError3510();return false}if(!quizWrite471(q))return quizBlocked471();quizFeedback325(q,q.items[i]);return true}
+function quizAbandon472(day){if(!quizSync471())return quizBlocked471();let q=S.extra.quiz325,now=date24();if(!q||q.day!==day||!now||now<day||q.paid||q.abandoned472)return false;let next=Object.assign({},q,{abandoned472:true});if(!reward3510([[S.extra,'quiz325',next]],'問答放棄')){rewardError3510();return false}if(!quizWrite471(next))return quizBlocked471();quizMenu325(true);return true}
+function quizConfirmAbandon472(day){show('<h2>'+quizText387('放棄本次問答？')+'</h2><p>'+quizText387('放棄後不能重新作答，也不會公布答案或發放本次獎勵。稍後繼續不受影響。')+'</p>',[{label:'稍後繼續',fn:()=>quizMenu325(true)},{label:'確認放棄',fn:()=>quizAbandon472(day)}],true,()=>quizMenu325(true))}
+function quizText387(s){return esc(tr361(s))}
+function quizFeedback325(q,v){if(q.paid)return quizMenu325(true);show('<h2>'+quizText387('答案已儲存')+'</h2><p>'+quizText387('整份問答完成後才公布正解及分數。')+'</p>',[{label:'下一題',fn:()=>quizMenu325(true)},{label:'返回選單',fn:menu}],false,menu)}
+function quizMenu325(review=false){if(!S||S.intro32||battle||auto32||match26||memoryActive325())return;if(!quizSync471())return quizBlocked471();let day=date24(),q=S.extra.quiz325;if(!day||q&&q.day>day){show('<h2>冒險知識問答</h2><p>'+(day?'存檔日期超前，暫停答題。':'網路時間尚未驗證。')+'<br>獎勵問答每份5題，可累積補答；練習不限時。</p>',[{label:'練習問答',fn:quizPractice41280},{label:'立即同步時間',fn:()=>{if(syncClock322)syncClock322();closeUI()}},{label:'返回',fn:menu}],true,menu);return}
+ if(quizCanRepair387(q,day)){let n=quizRepairTargets387(q).length,items=[{label:'更換未解鎖題目',fn:quizRepair387}];if(q.paid&&q.day<day)items.push({label:'略過補答，開始獎勵問答',fn:quizStart325});if(!q.paid)items.push({label:'放棄本次問答',fn:()=>quizConfirmAbandon472(q.day)});items.push({label:'返回',fn:menu});show('<h2>問答進度調整</h2><p>'+quizText387('舊題含尚未解鎖內容，可更換一次。已答對的題目與已領獎勵保留。')+'<br>'+quizText387('可更換題數')+'：'+n+'<br>'+quizText387('正常範圍的錯題不重答；補答只發放尚未取得的差額。')+'</p>',items,true,menu);return}
+ if(!q||q.day<day&&(q.paid||q.abandoned472)&&!review){show('<h2>冒險知識問答</h2><p>'+quizText387('依目前冒險進度抽選5題，不考尚未解鎖的內容。')+'<br>答對每題 50G，五題全對再送捕捉球 ×2。完成後自動發獎。作答會立即存檔，無法重答。獎勵回合可累積，不必每天上線。</p>',[{label:'開始獎勵問答',fn:quizStart325},{label:'練習問答',fn:quizPractice41280},{label:'返回',fn:menu}],true,menu);return}
+ if(q.abandoned472){let items=q.day<day?[{label:'開始獎勵問答',fn:quizStart325},{label:'練習問答',fn:quizPractice41280},{label:'返回',fn:menu}]:[{label:'練習問答',fn:quizPractice41280},{label:'返回',fn:menu}];show('<h2>'+quizText387('本次問答已放棄')+'</h2><p>'+quizText387('本份獎勵問答已結束，不能重新領獎。')+'</p>',items,true,menu);return}
+ if(q.paid){let score=quizScore325(q),items=q.day<day?[{label:'開始獎勵問答',fn:quizStart325},{label:'練習問答',fn:quizPractice41280},{label:'返回',fn:menu}]:[{label:'練習問答',fn:quizPractice41280},{label:'返回',fn:menu}];show('<h2>'+(q.day<day?quizText387('上一份問答補答完成'):'本份獎勵問答已完成')+'</h2><p>答對 '+score+' / 5 題<br>已發放合計 '+score*50+'G'+(score===5?'、捕捉球 ×2':'')+(quizRecovered471?'<br>'+quizText387('已保留結算紀錄；舊存檔不重複發獎，請使用原獲獎備份。'):'')+(q.carry387?'<br>'+quizText387('本次補答獎勵')+'：'+(score-q.credit387)*50+'G'+(score===5?'、捕捉球 ×2':''):'')+(q.day<day?'。'+quizText387('可開始獎勵問答。'):'。可自由練習；獎勵回合可累積。')+'</p><div class="scroll">'+q.items.map(v=>{let b=quizLookup325().get(v.id);return '<div class="entry">'+(v.o[v.a]===0?'✓ ':'✗ ')+(quizEligible387(v.id)?esc(b[2])+'<br>答案：'+esc(b[3]):quizText387('尚未解鎖的內容，暫不顯示題目及答案。'))+'</div>'}).join('')+'</div>',items,true,menu);return}
+ let i=q.items.findIndex(v=>v.a===null),v=q.items[i],b=quizLookup325().get(v.id);if(!q.rules387&&!quizEligible387(v.id)){show('<h2>冒險知識問答</h2><p>'+quizText387('尚未解鎖的內容，暫不顯示題目及答案。')+'</p>',[{label:'返回',fn:menu}],true,menu);return}show('<h2>冒險知識問答 '+(i+1)+'/5</h2><p>'+(q.day<day?quizText387('續答日期')+'：'+esc(q.day)+'<br>':'')+esc(b[1])+'<br>'+esc(b[2])+'</p>',v.o.map((x,j)=>({label:b[3+x],fn:()=>quizAnswer325(q.day,v.id,j)})).concat([{label:'稍後繼續',fn:menu},{label:'練習問答',fn:quizPractice41280},{label:'放棄本次問答',fn:()=>quizConfirmAbandon472(q.day)}]),true,menu)}
+
+/* V3.2.5: interactive opening memories. Experience and reward eligibility are independent.
+   The real party is never replaced; replay movement gives no progress or resources. */
+const memoryOpeningMaps325=['home','home2','t0','lab'];
+const memoryStoryTowns325=[2,4,6,11,15];
+const memoryStoryLines325=['灰幕團正在偷運古代晶石。你阻止了他們的計畫。','灰幕團試圖封鎖港口。你奪回了航海紀錄。','灰幕團企圖喚醒古塔的力量。你阻止了首領。','灰幕團的殘部在曜海活動。你追查了線索。','灰幕團首領準備最後的晶石實驗。你終止了實驗。'];
+function memoryActive325(){return S&&S.extra&&S.extra.memoryActive325||null}
+function memorySeen325(id){return !!(S&&S.extra&&(S.extra.memorySeen325||[]).includes(id))}
+const memoryValid325=valid;valid=function(s){if(!memoryValid325(s))return false;const e=s.extra;if(!e)return true;const seen=e.memorySeen325,a=e.memoryActive325;if(seen!==undefined&&(!Array.isArray(seen)||seen.length>1000||new Set(seen).size!==seen.length||!seen.every(id=>typeof id==='string'&&/^[a-zA-Z0-9:_-]{1,80}$/.test(id))))return false;if(a===undefined)return true;if(!a||a.id!=='opening32'||s.intro32||!memoryOpeningMaps325.includes(s.loc)||!Number.isInteger(a.stage)||a.stage<0||a.stage>2||!a.origin)return false;const o=a.origin;return typeof o.loc==='string'&&/^(t(?:[0-9]|1[0-7])|r(?:[0-9]|1[0-6])|g(?:[1-8]|1[0-7])|d(?:[0-9]|1[0-9]|2[0-9]|30)|[hs](?:[0-9]|1[0-7])|lab|league|home|home2)$/.test(o.loc)&&Number.isInteger(o.x)&&o.x>=0&&o.x<W&&Number.isInteger(o.y)&&o.y>=0&&o.y<H&&[0,1,2,3].includes(o.dir)&&typeof o.riding==='boolean'};
+const memoryMap325=makeMap;makeMap=function(id){let m=memoryMap325(id),a=memoryActive325();if(a&&memoryOpeningMaps325.includes(id)){m.name='回憶・'+m.name;}return m};
+function memoryPosition325(loc,x,y,dir){S.loc=loc;S.x=x;S.y=y;S.dir=dir;map=makeMap(loc);dirty=true;held=null}
+function memoryStart325(){if(!S||S.intro32||battle||auto32||match26||memoryActive325()||saveFailed28||!storageOK28()||alive()<0)return false;let origin={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};S.extra.memoryActive325={id:'opening32',stage:0,origin};travel25().riding=false;memoryPosition325('home2',10,8,0);if(!commit28()){delete S.extra.memoryActive325;travel25().riding=origin.riding;memoryPosition325(origin.loc,origin.x,origin.y,origin.dir);return false}dialog('【劇情回顧】清晨，你在自己的房間醒來。先下樓與媽媽對話。這是獨立回憶，正式隊伍與獎勵不會變動。');return true}
+function memoryAdvance325(stage){let a=memoryActive325();if(!a||stage!==a.stage+1||stage>2)return false;let old=a.stage;a.stage=stage;if(!commit28()){a.stage=old;return false}return true}
+function memoryEnd325(completed=false){let a=memoryActive325();if(!a||battle||!storageOK28()||saveFailed28||completed&&a.stage!==2)return false;let current={loc:S.loc,x:S.x,y:S.y,dir:S.dir},oldSeen=S.extra.memorySeen325;delete S.extra.memoryActive325;if(completed)S.extra.memorySeen325=Array.from(new Set((oldSeen||[]).concat(a.id)));travel25().riding=a.origin.riding;memoryPosition325(a.origin.loc,a.origin.x,a.origin.y,a.origin.dir);if(!commit28()){S.extra.memoryActive325=a;if(oldSeen===undefined)delete S.extra.memorySeen325;else S.extra.memorySeen325=oldSeen;travel25().riding=false;memoryPosition325(current.loc,current.x,current.y,current.dir);return false}dialog(completed?'開場劇情回顧完成！已返回原本位置，沒有再次發放夥伴、金幣或道具。':'已離開回憶，返回原本位置。');return true}
+function memoryWatcher325(){return openingWatcher32()}
+function memoryChoose325(){let a=memoryActive325();if(!a||a.stage!==2||map.id!=='lab')return;show('<h2>博士的第一份委託・回憶</h2><p>青杉博士：研究所附近有人徘徊，請帶一位夥伴前往風鈴鎮，向星禾研究員取回神祕的蛋。你想選誰？<br>本次為劇情回顧，不會取得或更換正式夥伴。</p>',[0,2,4].map(id=>({label:species[id][0]+'（'+species[id][1]+'）',fn:()=>{if(!memoryActive325()||map.id!=='lab')return;dialog('青杉博士：'+species[id][0]+' 已成為回憶中的夥伴！帶上捕捉球與藥水，往東走。',()=>memoryEnd325(true))}})),true,closeUI)}
+function memoryMove325(loc,x,y,dir){let a=memoryActive325();if(!a||!memoryOpeningMaps325.includes(loc))return false;let old={loc:S.loc,x:S.x,y:S.y,dir:S.dir};memoryPosition325(loc,x,y,dir);if(!commit28()){memoryPosition325(old.loc,old.x,old.y,old.dir);return false}return true}
+const memoryStep325=step;step=function(k){let a=memoryActive325();if(!a){memoryStep325(k);return}if(ui||battle||title||saveFailed28||!storageOK28())return;let d=['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].indexOf(k);if(d<0)return;let v=autoDirs32[d],x=S.x+v[0],y=S.y+v[1],w=map.warps[x+','+y];S.dir=d;dirty=true;if(w){if(!memoryOpeningMaps325.includes(w.d)){dialog('回憶範圍到此為止。完成博士劇情或從選單離開回憶。');return}if(map.id==='home'&&w.d==='t0'&&a.stage===0){dialog('先和媽媽說一聲再出門吧。');return}if(w.d==='lab'&&a.stage<2){if(a.stage===0){dialog('先下樓找媽媽。');return}if(!memoryAdvance325(2))return}memoryMove325(w.d,w.x,w.y,d);return}if(blocked(x,y))return;S.x=x;S.y=y;walkFrame=1-walkFrame;stepAt=performance.now();if(performance.now()-walkSave28>=1000){walkSave28=performance.now();commit28()}else if(walkTimer28===null)walkTimer28=setTimeout(()=>{walkTimer28=null;walkSave28=performance.now();commit28()},1000)};
+const memoryInteract325=interact;interact=function(n){let a=memoryActive325();if(!a){memoryInteract325(n);return}if(!n)return;if(n.action==='mother32'){if(a.stage===0&&!memoryAdvance325(1))return;dialog('媽媽：青杉博士正在等你。研究所在鎮上東北方，路上小心！');return}if(n.action==='desk32'){dialog('書桌：冒險筆記。方向鍵移動，Z 確認，X 返回。樓梯在右上方。');return}if(n.action==='watcher32'){memoryWatcher325();return}if(n.action==='home32'){memoryMove325('home',15,17,S.dir);closeUI();return}if(n.action==='lab'){if(a.stage<2){if(a.stage===0){dialog('先找媽媽。');return}if(!memoryAdvance325(2))return}if(map.id==='lab')memoryChoose325();else{memoryMove325('lab',15,17,S.dir);closeUI()}return}dialog('回憶中的居民：先完成青杉博士的委託吧。')};
+function memoryRecap325(i){if(!S||memoryActive325()||!Number.isInteger(i)||i<0||i>=memoryStoryLines325.length||!S.extra.quests.includes('story'+i))return;show('<h2>灰幕團・事件 '+(i+1)+' 回顧</h2><p>'+esc(memoryStoryLines325[i])+'<br>此事件已完成，獎勵不再發放。</p>',[{label:'完成回顧',fn:()=>{if(!S.extra.quests.includes('story'+i))return;let old=S.extra.memorySeen325;S.extra.memorySeen325=Array.from(new Set((old||[]).concat('story'+i)));if(!commit28()){if(old===undefined)delete S.extra.memorySeen325;else S.extra.memorySeen325=old;return}memoryMenu325()}},{label:'返回',fn:memoryMenu325}],false,memoryMenu325)}
+function memoryMenu325(){if(!S||S.intro32||battle||auto32)return;let a=memoryActive325();if(a){show('<h2>劇情回顧中</h2><p>'+['下樓與媽媽對話','前往研究所，可與窗邊少年互動','與博士對話、選擇回憶中的夥伴'][a.stage]+'<br>不發放任何道具或夥伴。</p>',[{label:'繼續回憶',fn:closeUI},{label:'離開回憶',fn:()=>memoryEnd325(false)}],false,closeUI);return}let seen=memorySeen325('opening32')||S.extra.quests.includes('openingStarter32');show('<h2>劇情回顧</h2><p>舊玩家可以補看新增劇情。回憶不改變正式隊伍、不重發獎勵，結束後返回原位置。<br>尚未完成的灰幕團事件請前往原地體驗。</p>',[{label:(S.extra.profile357?'已體驗｜':'待體驗｜')+'開場人物設定',fn:()=>profileWizard357(false,memoryMenu325)},{label:(seen?'已體驗｜':'待體驗｜')+'家的清晨與第一位夥伴',fn:memoryStart325},{label:'捕捉教學・重看',fn:()=>lessonStage385(0,true)},{label:'博士委託與勁敵・補體驗',fn:rivalMenu34},{label:'勁敵後續・赤岩城',fn:rivalJournal36}].concat(memoryStoryTowns325.map((n,i)=>({label:'灰幕團 '+(i+1)+'・'+towns[n]+(S.extra.quests.includes('story'+i)?'（'+(memorySeen325('story'+i)?'已回顧':'已完成・劇情摘要')+'）':'（尚未完成）'),disabled:!S.extra.quests.includes('story'+i),fn:()=>memoryRecap325(i)})),[{label:'返回',fn:menu}]),true,menu)}
+const memoryMenuBase325=menu;menu=function(){if(memoryActive325()){memoryMenu325();return}memoryMenuBase325()};
+const memoryQuizAllowed325=quizAllowed325;quizAllowed325=function(){return !memoryActive325()&&memoryQuizAllowed325()};
+const memoryLoad325=load;load=function(s){let a=s.extra&&s.extra.memoryActive325,visits=a&&s.extra.visits.slice();memoryLoad325(s);if(a){S.extra.visits=visits;commit28();memoryMenu325()}};
+
+/* V3.3: communication evolution. Existing family IDs never change. */
+const tradeRules33=[["苔背", "古苔獸", ""], ["硬殼蝸", "堡壘蝸", ""], ["墨魂", "墨卷靈", ""], ["暗耳", "影耳王", ""], ["葉刃螳", "翠甲螳", "leafStone"], ["海豚靈", "碧浪獸", "waterStone"], ["磁環", "磁核獸", "moonStone"], ["炎鈴", "日輪靈", "fireStone"], ["潮螺", "鐘潮螺", "waterStone"], ["桂枝", "月桂冠", "leafStone"]].map(([from,to,item])=>({from:species.findIndex(d=>d[0]===from),to:species.findIndex(d=>d[0]===to),item}));
+for(const r of tradeRules33)if(r.from<0||r.to<0||species[r.from][8]!==r.to)throw Error('通訊家族設定錯誤');
+Object.keys(evolutionItems).forEach(k=>heldNames[k]=evolutionItems[k]);
+function tradeRule33(id){return tradeRules33.find(r=>r.from===id)}
+function tradeAllowed33(){return !!(S&&!S.intro32&&!battle&&!auto32&&!match26&&!memoryActive325()&&/^h\d+$/.test(S.loc)&&S.badges.length>=2&&!saveFailed28&&storageOK28())}
+function tradeReady33(m){let r=m&&tradeRule33(m.id);return !!(r&&m.heldItem!=='stillStone392'&&m.l>=32&&m.hp>0&&S.cash>=1000&&(!r.item||m.heldItem===r.item))}
+function tradeEvolve33(m){if(!tradeAllowed33()||!S.party.includes(m)||!tradeReady33(m))return false;let r=tradeRule33(m.id),before=JSON.parse(JSON.stringify(m)),cash=S.cash,seen=S.seen.slice(),caught=S.caught.slice(),max=attributes(m).max;S.cash-=1000;if(r.item)m.heldItem='';m.id=r.to;m.hp=Math.max(1,Math.min(attributes(m).max,m.hp+attributes(m).max-max));addUnique(S.seen,r.to);addUnique(S.caught,r.to);if(!commit28()){Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,before);S.cash=cash;S.seen=seen;S.caught=caught;return false}cue365('evolve');dialog(species[r.from][0]+' 完成通訊交換！進化成 '+species[r.to][0]+'。夥伴已歸還，原有培育與招式保留。',tradeMenu33);return true}
+function tradeConfirm33(m){if(!tradeAllowed33()||!S.party.includes(m)||!tradeReady33(m))return;let r=tradeRule33(m.id);show('<h2>確認通訊進化</h2><p>'+species[r.from][0]+' → '+species[r.to][0]+'<br>費用 1,000G'+(r.item?'，消耗攜帶的'+heldNames[r.item]:'')+'。完成後歸還同一隻夥伴。</p>',[{label:'確認交換並進化',fn:()=>tradeEvolve33(m)},{label:'取消',fn:tradeMenu33}],false,tradeMenu33)}
+function tradeCatalog33(){show('<h2>通訊進化圖鑑</h2><p>以下十個家族最後階段改為通訊進化。已進化的舊夥伴不受影響。需 Lv.32、兩枚徽章及 1,000G；道具型需先在隊伍攜帶指定進化石。</p><div class="scroll">'+tradeRules33.map(r=>'<div class="entry">'+species[r.from][0]+' → '+species[r.to][0]+'｜'+(r.item?heldNames[r.item]:'一般通訊')+'</div>').join('')+'</div>',[{label:'返回',fn:tradeMenu33}],true,tradeMenu33)}
+function tradeMenu33(){if(!S||battle||memoryActive325()||S.intro32)return;let allowed=tradeAllowed33(),giftReason=giftReason41226(),list=allowed?S.party.filter(m=>tradeRule33(m.id)):[];show('<h2>通訊中心</h2><p>'+esc(tr361(giftReason||'玩家交易：道具、金幣及部分普通夥伴寄送。'))+'<br>'+esc(tr361('通訊進化：Lv.32、兩枚徽章、1,000G，指定道具需攜帶。'))+'</p>',[{label:'玩家交易',disabled:!!giftReason,fn:giftMenu41223},{label:'通訊進化圖鑑',fn:tradeCatalog33}].concat(list.map(m=>({label:companionName41233(m)+' Lv.'+m.l+'｜'+(tradeReady33(m)?'可進化':'條件不足'),disabled:!tradeReady33(m),fn:()=>tradeConfirm33(m)})),[{label:'返回',fn:closeUI}]),true,closeUI)}
+const tradeMap33=makeMap;makeMap=function(id){let m=tradeMap33(id);if(/^h\d+$/.test(id))m.npcs.push({x:10,y:12,sign:'通訊員',action:'trade33'});return m};
+const tradeInteract33=interact;interact=function(n){if(n&&n.action==='trade33'&&!memoryActive325()){tradeMenu33();return}tradeInteract33(n)};
+const tradeSource33=source27;source27=function(id){let r=tradeRules33.find(r=>r.to===id);return r?species[r.from][0]+' Lv.32 通訊進化'+(r.item?'・攜帶'+heldNames[r.item]:''):tradeSource33(id)};
+const tradeEvolutionMenu33=evolutionMenu24;evolutionMenu24=function(i){let m=S.party[i],r=m&&tradeRule33(m.id);if(!r)return tradeEvolutionMenu33(i);show('<h2>通訊進化</h2><p>'+species[m.id][0]+' → '+species[r.to][0]+'<br>Lv.32、兩枚徽章、1,000G'+(r.item?'、攜帶'+heldNames[r.item]:'')+'。請前往療癒站通訊員。</p>',[{label:'返回',fn:()=>detail(i)}],false,()=>detail(i))};
+
+
+/* V3.4: original story episode. Stage and one-time reward are separate. */
+const rivalStages34=['尚未接受委託','前往風鈴鎮南側找星禾研究員','攜蛋返回，於風鈴鎮西側遭遇勁敵','返回晨露村研究所，向調查員說明','把蛋交給青杉博士','已完成'];
+function rivalData34(){return S&&S.extra&&S.extra.rival34||null}
+function rivalAllowed34(){return !!(S&&!S.intro32&&!battle&&!auto32&&!match26&&!memoryActive325()&&!saveFailed28&&!conflict28&&storageOK28())}
+const rivalValid34=valid;valid=function(s){if(!rivalValid34(s))return false;let r=s.extra&&s.extra.rival34;if(r===undefined)return true;return !!r&&!s.intro32&&Number.isInteger(r.stage)&&r.stage>=1&&r.stage<=5&&[0,2,4].includes(r.starter)&&typeof r.paid==='boolean'&&typeof r.required==='boolean'&&typeof r.name==='string'&&(/^[A-Za-z0-9_\-\u3400-\u9fff\u3040-\u30ff]{1,8}$/u.test(r.name)||r.name==='')&&(r.stage<4||!!r.name)&&(r.stage!==5||r.paid)};
+function rivalChange34(fn){if(!rivalAllowed34())return false;let before=JSON.stringify(S.extra.rival34||null),cash=S.cash,ball=S.bag.ball;fn();if(commit28())return true;let old=JSON.parse(before);if(old)S.extra.rival34=old;else delete S.extra.rival34;S.cash=cash;S.bag.ball=ball;return false}
+function rivalGuess34(){return (S.caught.find(id=>[0,2,4].includes(id))||0)}
+function rivalAccept34(id){if(!rivalAllowed34()||map.id!=='lab'||![0,2,4].includes(id))return false;let r=rivalData34();if(r&&r.stage!==5)return false;if(!rivalChange34(()=>{S.extra.rival34={stage:1,starter:r?r.starter:id,name:r?r.name:'',paid:!!(r&&r.paid),required:false}}))return false;dialog('青杉博士：請到風鈴鎮南側找星禾研究員，帶回一枚神祕的蛋。');return true}
+function rivalLab34(){let r=rivalData34();if(!r||r.stage===5){show('<h2>青杉博士・神祕蛋委託</h2><p>'+(r?'你已完成此事件，可以再次體驗；尚未取得首勝培育獎勵者可藉勝利補領一次。委託獎勵不重發。':'之前錯過新劇情的旅人也能接受委託。請選擇當初的初始夥伴，僅用來決定勁敵隊伍。')+'</p>',(r?[{label:tr361('再次體驗委託')+(!S.extra.rivalWin375?' · '+tr361('可補領首勝獎勵'):''),fn:()=>rivalAccept34(r.starter)}]:[0,2,4].map(id=>({label:species[id][0]+(id===rivalGuess34()?'（推測原夥伴）':''),fn:()=>rivalAccept34(id)}))).concat(researchReport383()?[{label:'研究紀錄回報',fn:reportTalk383}]:[],stoneReady392()?[{label:'領取定形石',fn:stoneGift392}]:[],[{label:'原有研究所服務',fn:()=>rivalInteract34({action:'lab'})},{label:'返回',fn:closeUI}]),false,closeUI);return}if(r.stage===4){rivalFinish34();return}if(r.stage===3){if(map.npcs.some(n=>n.action==='officer34'))dialog('青杉博士：調查員就在入口附近，請先親自向他說明途中遇到的情況。');else rivalNameMenu34();return}dialog('青杉博士：'+rivalStages34[r.stage]+'。')}
+function rivalEgg34(){let r=rivalData34();if(!rivalAllowed34()||map.id!=='t1'||!r||r.stage!==1)return;if(rivalChange34(()=>r.stage=2)){map=makeMap(S.loc);dirty=true;dialog('星禾研究員：這枚蛋帶著不尋常的晶紋，請交給青杉博士。你收到博士的緊急訊息：研究所失竊了！快回晨露村。神祕蛋是劇情物品，不會佔用背包或培育蛋欄位。')}}
+function rivalNameMenu34(){let r=rivalData34();if(!rivalAllowed34()||map.id!=='lab'||!r||r.stage!==3)return;show('<h2>失竊調查</h2><p>調查員：有人帶走了研究所的夥伴。你在風鈴鎮遇見的少年，名字是？</p><input id="rivalName34" maxlength="8" aria-label="勁敵姓名" value="'+esc(r.name||'凜')+'" style="width:100%;padding:6px;border:1px solid #81917b;border-radius:4px">',[{label:'確認姓名',fn:()=>{let el=document.getElementById('rivalName34'),name=el&&el.value.trim();if(!name||!(/^[A-Za-z0-9_\-\u3400-\u9fff\u3040-\u30ff]{1,8}$/u.test(name))){dialog('請輸入 1～8 個文字、數字或連字號。',rivalNameMenu34);return}if(rivalData34()!==r||r.stage!==3||map.id!=='lab')return;if(rivalChange34(()=>{r.name=name;r.stage=4})){map=makeMap(S.loc);dialog('調查員：謝謝你的線索。我們會繼續調查 '+name+'。請將蛋交給青杉博士。')}}},{label:'稍後',fn:closeUI}],false,closeUI)}
+function rivalFinish34(){let r=rivalData34();if(!rivalAllowed34()||map.id!=='lab'||!r||r.stage!==4)return false;let first=!r.paid;if(!rivalChange34(()=>{r.stage=5;r.paid=true;if(first){S.cash+=200;S.bag.ball+=3}}))return false;map=makeMap(S.loc);dirty=true;dialog('青杉博士：這枚蛋可能是理解夥伴起源的重要線索。謝謝你！'+(first?'首次委託獎勵：200G、捕捉球 ×3。':'回顧完成，首次獎勵已領取。')+' 勁敵 '+r.name+' 的旅程也才剛開始。');return true}
+function rivalMenu34(back=menu){if(!rivalAllowed34())return;let r=rivalData34(),t=k=>esc(tr361(k)),won=!!S.extra.rivalWin375,stage=r?r.stage:0;let a=[];if(map.id==='lab'&&(!r||stage===5))a.push({label:'向青杉博士接受委託',fn:rivalLab34});a.push({label:'返回',fn:back},{label:'返回冒險',fn:closeUI});show('<h2>'+t('博士委託與勁敵')+'</h2><p>'+t(rivalStages34[stage])+'</p>'+(r&&r.name?'<p>'+t('勁敵')+'：'+esc(r.name)+'</p>':'')+'<div class="entry">'+t('委託獎勵')+'：'+t(r&&r.paid?'已領取':'200G、捕捉球 ×3')+'</div><div class="entry">'+t('勁敵首勝獎勵')+'：'+t(won?'已領取':'尚未取得')+'</div><p>'+t('首勝：88 EXP、正常努力值與親密度。')+'</p>'+(stage===5?'<p>'+t('重戰路線：晨露村研究所找青杉博士，選擇再次體驗委託；前往風鈴鎮南側找星禾研究員，再從西側出口返回。')+'</p>':'')+'<p>'+t('首勝與委託獎勵分開記錄，均不重複發放。')+'</p>',a,true,back)}
+const rivalMap34=makeMap;makeMap=function(id){let m=rivalMap34(id),r=rivalData34();if(!S||S.intro32||memoryActive325())return m;if(id==='t1'){m.npcs.push({x:13,y:16,sign:'星禾研究員',action:'egg34'});if(r&&r.stage===2)m.npcs.push({x:4,y:13,face:1,sign:r.name||'陌生少年',action:'rival34'})}if(id==='lab'&&r&&r.stage===3)m.npcs.push({x:13,y:15,face:0,sign:'調查員',action:'officer34'});return m};
+const rivalInteract34=interact;interact=function(n){if(!n||!S||S.intro32||memoryActive325()){rivalInteract34(n);return}if(n.action==='lab'&&map.id==='lab'){rivalLab34();return}if(n.action==='egg34'){let r=rivalData34();if(r&&r.stage===1)rivalEgg34();else dialog('星禾研究員：我正在研究晶紋與怪物的成長。');return}if(n.action==='rival34'){rivalEncounter34();return}if(n.action==='officer34'){rivalNameMenu34();return}rivalInteract34(n)};
+const rivalRules34=rules29;rules29=function(kind){return kind==='rival34'||rivalRules34(kind)};
+function rivalEncounter34(){let r=rivalData34();if(!rivalAllowed34()||!r||r.stage!==2||map.id!=='t1'||alive()<0)return false;let enemy=({0:2,2:4,4:0})[r.starter];startBattle([mon(enemy,7)],'rival34',0);if(battle){battleMenu((r.name||'陌生少年')+'：我才不需要研究員教我！用這隻夥伴證明我的實力！');return true}return false}
+const rivalStep34=step;step=function(k){let r=rivalData34();if(r&&r.stage===2&&S&&!ui&&!battle&&!title&&!memoryActive325()&&map.id==='t1'){let d=['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].indexOf(k);if(d>=0){let a=autoDirs32[d],w=map.warps[(S.x+a[0])+','+(S.y+a[1])];if(w&&w.d==='r0'){rivalEncounter34();return}}}rivalStep34(k)};
+const rivalAutoMove34=autoMove32;autoMove32=function(a){let r=rivalData34(),q=a.path[0];if(r&&r.stage===2&&map.id==='t1'&&q&&q.warp&&q.id==='r0'){autoStop32('前方有勁敵劇情，請手動完成對戰。');return false}return rivalAutoMove34(a)};
+const rivalGym34=gymChallenge;gymChallenge=function(n){let r=rivalData34();if(n===1&&r&&r.required&&r.stage<5&&!S.badges.includes(1)){dialog('先完成博士的神祕蛋委託，再挑戰第一座道館。');return}rivalGym34(n)};
+const rivalGain34=gain;gain=function(m,e){if(battle&&battle.kind==='rival34')return '';return rivalGain34(m,e)};
+function rivalResolve34(victory){let r=rivalData34();if(!battle||battle.kind!=='rival34'||!r||r.stage!==2||!storageOK28())return;let b=battle;r.stage=3;battle=null;let oldCash=S.cash,oldParty=JSON.stringify(S.party);if(!victory){S.cash=Math.floor(S.cash*.8);S.party.forEach(restore32)}if(!commit28()){r.stage=2;battle=b;S.cash=oldCash;S.party=JSON.parse(oldParty);return}map=makeMap(S.loc);dirty=true;dialog((victory?'你戰勝了少年！':'少年贏了這次對戰。隊伍已恢復，損失 20% 金幣。')+' 他帶著夥伴離開了。回晨露村研究所協助失竊調查。')}
+const rivalWin34=win;win=function(){if(battle&&battle.kind==='rival34'){rivalResolve34(true);return}rivalWin34()};
+const rivalLose34=lose;lose=function(){if(battle&&battle.kind==='rival34'){rivalResolve34(false);return}rivalLose34()};
+
+
+/* V3.4.1: durable local save copies and explicit recovery. Not a server anti-cheat boundary. */
+const backupKeys341={latest:KEY+'.verified',previous:KEY+'.previous',archive:KEY+'.beforeReplace'};
+let recovery341=false,loading341=false,knownGood341=null,backupWarning341=false;
+function inspect341(raw){if(typeof raw!=='string'||!raw.length||raw.length>7000000)throw Error('存檔空白或大小異常');let s=open28(raw);if(!valid(s))throw Error('存檔資料格式異常');return s}
+function backups341(){return Object.keys(backupKeys341).map(k=>{let raw=localStorage.getItem(backupKeys341[k]),ok=false;if(raw)try{inspect341(raw);ok=true}catch(e){}return {k,raw,ok}})}
+function put341(key,value){localStorage.setItem(key,value);if(localStorage.getItem(key)!==value)throw Error('寫入後核對失敗')}
+function closeText415(){let el=document.getElementById('textSave415');if(el)el.parentNode.removeChild(el);let shade=document.getElementById('textShade415');if(shade)shade.parentNode.removeChild(shade)}

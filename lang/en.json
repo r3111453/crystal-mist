@@ -2618,5 +2618,8 @@
   "離線訓練需要無快取校時回應": "Offline training requires an uncached time response.",
   "未獲勝": "Not won",
   "低血量或PP不足而安全撤退時，若可安全補給且時數足夠，每次登記允許一次補給後再戰；再次未獲勝或倒下即停止。": "If low HP or PP causes a safety retreat, one retry after safe resupply is allowed per registration if enough time remains. Another unsuccessful battle or fainting stops training.",
-  "離線訓練區分安全撤退與戰敗；符合安全補給條件時每次登記可補給後再戰一次，保留未用時數，結果顯示未獲勝場次。": "Offline training distinguishes safe retreats from defeats. One retry after safe resupply per registration is allowed; unused time is kept and results show unsuccessful battles."
+  "離線訓練區分安全撤退與戰敗；符合安全補給條件時每次登記可補給後再戰一次，保留未用時數，結果顯示未獲勝場次。": "Offline training distinguishes safe retreats from defeats. One retry after safe resupply per registration is allowed; unused time is kept and results show unsuccessful battles.",
+  "修正更新通知沿用舊版摘要的問題；新增打包一致性檢查。離線訓練未獲勝時提供安全停止與重新訓練建議。": "Fixed update notifications showing an older release summary; added a packaging consistency check. Offline training now offers guidance after a non-win.",
+  "包含 V4.13.23 的安全撤退補給再戰，以及 V4.13.22 的離線登記恢復修正。": "Includes the V4.13.23 safe-retreat resupply retry and V4.13.22 offline registration recovery fixes.",
+  "未獲勝時請先確認首位夥伴的血量、PP、招式及屬性；可選擇較安全的道路。若安全補給路線存在且時數足夠，新登記可在一次安全撤退後補給再戰。": "After a non-win, check your lead companion’s HP, PP, moves and types; you can choose a safer route. With a safe resupply route and enough time, a new registration allows one retry after a safe retreat."
 }

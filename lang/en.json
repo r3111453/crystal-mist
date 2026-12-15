@@ -2628,5 +2628,17 @@
   "可用攻擊招式": "Usable damaging moves",
   "等級僅供參考；屬性、招式與培育也會影響勝率。": "Levels are only a guide; types, moves and training also affect win rate.",
   "首位夥伴等級低於道路最高遇敵等級，建議先手動測試或選擇較安全道路。": "The lead is below the highest encounter level. Try manual battles or choose a safer road.",
-  "有安全補給路線且時數足夠時，HP降至65%以下或有異常狀態會提早補給；無可用攻擊招式時也會檢查補給。": "With a safe resupply route and enough time, resupply early at 65% HP or below or when affected by a status condition; also check resupply when no damaging move remains."
+  "有安全補給路線且時數足夠時，HP降至65%以下或有異常狀態會提早補給；無可用攻擊招式時也會檢查補給。": "With a safe resupply route and enough time, resupply early at 65% HP or below or when affected by a status condition; also check resupply when no damaging move remains.",
+  "曦風霧谷引航台恢復後新增巡護長劇情、特殊首領戰與永久巡護紀錄；首次獎勵及未體驗提示。": "After restoring the Aurora Valley beacon, meet the patrol captain, challenge a special boss and unlock a permanent patrol record, with a first-win reward and discovery reminders.",
+  "霧谷巡護長": "Valley Patrol Captain",
+  "巡護長：引航台與巡護紀錄都已復原。如今船員能再次沿著訊號平安返航。": "Captain: The beacon and patrol records are restored. Sailors can once again follow the signals safely home.",
+  "巡護長：你讓引航台重新亮起了。舊巡護隊的紀錄仍在我手上；要接掌這段航線，請先證明你能應付霧中的變化。": "Captain: You lit the beacon again. I still hold the old patrol records. Prove you can adapt to the changing fog before taking charge of this route.",
+  "五隻不同戰術的對手，最高有效等級 Lv.92；背包藥品最多使用一次，不可捕捉或逃跑。": "Five opponents with varied tactics. Effective level cap 92; one bag medicine allowed. No capturing or fleeing.",
+  "戰敗不扣金幣，隊伍恢復；已消耗道具不退還。": "No gold lost on defeat; the team recovers. Consumed items are not refunded.",
+  "巡護紀錄：風辨方位、鐘辨距離、霧辨航道、星辨歸途。巡護不是征服海洋，而是守住每一條回家的路。": "Patrol record: wind gives direction, bells give distance, fog marks the passage, and stars show the way home. Patrols do not conquer the sea; they protect every route home.",
+  "挑戰巡護長": "Challenge the captain",
+  "巡護長認可了你，巡護紀錄已開放。": "The captain recognizes you. The patrol record is unlocked.",
+  "巡護長：你的戰術更成熟了。": "Captain: Your tactics have grown.",
+  "霧谷巡護長勝利": "Valley captain victory",
+  "霧谷巡護長戰敗": "Valley captain defeat"
 }

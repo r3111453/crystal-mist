@@ -1,6 +1,6 @@
 function daily470(){show('<h2>活動與獎勵</h2>',[{label:'累積旅程補給',fn:loginMenu367},{label:'冒險知識問答',fn:quizMenu325},{label:'訓練券與獎勵',fn:()=>ticketMenu406(daily470)},{label:'各地每週活動',fn:weeklyMenu24},{label:'節日贈禮補領',fn:holidayMenu41305},{label:'返回',fn:menu}],true,menu)}
 function explore470(){let a=[{label:'秘傳技能',fn:fieldMenu},{label:'晶石共鳴',fn:resonanceMenu368},{label:'通訊中心',fn:tradeMenu33},{label:'競賽與戰鬥塔',fn:arenaMenu26}];if(S.extra.quests.includes('rod'))a.unshift({label:'釣魚',fn:fish});a.push({label:'返回',fn:menu});show('<h2>探索與挑戰</h2>'+(S.extra.quests.includes('rod')?'<p>'+esc(fishingGuide483())+'</p>':''),a,true,menu)}
-function profile470(){show('<h2>人物與設定</h2>',[{label:'人物資料',fn:profileMenu357},{label:'冒險時鐘',fn:adventureMenu358},{label:'捕捉教學',fn:()=>lessonStage385(0,true,profile470)},{label:'新手指南',fn:()=>playerGuide4102(profile470)},{label:'返回',fn:menu}],true,menu)}
+function profile470(){show('<h2>人物與設定</h2>',[{label:'人物資料',fn:profileMenu357},{label:tr361('跟隨夥伴'),fn:()=>followerMenu41338()},{label:'冒險時鐘',fn:adventureMenu358},{label:'捕捉教學',fn:()=>lessonStage385(0,true,profile470)},{label:'新手指南',fn:()=>playerGuide4102(profile470)},{label:'返回',fn:menu}],true,menu)}
 
 /* V2.3: original move manuals and optional field exploration. */
 const TM={

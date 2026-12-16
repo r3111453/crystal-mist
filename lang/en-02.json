@@ -1175,5 +1175,20 @@
   "本次試煉未通過。出戰夥伴已恢復，未扣除金幣。": "Trial failed. Participating companions recovered; no gold was deducted.",
   "有效等級上限為對手最高等級。不得逃跑；戰敗不扣金幣，出戰夥伴恢復，已使用道具不退還。首次獎勵僅能領取一次。": "Effective level cap equals the highest opponent level. No fleeing; defeat costs no gold and restores participants. Used items are not refunded. First-win rewards are granted once.",
   "限人數試煉改為戰前選擇出戰夥伴；未選夥伴留在原隊伍，不需寄存。出戰名單固定，候補不得參戰或分享經驗。": "Restricted trials now let you select participants before battle. Unselected companions stay in the party without storage transfers; they cannot join battle or share XP.",
-  "曦風三人精銳戰、四屬性協力戰、北嶺兩場天候試煉與雲脊接力試煉適用新選隊方式；原難度、人數、屬性與道具限制維持不變。": "Lineup selection applies to the Aurora elite trio and four-type trials, both Northridge weather trials, and Cloudcrest relay trial. Difficulty, roster, type and item restrictions are unchanged."
+  "曦風三人精銳戰、四屬性協力戰、北嶺兩場天候試煉與雲脊接力試煉適用新選隊方式；原難度、人數、屬性與道具限制維持不變。": "Lineup selection applies to the Aurora elite trio and four-type trials, both Northridge weather trials, and Cloudcrest relay trial. Difficulty, roster, type and item restrictions are unchanged.",
+  "跟隨夥伴": "Following companion",
+  "跟隨已關閉": "Following is disabled",
+  "自動跟隨": "Automatic following",
+  "指定夥伴跟隨": "Selected companion follows",
+  "目前同行": "Currently accompanying",
+  "目前沒有可同行的夥伴。": "No available companion can accompany you right now.",
+  "指定夥伴目前無法同行，恢復後將自動跟隨。": "The selected companion is unavailable and will follow again when available.",
+  "自動跟隨第一隻可同行夥伴": "Automatically follow with the first available companion",
+  "關閉跟隨": "Disable following",
+  "已指定跟隨": "Selected to follow",
+  "選擇任一可戰鬥的隊伍夥伴同行；指定夥伴倒下或離隊時，暫由第一隻可同行夥伴代替。": "Choose any battle-ready party companion to follow. If that companion faints or leaves the party, the first available companion temporarily takes its place.",
+  "僅改變探索畫面，不影響出戰順序、親密度或訓練效率。騎車、衝浪、戰鬥、自動訓練與特殊演出暫時隱藏。設定保存在本機瀏覽器。": "Visual only; battle order, bond, and training efficiency are unchanged. Hidden while cycling, surfing, battling, auto-training, or during special scenes. The preference is stored in this browser.",
+  "跟隨設定僅本次有效，無法儲存到瀏覽器。": "The following preference applies for this session only; it could not be saved in the browser.",
+  "新增主角跟隨夥伴：手動探索時，原創夥伴走在主角上一格；可自動選擇、指定隊伍夥伴或關閉顯示。": "A companion now follows the player in the previous tile while exploring manually. Choose automatically, select a party companion, or turn following off.",
+  "跟隨僅為畫面效果，不改變出戰名單、隊伍順序、能力或訓練。戰鬥、自動訓練、騎車、衝浪及特殊演出時暫時隱藏。": "Following is visual only and does not change the battle lineup, party order, stats or training. It is hidden during battles, auto-training, cycling, surfing and special scenes."
 }

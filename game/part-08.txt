@@ -278,7 +278,7 @@ function objectHint497(m,n){let q=S.extra.quests,has=k=>q.includes(k),all=ks=>ks
  case 'd6':if(n.action==='heatBalance410')return missing(heatReward410)?'!':'';if(n.action==='caveHint')return has(heatReward410)&&missing('heatExplorerGift411')?'*':'';break;
  case 'd7':if(n.action==='skySurvey412')return missing(skyReward412)&&skyFlags412[n.slot]&&missing(skyFlags412[n.slot])?'!':'';if(n.action==='caveHint'&&missing(skyReward412))return all(skyFlags412)?'*':'!';break;
  }return ''}
-const objectDraw497=drawMap;drawMap=function(){objectDraw497();if(!discoveryAllowed496()||ui||arrival463||chimeAnim454||walkingTour393||(!publicObjects497[map.id]&&!treasureCaches437[map.id]&&!deeperAreas498[map.id]&&!signalAreas499[map.id]&&!baseAreas4100[map.id]&&!/^d[0-7]$/.test(map.id)&&map.kind!=='t'&&!['d12','d13','d17','d28','d29','d30','d31'].includes(map.id)))return;let ox=clamp(S.x-7,0,W-VIEWX),oy=clamp(S.y-5,0,H-VIEWY);for(let n of map.npcs){let x=(n.x-ox)*T,y=(n.y-oy)*T;if(x<0||x>=240||y<0||y>=160)continue;let k=objectHint497(map,n);paintHint41215(x,y,k)}};
+const objectDraw497=drawMap;drawMap=function(){objectDraw497();if(!discoveryAllowed496()||ui||arrival463||chimeAnim454||walkingTour393||(!publicObjects497[map.id]&&!treasureCaches437[map.id]&&!deeperAreas498[map.id]&&!signalAreas499[map.id]&&!baseAreas4100[map.id]&&!/^d[0-7]$/.test(map.id)&&map.kind!=='t'&&!['d12','d13','d17','d28','d29','d30','d31','d32'].includes(map.id)))return;let ox=clamp(S.x-7,0,W-VIEWX),oy=clamp(S.y-5,0,H-VIEWY);for(let n of map.npcs){let x=(n.x-ox)*T,y=(n.y-oy)*T;if(x<0||x>=240||y<0||y>=160)continue;let k=objectHint497(map,n);paintHint41215(x,y,k)}};
 
 /* V4.9.6: global discovery register. Evaluate only when opening discovery or world map. Register finite public content with live gates and completion; no version/read flags, no hidden locations, no map generation. */
 function discoveryAllowed496(){return !!(S&&map&&!title&&!S.intro32&&!battle&&!auto32&&!match26&&!memoryActive325()&&!saveFailed28&&!conflict28&&!document.hidden&&!bgQuiet420())}
@@ -343,107 +343,21 @@ function trainingRows41268(mode='iv',partyOnly=false){
  if(!Object.prototype.hasOwnProperty.call(trainingModes41268,mode))mode='iv';return rows.sort((a,b)=>b[mode]-a[mode]||b.iv-a.iv||b.m.l-a.m.l||Number(b.party)-Number(a.party)||a.i-b.i)
 }
 /* V4.13.6: generation-neutral six-axis IV storage, with equivalent legacy conversion. */
-const statAxes41306=Object.freeze(['hp','atk','def','spa','spd','spe']);
 function statIVValid41306(v){return Array.isArray(v)&&v.length===6&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=31)}
 function statIVNew41306(){return Array.from({length:6},()=>rnd(32))}
 function statIVView41306(m){if(statIVValid41306(m.iv))return m.iv;let v=m.iv||[0,0,0];return [v[0],v[1],v[2],v[1],v[2],v[1]].map(x=>x*2)}
 function statIVScaled41306(m){return statIVView41306(m).map(x=>x/2)}
 function upgradeIV41306(s){for(let m of s.party.concat(s.box))if(!statIVValid41306(m.iv))m.iv=statIVView41306(m)}
-function statIVGen2View41306(v){if(!statIVValid41306(v))throw Error('Invalid six-axis IV');let atk=v[1]>>1,def=v[2]>>1,spe=v[5]>>1,sp=v[3]>>1;return {hp:(atk%2)*8+(def%2)*4+(spe%2)*2+sp%2,atk,def,sp,spe}}
-/* V4.13.9: read-only six-EV migration feasibility. Not a live conversion. */
-function growthEVProjection41309(m){if(!validGrowth(m))throw Error('Invalid growth source');let ev=growthEffective41314(m),need=ev.slice(3).reduce((a,b)=>a+b,0),room=510-ev.slice(0,3).reduce((a,b)=>a+b,0);return {desired:ev,remainingBudget:room,additionalNeeded:need,overflow:Math.max(0,need-room),requiresProtection:need>room}}
-/* V4.12.72: read-only conversion candidate. No migration, rewards or combat changes. */
-function growthProjection41272(m){
- let iv=m.iv||[0,0,0],ev=m.ev||[0,0,0],atk=iv[1],def=iv[2],spe=atk,sp=Math.max(atk,def);
- let hp=(atk%2)*8+(def%2)*4+(spe%2)*2+sp%2;
- return {iv:[hp,atk,def,sp,spe],exp:[ev[0]*ev[0],ev[1]*ev[1],ev[2]*ev[2],Math.max(ev[1],ev[2])**2,0],oldHP:iv[0],hpDelta:hp-iv[0]};
-}
-/* V4.12.73: candidate compatibility math only; no save or battle integration. */
-function growthRaw41273(m,q,l=m.l){
- let v=q.iv,e=q.exp.map(x=>Math.floor(Math.sqrt(x))),a=derived30({id:m.id,l,iv:[v[0],v[1],v[2]],ev:[e[0],e[1],e[2]]});
- let sp=derived30({id:m.id,l,iv:[v[0],v[3],v[3]],ev:[e[0],e[3],e[3]]});
- let speed=derived30({id:m.id,l,iv:[v[0],v[4],v[2]],ev:[e[0],0,e[2]]}).spe+Math.floor(Math.floor(e[4]/4)*l/100);
- return [a.max,a.atk,a.def,sp.spa,sp.spd,speed];
-}
-function growthProtection41273(m,l=m.l,current=null){
- let anchor=growthProjection41272(m),a=derived30(m,l),legacy=[a.max,a.atk,a.def,a.spa,a.spd,a.spe],raw=growthRaw41273(m,anchor,l),next=current?growthRaw41273(m,current,l):raw;
- let adjustment=legacy.map((x,i)=>x-raw[i]);return {legacy,raw,adjustment,protected:next.map((x,i)=>x+adjustment[i])};
-}
-/* V4.12.74: isolated migration rehearsal, not used by live save or combat. */
-function growthAnchor41274(m){
- let iv=m.iv||[0,0,0],ev=m.ev||[0,0,0];
- if(!Array.isArray(iv)||iv.length!==3||!iv.every(x=>Number.isInteger(x)&&x>=0&&x<=15)||!Array.isArray(ev)||ev.length!==3||!ev.every(x=>Number.isInteger(x)&&x>=0&&x<=252)||ev.reduce((a,b)=>a+b,0)>510)throw Error('Invalid legacy growth');
- return {v:1,iv:iv.slice(),ev:ev.slice()};
-}
-function growthRehearse41274(m,anchor,l=m.l,current=null){
- if(!anchor||anchor.v!==1||!Array.isArray(anchor.iv)||!Array.isArray(anchor.ev)||!Number.isInteger(l)||l<1||l>100||!species[m.id])throw Error('Invalid growth rehearsal');
- let base=growthAnchor41274(anchor),legacy={id:m.id,l,iv:base.iv,ev:base.ev},q=growthProjection41272(legacy);
- if(current&&(!Array.isArray(current.iv)||current.iv.length!==5||current.iv.some((x,i)=>x!==q.iv[i])||!Array.isArray(current.exp)||current.exp.length!==5||current.exp.some((x,i)=>!Number.isInteger(x)||x<q.exp[i]||x>65535)))throw Error('Invalid growth increment');
- return growthProtection41273(legacy,l,current);
-}
-function growthHp41274(hp,oldMax,newMax){
- if(![hp,oldMax,newMax].every(Number.isSafeInteger)||oldMax<1||newMax<1||hp<0||hp>oldMax)throw Error('Invalid HP rehearsal');
- return hp===0?0:Math.max(1,Math.min(newMax,hp+newMax-oldMax));
-}
-
-/* V4.12.75: isolated migration draft. Never called during live loading, saving or battle. */
-function growthDraftPlan41275(s){
- if(!s||!valid(s)||!s.ledger342||!ledgerCheck342(s)||s.interrupted28)throw Error('Invalid migration source');
- let seen=new Set(),rows=[];
- for(let m of s.party.concat(s.box)){
-  if(!uidPattern342.test(m.uid342||'')||seen.has(m.uid342))throw Error('Invalid migration identity');seen.add(m.uid342);
-  let anchor=growthAnchor41274(m),q=growthProjection41272(anchor),a=growthRehearse41274(m,anchor);
-  if(a.legacy.some((v,i)=>v!==a.protected[i])||growthHp41274(m.hp,a.legacy[0],a.protected[0])!==m.hp)throw Error('Migration protection mismatch');
-  rows.push({uid:m.uid342,anchor,iv:q.iv,exp:q.exp});
- }
- return {v:1,source:hash342(canonical342([s.party,s.box])),rows};
-}
-function growthDraftFromSave41275(raw){
- if(typeof raw!=='string'||!raw.startsWith('CM28.'))throw Error('Encrypted migration source required');
- return growthDraftPlan41275(inspect341(raw));
-}
-function growthDraftMatches41275(s,draft){
- try{return !!draft&&canonical342(growthDraftPlan41275(s))===canonical342(draft)}catch(e){return false}
-}
-
-/* V4.12.76: isolated candidate stat experience award. Never used by live battle. */
+/* Live battle growth award yields (required by growthAwardLive41282). */
 function growthYield41276(id){
  if(!Number.isInteger(id)||id<0||!species[id]||!speciesStats41309[id])throw Error('Invalid growth opponent');
  let p=speciesStats41309[id];return [p[0][0],p[1][0],p[2][0],Math.max(Math.round(p[3][0]*p[3][2]),Math.round(p[4][0]*p[4][2])),Math.max(1,Math.round(p[5][0]*p[5][2]))].map(x=>Math.max(0,Math.round(x)));
 }
-function growthAward41276(m,anchor,current,enemyId){
- let old=growthRehearse41274(m,anchor,m.l,current),q=current||growthProjection41272(anchor),yield5=growthYield41276(enemyId);
- if(!Number.isSafeInteger(m.hp)||m.hp<=0||m.hp>old.protected[0])throw Error('Invalid growth recipient HP');
- let next={iv:q.iv.slice(),exp:q.exp.map((x,i)=>Math.min(65535,x+yield5[i]))},after=growthRehearse41274(m,anchor,m.l,next);
- if(after.protected.some((x,i)=>x<old.protected[i]))throw Error('Growth decreased');
- return {next,granted:next.exp.map((x,i)=>x-q.exp[i]),before:old.protected,after:after.protected,hp:growthHp41274(m.hp,old.protected[0],after.protected[0])};
-}
-
-/* V4.12.77: alternative shared endpoint rehearsal, never called by combat or saving. */
-function growthFair41277(m,anchor,l=m.l,current=null){
- let validated=growthRehearse41274(m,anchor,l,current),q=growthProjection41272(anchor),next=current||q;
- let fresh={v:1,iv:anchor.iv.slice(),ev:[0,0,0]},zero=growthProjection41272(fresh);
- let target=growthRehearse41274(m,fresh,l,{iv:zero.iv,exp:[65535,65535,65535,65535,65535]}).protected;
- // Rounding at intermediate levels can leave the zero-training projection one point below a legal legacy maximum.
- let legalA=derived30({id:m.id,l,iv:fresh.iv,ev:[252,252,0]}),legalB=derived30({id:m.id,l,iv:fresh.iv,ev:[0,0,252]});
- let legalMax=[legalA.max,legalA.atk,legalB.def,legalA.spa,legalB.spd,legalA.spe];
- target=target.map((v,i)=>Math.max(v,legalMax[i]));
- let axis=[0,1,2,3,3,4];
- let stats=validated.legacy.map((v,i)=>{let k=axis[i],start=q.exp[k],end=65535,progress=next.exp[k];if(target[i]<v)throw Error('Candidate endpoint below legacy');if(progress===end)return target[i];return v+Math.floor((target[i]-v)*(progress-start)/(end-start));});
- return {legacy:validated.legacy,target,stats};
-}
-
-function growthPreview41272(page=0,partyOnly=false,back=partyMenu){
- if(!discoveryAllowed496())return back();let t=k=>esc(tr361(k)),n=S.party.length+(partyOnly?0:S.box.length),pages=Math.max(1,Math.ceil(n/5));page=clamp(page,0,pages-1);let items=[],body='';
- for(let i=page*5;i<Math.min(n,page*5+5);i++){let party=i<S.party.length,m=party?S.party[i]:S.box[i-S.party.length],q=growthProjection41272(m),anchor=growthAnchor41274(m),a=growthRehearse41274(m,anchor),b=growthRehearse41274(m,anchor,100),fair=growthFair41277(m,anchor,100),h=growthHp41274(m.hp,a.legacy[0],a.protected[0]);let fmt=xs=>xs.map(x=>Number.isInteger(x)?x:x.toFixed(1)).join(" / ");body+='<div class="entry"><b>'+esc(companionName41233(m))+' Lv.'+m.l+'</b><br><small>'+t(party?'隊伍':'寄存箱')+' #'+(party?i+1:i-S.party.length+1)+'</small><br>'+t('原個體值（體力／物攻／物防）')+' '+(m.iv||[0,0,0]).join('/')+'<br>'+t('試算個體值（體力／物攻／物防／特殊／速度）')+' '+q.iv.join('/')+'<br>'+t('試算能力經驗（同上順序）')+' '+q.exp.join('/')+'<br>'+t('體力個體值差異')+' '+(q.hpDelta>0?'+':'')+q.hpDelta+(q.hpDelta<0?' · '+t('需評估保護配套'):'')+'<br><b>'+t('六項能力保護試算')+'</b><br><small>'+t('體力／物攻／物防／特攻／特防／速度')+'</small><br>'+t('原能力')+' '+fmt(a.legacy)+'<br>'+t('直接換算')+' '+fmt(a.raw)+'<br>'+t('保護後')+' '+fmt(a.protected)+'<br>'+t('滿級保護後（保留現有養成）')+' '+fmt(b.protected)+'<br>'+t('滿級共同養成上限（候選）')+' '+fmt(fair.target)+'<br>'+t('現有HP保護試算')+' '+m.hp+'/'+a.legacy[0]+' → '+h+'/'+a.protected[0]+'</div>'}
- if(page>0)items.push({label:'上一頁',fn:()=>growthPreview41272(page-1,partyOnly,back)});if(page+1<pages)items.push({label:'下一頁',fn:()=>growthPreview41272(page+1,partyOnly,back)});items.push({label:'返回',fn:back});
- show('<h2>'+t('能力轉換預覽')+'</h2><p>'+t('這是未定案的換算試算，不會修改夥伴、戰鬥能力或存檔。')+'<br>'+t('保留物攻與物防個體值；速度沿用物攻，特殊取攻防較高值。體力依四項個體值推算。')+'<br>'+t('既有努力值平方換算能力經驗；特殊取攻防較高值，速度暫從零試算。')+'<br>'+t('此處差異並非實際能力損失；正式轉換前須完成保護配套與平衡驗證。')+'<br>'+t('保護試算以原能力為基準，抵銷換算差異；未來新增培育才增加能力。此候選公式尚未啟用。')+'<br>'+t('共同上限僅比較相同原個體值及形態，尚未套用戰鬥或定案。')+'</p><p>'+t('頁數')+' '+(page+1)+' / '+pages+'</p>'+body,items,true,back);
-}
 function trainingGuide41268(mode='iv',page=0,partyOnly=false,back=partyMenu){
  if(!discoveryAllowed496())return back();let t=k=>esc(tr361(k)),rows=trainingRows41268(mode,partyOnly),pages=Math.max(1,Math.ceil(rows.length/5));page=clamp(page,0,pages-1);let open=(m,p=0,only=partyOnly)=>trainingGuide41268(m,p,only,back),items=Object.keys(trainingModes41268).map(k=>({label:tr361(trainingModes41268[k]),disabled:k===mode,fn:()=>open(k)}));
  items.push({label:tr361(partyOnly?'比較全部持有夥伴':'僅比較隊伍'),fn:()=>open(mode,0,!partyOnly)});if(page>0)items.push({label:'上一頁',fn:()=>open(mode,page-1)});if(page+1<pages)items.push({label:'下一頁',fn:()=>open(mode,page+1)});items.push({label:'返回',fn:back});
- let body=rows.slice(page*5,page*5+5).map((r,j)=>{let m=r.m;return '<div class="entry"><b>'+(page*5+j+1)+'. '+esc(companionName41233(m))+' · '+t(species[m.id][1])+' Lv.'+m.l+'</b><br><small>'+t(r.party?'隊伍':'寄存箱')+' #'+(r.i+1)+(r.best?' · '+t('同種最高個體值合計'):'')+'</small><br>'+t('個體值')+' '+statIVView41306(m).join('/')+' ('+r.iv+'/186) · '+t('現行努力值額度')+' '+r.ev+'/510<br>'+t('六項有效培育值（體力／物攻／物防／特攻／特防／速度）')+'<br>'+growthEffective41314(m).join(' / ')+'<br>'+t('體力')+' '+r.hp+' · '+t('物攻')+' '+r.atk+' · '+t('物防')+' '+r.def+'<br>'+t('特攻')+' '+r.spa+' · '+t('特防')+' '+r.spd+' · '+t('速度')+' '+r.spe+'</div>'}).join('');
- show('<h2>'+t('培育建議')+'</h2><p>'+t('可依個體值或六項能力排序，配合隊伍需求選擇。')+'<br>'+t('六項個體值獨立計算；舊版夥伴等價轉換，原能力不變。現行培育經驗暫保留，不重複加成。')+'<br>'+t('以下能力為目前形態 Lv.100、未計努力值及能力經驗的參考，不含未來進化、招式及屬性相剋。')+'<br>'+t('六項有效培育值為目前養成，以下滿級參考能力不含養成；六項合計不適用510點上限。')+'</p><p>'+t(trainingModes41268[mode])+' · '+t('頁數')+' '+(page+1)+' / '+pages+' · '+rows.length+'</p>'+body,items,true,back);P.scrollTop=0
+ let body=rows.slice(page*5,page*5+5).map((r,j)=>{let m=r.m;return '<div class="entry"><b>'+(page*5+j+1)+'. '+esc(companionName41233(m))+' · '+t(species[m.id][1])+' Lv.'+m.l+'</b><br><small>'+t(r.party?'隊伍':'寄存箱')+' #'+(r.i+1)+(r.best?' · '+t('同種最高個體值合計'):'')+'</small><br>'+t('個體值')+' '+statIVView41306(m).join('/')+' ('+r.iv+'/186) · '+t('努力值額度（體力／物攻／物防）')+' '+r.ev+'/510<br>'+t('六項有效培育值（體力／物攻／物防／特攻／特防／速度）')+'<br>'+growthEffective41314(m).join(' / ')+'<br>'+t('體力')+' '+r.hp+' · '+t('物攻')+' '+r.atk+' · '+t('物防')+' '+r.def+'<br>'+t('特攻')+' '+r.spa+' · '+t('特防')+' '+r.spd+' · '+t('速度')+' '+r.spe+'</div>'}).join('');
+ show('<h2>'+t('培育建議')+'</h2><p>'+t('可依個體值或六項能力排序，配合隊伍需求選擇。')+'<br>'+t('滿級參考能力為目前形態 Lv.100、未計培育的能力，不含進化、招式及屬性相剋。')+'<br>'+t('510點額度只計體力、物攻、物防；特攻、特防與速度依現有培育換算，不另外計入額度。')+'</p><p>'+t(trainingModes41268[mode])+' · '+t('頁數')+' '+(page+1)+' / '+pages+' · '+rows.length+'</p>'+body,items,true,back);P.scrollTop=0
 }
 
 /* V4.12.67: optional trained duplicate release; never remove the last same-species companion. */

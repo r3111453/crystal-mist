@@ -58,17 +58,17 @@ function testMenu302(){return trainMenu28()}
 
 /* V2.9.1: same-origin HTTPS time, shared with update request. Game zone: UTC+8. */
 const clockInfo291=document.createElement('div');clockInfo291.className='tip';clockInfo291.setAttribute('role','status');adjacent415(document.getElementById('updateStatus'),'afterend',clockInfo291);
-let anchor291=null, lastServer291=0, clockReason322='等待驗證', syncClock322=null, clockReceipt41222=null;
+let anchor291=null, lastServer291=0, clockReason322='等待驗證', syncClock322=null, clockReceipt41222=null,clockEpoch41334=0;
 function clockRetryUI322(){show('<h2>網路時間尚未驗證</h2><p>'+esc(clockReason322)+'。請使用 HTTPS 線上遊戲。同步成功後再次採集；不會使用電腦時間發放獎勵。</p>',[{label:'立即同步時間',fn:()=>{closeUI();if(syncClock322)syncClock322()}},{label:'返回',fn:closeUI}],false,closeUI)}
 const clockTTL291=180000;
 function clockNow291(){if(!anchor291||hiddenBlocks394()||navigator.onLine===false)return null;let elapsed=performance.now()-anchor291.mono;return elapsed>=0&&elapsed<=clockTTL291?anchor291.utc+elapsed:null}
 function clockDate291(){let now=clockNow291();return now===null?null:new Date(now+8*3600000)}
 function clockText291(){let d=clockDate291();return d?date24(d)+' '+d.toISOString().slice(11,19)+' (UTC+8)':'未驗證'}
-function clockInvalid291(reason){anchor291=null;clockReceipt41222=null;clockReason322=reason;clockInfo291.textContent='網路時間：'+reason+'｜限時功能暫停';dirty=true}
+function clockInvalid291(reason){clockEpoch41334++;anchor291=null;clockReceipt41222=null;clockReason322=reason;clockInfo291.textContent='網路時間：'+reason+'｜限時功能暫停';dirty=true}
 // A verified HTTP receipt is separate from the extrapolated gameplay clock.
 // A later settlement must request a new receipt; no persistent/client-supplied proof.
 function clockEvidence41222(after){let r=clockReceipt41222,now=performance.now();if(document.hidden||!r||!Number.isFinite(after)||r.sent<after||now<r.received||now-r.received>15000||clockNow291()===null||r.age!==0||!r.sameOrigin)return null;return {utc:r.utc,sent:r.sent,received:r.received}}
-function clockAccept291(xhr,sent){try{if(location.protocol!=='https:'||hiddenBlocks394()||navigator.onLine===false)throw Error('需 HTTPS 線上遊玩');let now=performance.now(),raw=xhr.getResponseHeader('Date'),age=xhr.getResponseHeader('Age'),utc=raw?Date.parse(raw):NaN,elapsed=now-sent,source=xhr.responseURL,sameOrigin=false;if(source){let u=new URL(source,location.href);sameOrigin=u.protocol==='https:'&&u.origin===location.origin;if(!sameOrigin)throw Error('校時來源不符')}if(!Number.isFinite(utc))throw Error('伺服器未提供有效 Date 時間');if(!Number.isFinite(elapsed)||elapsed<0||elapsed>10000)throw Error('校時回應逾時');if(age!==null&&(!/^\d+$/.test(age)||Number(age)>5))throw Error('伺服器快取尚未重新驗證（Age '+String(age).slice(0,12)+' 秒）');if(lastServer291&&utc<lastServer291-2000)throw Error('時間回應倒退');let prev=anchor291?anchor291.utc+now-anchor291.mono:0;if(anchor291&&utc<prev-10000)throw Error('時間回應可能仍是舊快取');lastServer291=Math.max(lastServer291,utc);anchor291={utc:Math.max(lastServer291,utc,prev),mono:now};clockReceipt41222={utc,sent,received:now,age:age===null?0:Number(age),sameOrigin};clockReason322='已同步';clockInfo291.textContent='網路時間已驗證：'+clockText291()+'｜UTC+8 遊戲日';dirty=true;return true}catch(e){clockInvalid291(e.message);return false}}
+function clockAccept291(xhr,sent){try{if(location.protocol!=='https:'||hiddenBlocks394()||navigator.onLine===false)throw Error('需 HTTPS 線上遊玩');let now=performance.now(),raw=xhr.getResponseHeader('Date'),age=xhr.getResponseHeader('Age'),utc=raw?Date.parse(raw):NaN,elapsed=now-sent,source=xhr.responseURL,sameOrigin=false;if(source){let u=new URL(source,location.href);sameOrigin=u.protocol==='https:'&&u.origin===location.origin;if(!sameOrigin)throw Error('校時來源不符')}if(!Number.isFinite(utc))throw Error('伺服器未提供有效 Date 時間');if(!Number.isFinite(elapsed)||elapsed<0||elapsed>10000)throw Error('校時回應逾時');if(age!==null&&(!/^\d+$/.test(age)||Number(age)>5))throw Error('伺服器快取尚未重新驗證（Age '+String(age).slice(0,12)+' 秒）');if(lastServer291&&utc<lastServer291-2000)throw Error('時間回應倒退');let prev=anchor291?anchor291.utc+now-anchor291.mono:0;if(anchor291&&utc<prev-10000)throw Error('時間回應可能仍是舊快取');if(anchor291&&(now<anchor291.mono||now-anchor291.mono>clockTTL291))clockEpoch41334++;lastServer291=Math.max(lastServer291,utc);anchor291={utc:Math.max(lastServer291,utc,prev),mono:now};clockReceipt41222=document.hidden?null:{utc,sent,received:now,age:age===null?0:Number(age),sameOrigin};clockReason322='已同步';clockInfo291.textContent='網路時間已驗證：'+clockText291()+'｜UTC+8 遊戲日';dirty=true;return true}catch(e){clockInvalid291(e.message);return false}}
 clockInvalid291('等待驗證');
 
 /* V3.2: visible, bounded auto-training travel. No extra interval or image assets. */
@@ -77,16 +77,21 @@ var quietFocus420=false, pendingSave420=null,bgFlush41240=false;
 const BG_STEP420=5000,BG_WALK_SAVE420=15000;
 // Background callbacks can be throttled to roughly a minute. Advance the existing
 // state machine on its scheduled timeline, never fabricate rewards or persist debt.
-const BG_CATCHUP41240=65000,BG_MAX_GAP41240=120000,BG_MAX_TICKS41240=64;
-function bgMark41240(a){if(a)a.bgSample41240={mono:performance.now(),wall:Date.now(),day:date24()}}
+const BG_CATCHUP41240=65000,BG_MAX_GAP41240=125000,BG_MAX_TICKS41240=64,BG_CLOCK_REFRESH41334=90000;
+function bgMark41240(a){if(a)a.bgSample41240={mono:performance.now(),wall:Date.now(),day:date24(),epoch:clockEpoch41334}}
+function bgClockAt41334(a,now){return Math.max(anchor291?anchor291.mono+BG_CLOCK_REFRESH41334:now,a.bgClockDue41240||0)}
+function bgWakeDelay41334(a){let now=performance.now();return Math.max(BG_STEP420,Math.min(a.due,bgClockAt41334(a,now))-now)}
+function bgSync41334(a,now){if(syncClock322&&now>=bgClockAt41334(a,now)){let wait=syncClock322(true);a.bgClockDue41240=now+Math.max(15000,Number.isFinite(wait)?wait:15000)}}
 function bgRun41240(){let a=auto32;if(!bgActive394())return;let now=performance.now(),wall=Date.now(),day=date24(),prev=a.bgSample41240,delta=prev?now-prev.mono:0,wallDelta=prev?wall-prev.wall:0;bgMark41240(a);
- // No catch-up after an unverified clock, date rollover, explicit freeze, sleep-like gap or clock jump.
- let eligible=!!(day&&prev&&prev.day===day&&delta>=0&&delta<=BG_MAX_GAP41240&&wallDelta>=0&&Math.abs(delta-wallDelta)<=2000+delta*.25&&!a.clockWait353&&!a.resumeClock356);
+ // Clock renewal is independent of combat deadlines and never asks for an offline receipt.
+ bgSync41334(a,now);
+ // Do not account for unverified or sleep-like gaps, even if a new anchor was accepted between callbacks.
+ let continuous=!!(day&&prev&&prev.epoch===clockEpoch41334&&prev.day&&delta>=0&&delta<=BG_MAX_GAP41240&&wallDelta>=0&&Math.abs(delta-wallDelta)<=2000+delta*.25&&!a.clockWait353&&!a.resumeClock356);
+ let eligible=continuous&&prev.day===day;
+ if(!continuous&&a.daily435)a.dailyMark435=null;
  if(!eligible){a.due=Math.max(a.due,now);if(a.due<=now)autoTick32();return}
- // Keep the existing time anchor fresh even if update polling is suppressed in the background.
- if(anchor291&&now-anchor291.mono>=90000&&syncClock322&&now>=(a.bgClockDue41240||0)){let wait=syncClock322(true);a.bgClockDue41240=now+Math.max(15000,Number.isFinite(wait)?wait:15000)}
  let floor=Math.max(now-BG_CATCHUP41240,prev.mono);if(a.due<floor){let shift=floor-a.due;a.due=floor;a.nextFight+=shift}
- let started=performance.now();for(let i=0;i<BG_MAX_TICKS41240&&bgActive394()&&auto32===a&&a.due<=now&&performance.now()-started<35;i++){
+ let started=performance.now(),r=a.daily435?dailyRecord435():null;a.bgBatch41334=a.daily435?{day,base:r&&r.day===day?r.ms:0,fights:0}:null;try{for(let i=0;i<BG_MAX_TICKS41240&&bgActive394()&&auto32===a&&a.due<=now&&performance.now()-started<35;i++){
   if(clockNow291()===null||a.clockWait353||a.resumeClock356){a.due=performance.now();autoTick32();break}
   let scheduled=a.due,real=performance.now(),offset=Math.max(0,real-scheduled),phase=a.phase;
   a.due=real;a.nextFight+=offset;
@@ -96,11 +101,11 @@ function bgRun41240(){let a=auto32;if(!bgActive394())return;let now=performance.
   let after=performance.now();a.nextFight-=offset;
   if(a.clockWait353||a.resumeClock356){a.nextFight=Math.max(after,a.nextFight);break}
   let delay=Math.max(phase==='combatReplay'?200:BG_STEP420,a.due-real);a.due=scheduled+delay;
- }
+ }}finally{a.bgBatch41334=null}
 }
 function bgQuiet420(){return bgFlush41240||document.hidden||(quietFocus420&&(!auto32||auto32.mode==='paid'&&auto32.background394))}
 function collapseReplay420(a){if(!a||a.phase!=='combatReplay'||!a.replay||a.quietReplay420)return;let now=performance.now(),remain=Math.max(0,a.due-now);for(let i=a.replayIndex+1;i<a.replay.length;i++)remain+=a.replay[i].actor==='result'?1600:750;a.replay=null;a.preview=null;a.quietReplay420=true;a.due=now+remain;autoText32('戰鬥已結算・等待下一次訓練')}
-function enterQuiet420(){held=null;pauseSound365();if(timer343!==null){clearTimeout(timer343);timer343=null}pausePatrol301();terrain343=null;resetNPC343();if(bgActive394()){collapseReplay420(auto32);auto32.sample370=null;if(!auto32.bgSample41240)bgMark41240(auto32);wake343(Math.max(BG_STEP420,auto32.due-performance.now()))}else autoPause356()}
+function enterQuiet420(){held=null;pauseSound365();if(timer343!==null){clearTimeout(timer343);timer343=null}pausePatrol301();terrain343=null;resetNPC343();if(bgActive394()){collapseReplay420(auto32);auto32.sample370=null;if(!auto32.bgSample41240)bgMark41240(auto32);wake343(bgWakeDelay41334(auto32))}else autoPause356()}
 function leaveQuiet420(){if(bgQuiet420())return;let a=auto32;if(a&&a.bgSample41240){if(bgActive394()&&a.due<=performance.now()){bgFlush41240=true;try{bgRun41240()}finally{bgFlush41240=false}}a.bgSample41240=null}touchActivity422();autoResume356();if(pendingSave420!==null){let t=pendingSave420;pendingSave420=null;saveStatus28(t)}if(auto32){auto32.sample370=null;autoStatus32.textContent=auto32.text;if(words361)textLocale361(autoStatus32);autoProgress355(auto32)}dirty=true;wake343()}
 
 const bgKey394='crystal_mist_background_training_v394';
@@ -112,7 +117,7 @@ function hiddenBlocks394(){return bgQuiet420()&&!bgActive394()}
 const autoBar32=document.createElement('div');autoBar32.className='auto32 hidden';autoBar32.innerHTML='<div><strong id="autoMode32"></strong><span id="autoStatus32"></span><span id="autoProgress355"></span></div><button type="button" id="autoStop32">停止訓練</button>';adjacent415(document.querySelector('.hud'),'afterend',autoBar32);
 const autoStatus32=document.getElementById('autoStatus32'),autoMode32=document.getElementById('autoMode32');
 const autoProgressEl355=document.getElementById('autoProgress355');
-function autoProgress355(a){if(bgQuiet420()&&a)return;let msg='';if(a&&S){if(a.daily435){msg=tr361('八小時訓練剩餘時間')+' '+(date24()?dailyDuration435(dailyLeft435()):tr361('等待校時'))}else if(a.mode==='test'){let t=S.extra.trainTest302;msg='剩餘 '+testDuration354(testRemaining354(t))+'｜'+t.attempts+'/'+TEST_MAX302+' 場｜'+t.xp+' EXP'}else{let t=S.extra.training;msg=tr361('免費剩餘場次')+' '+freeLeft367()+'｜'+tr361('訓練券')+' '+ticketBalance406()+'｜'+tr361('金幣訓練')+' '+t.used+'/30｜40G／'+tr361('場')}}if(autoProgressEl355.textContent!==msg)autoProgressEl355.textContent=msg}
+function autoProgress355(a){if(bgQuiet420()&&a)return;let msg='';if(a&&S){if(a.daily435){msg=date24()?tr361('今日已訓練')+' '+dailyElapsed41334(DAILY_LIMIT435-dailyLeft435())+'｜'+tr361('八小時訓練剩餘時間')+' '+dailyDuration435(dailyLeft435()):tr361('八小時訓練剩餘時間')+' '+tr361('等待校時')}else if(a.mode==='test'){let t=S.extra.trainTest302;msg='剩餘 '+testDuration354(testRemaining354(t))+'｜'+t.attempts+'/'+TEST_MAX302+' 場｜'+t.xp+' EXP'}else{let t=S.extra.training;msg=tr361('免費剩餘場次')+' '+freeLeft367()+'｜'+tr361('訓練券')+' '+ticketBalance406()+'｜'+tr361('金幣訓練')+' '+t.used+'/30｜40G／'+tr361('場')}}if(autoProgressEl355.textContent!==msg)autoProgressEl355.textContent=msg}
 function autoText32(t){if(auto32&&auto32.text!==t){auto32.text=t;if(!bgQuiet420())autoStatus32.textContent=t;dirty=true}}
 function autoLayout353(active){document.body.classList.toggle('training353',active);let notice=document.getElementById('updateNotice');if(active)adjacent415(autoBar32,'afterend',notice);else adjacent415(closest415(C,'.screen'),'beforebegin',notice)}
 const oldStop32=stopTrain28;stopTrain28=function(){oldStop32();if(auto32){autoResume32={road:auto32.road,origin:auto32.origin};auto32=null;if(bgQuiet420()&&timer343!==null){clearTimeout(timer343);timer343=null}autoProgress355(null);autoLayout353(false);autoBar32.classList.add('hidden');held=null;dirty=true}};
@@ -216,10 +221,10 @@ function dailyMenuReason41221(){let r=dailyReason435();if(r)return r;let old=dai
 trainMenu28=function(){if(!S||battle||!S.party.length)return;let t=trainData28(),paid=autoLimit32('paid',true),a=S.extra.trainTest302,now=clockNow291(),end=testEnd303(a),left=testRemaining354(a),day=date24(),dailyShow=!dailyReason435(),testShow=testVisible41216(a,now),dailyReason=dailyShow?dailyMenuReason41221():'',free=testShow?autoLimit32('test',true):'',bg=bgPref394(),login=loginDayReason41210(day),txt=k=>esc(tr361(k)),items=[];
 let normalShow=!(paid==='今日額度已用完'||(day&&S.badges.includes(1)&&!freeLeft367()&&!ticketBalance406()&&t.date===day&&t.used>=30));
 let html='<h2>'+txt('自動野外訓練')+'</h2>';
-if(dailyShow){html+='<p><b>'+txt('每日八小時訓練（試行）')+'</b><br>'+txt('八小時訓練剩餘時間')+' '+dailyDuration435(dailyLeft435())+(dailyReason?'<br>'+txt(dailyReason):'')+'</p>';items.push({label:tr361('開始八小時訓練'),disabled:!!dailyReason,fn:()=>launchDaily435()})}
+if(dailyShow){html+='<p><b>'+txt('每日八小時訓練（試行）')+'</b><br>'+txt('今日已訓練')+' '+dailyElapsed41334(DAILY_LIMIT435-dailyLeft435())+'<br>'+txt('八小時訓練剩餘時間')+' '+dailyDuration435(dailyLeft435())+(dailyReason?'<br>'+txt(dailyReason):'')+'</p>';items.push({label:tr361('開始八小時訓練'),disabled:!!dailyReason,fn:()=>launchDaily435()})}
 html+='<p><b>'+txt('一般訓練')+'</b><br>'+txt('免費剩餘場次')+' '+freeLeft367()+'｜'+txt('訓練券')+' '+ticketBalance406()+'｜'+txt('金幣訓練')+' '+t.used+'/30'+(paid&&normalShow&&paid!==dailyReason?'<br>'+txt(paid):'')+'</p>';
 if(normalShow)items.push({label:'開始一般訓練',disabled:!!paid,fn:()=>trainingLaunch352('paid')});
-html+='<p>'+txt('背景訓練')+'：'+txt(bg?'開啟':'關閉')+'<br>'+txt(bg?'背景訓練會持續推進；瀏覽器限制時，喚醒後有限度補進度。':'切換背景時暫停；返回遊戲後繼續。')+'<br>'+txt('一般訓練關頁不補算；離線訓練請另行啟動。')+'</p>';
+html+='<p>'+txt('背景訓練')+'：'+txt(bg?'開啟':'關閉')+'<br>'+txt(bg?'背景訓練會自動更新網路時間；暫時校時失敗時等待恢復，瀏覽器節流時有限度補進度。':'切換背景時暫停；返回遊戲後繼續。')+'<br>'+txt('一般訓練關頁不補算；離線訓練請另行啟動。')+'</p>';
 items.push({label:tr361('離線訓練'),fn:offlineMenu41283});
 if(dailyShow||normalShow)items.push({label:tr361(bg?'關閉背景訓練':'開啟背景訓練'),fn:bgToggle394});
 if(login!=='今日已領取')items.push({label:'累積旅程補給',fn:loginMenu367});
@@ -227,7 +232,7 @@ items.push({label:'訓練券與獎勵',fn:()=>ticketMenu406(trainMenu28)});
 if(testShow){html+='<p><b>'+txt('免費八小時測試')+'</b><br>'+txt('剩餘')+' '+testDuration354(left)+'｜'+txt('場次')+' '+a.attempts+'｜EXP '+a.xp+(free?'<br>'+txt(free):'')+'</p>';items.push({label:a.start?'繼續免費測試':'啟用八小時免費測試',disabled:!!free,fn:()=>trainingLaunch352('test')})}
 if(trainMessage28&&!trainingQuotaStop41216(trainMessage28))html+='<p>'+esc(trainMessage28)+'</p>';
 let sync={label:'立即同步時間',fn:()=>{closeUI();if(syncClock322)syncClock322(true)}};
-items.push({label:tr361('訓練說明'),fn:()=>show('<h2>'+txt('訓練說明')+'</h2><p>'+txt('每日免費8小時，正常訓練收益；不扣免費場次、訓練券及金幣。')+'<br>'+txt('台灣時間每日重置，額度用完停止；活動未來可能調整。')+'</p><p>'+txt('平日免費120場，週末180場，先領登入獎勵。')+'<br>'+txt('不需第一枚徽章即可使用每日免費場次。')+'<br>'+txt('每日免費 → 訓練券 → 金幣；每張券抵一場。')+'<br>'+txt('金幣訓練')+' 40G／'+txt('場')+'，30/'+txt('日')+'。<br>'+txt('勝利後獲得一般野生夥伴戰鬥的經驗值、努力值及親密度。')+'</p><p>'+txt('前往野外道路再開始；角色會自動尋怪及補給。')+'<br>'+txt('一般訓練使用目前隊伍；HP／PP 不足時返回療癒站，無安全路線時停止。')+'<br>'+txt('一般及八小時訓練可在背景繼續尋怪、戰鬥與補給；瀏覽器節流時可能較慢，休眠、關頁或校時失敗期間不補算。')+'<br>'+txt('離線訓練須另行啟動，返回後安全結算。')+'</p>'+(testShow?'<p>'+txt('勝利後獲得一般野生夥伴戰鬥經驗值的 20%（無條件捨去，每場上限 20 點），不提供其他收益。')+'<br>'+esc(campaignText303())+'<br>'+txt('個人啟用')+' '+esc(testStamp353(a.start||null))+'<br>'+txt('全站截止')+' '+esc(testStamp353(end))+'<br>'+txt('已訓練')+' '+testDuration354(testUsed354(a))+'<br>'+txt('切換背景暫停，重新整理或關閉網頁需手動開始。')+'</p>':''),[sync,{label:tr361('返回'),fn:trainMenu28}],true,trainMenu28)});
+items.push({label:tr361('訓練說明'),fn:()=>show('<h2>'+txt('訓練說明')+'</h2><p>'+txt('每日免費8小時，正常訓練收益；不扣免費場次、訓練券及金幣。')+'<br>'+txt('台灣時間每日重置，額度用完停止；活動未來可能調整。')+'</p><p>'+txt('平日免費120場，週末180場，先領登入獎勵。')+'<br>'+txt('不需第一枚徽章即可使用每日免費場次。')+'<br>'+txt('每日免費 → 訓練券 → 金幣；每張券抵一場。')+'<br>'+txt('金幣訓練')+' 40G／'+txt('場')+'，30/'+txt('日')+'。<br>'+txt('勝利後獲得一般野生夥伴戰鬥的經驗值、努力值及親密度。')+'</p><p>'+txt('前往野外道路再開始；角色會自動尋怪及補給。')+'<br>'+txt('一般訓練使用目前隊伍；HP／PP 不足時返回療癒站，無安全路線時停止。')+'<br>'+txt('一般及八小時訓練可在背景尋怪、戰鬥與補給，並自動校時；瀏覽器完全凍結、休眠、關頁或校時逾期期間不計入線上訓練。')+'<br>'+txt('離線訓練須另行啟動，返回後安全結算。')+'</p>'+(testShow?'<p>'+txt('勝利後獲得一般野生夥伴戰鬥經驗值的 20%（無條件捨去，每場上限 20 點），不提供其他收益。')+'<br>'+esc(campaignText303())+'<br>'+txt('個人啟用')+' '+esc(testStamp353(a.start||null))+'<br>'+txt('全站截止')+' '+esc(testStamp353(end))+'<br>'+txt('已訓練')+' '+testDuration354(testUsed354(a))+'<br>'+txt('切換背景暫停，重新整理或關閉網頁需手動開始。')+'</p>':''),[sync,{label:tr361('返回'),fn:trainMenu28}],true,trainMenu28)});
 if(!day)items.push(sync);items.push({label:'返回遊戲',fn:closeUI});show(html,items,true,closeUI)};
 testMenu302=trainMenu28;
 
@@ -432,7 +437,7 @@ const memoryStoryTowns325=[2,4,6,11,15];
 const memoryStoryLines325=['灰幕團正在偷運古代晶石。你阻止了他們的計畫。','灰幕團試圖封鎖港口。你奪回了航海紀錄。','灰幕團企圖喚醒古塔的力量。你阻止了首領。','灰幕團的殘部在曜海活動。你追查了線索。','灰幕團首領準備最後的晶石實驗。你終止了實驗。'];
 function memoryActive325(){return S&&S.extra&&S.extra.memoryActive325||null}
 function memorySeen325(id){return !!(S&&S.extra&&(S.extra.memorySeen325||[]).includes(id))}
-const memoryValid325=valid;valid=function(s){if(!memoryValid325(s))return false;const e=s.extra;if(!e)return true;const seen=e.memorySeen325,a=e.memoryActive325;if(seen!==undefined&&(!Array.isArray(seen)||seen.length>1000||new Set(seen).size!==seen.length||!seen.every(id=>typeof id==='string'&&/^[a-zA-Z0-9:_-]{1,80}$/.test(id))))return false;if(a===undefined)return true;if(!a||a.id!=='opening32'||s.intro32||!memoryOpeningMaps325.includes(s.loc)||!Number.isInteger(a.stage)||a.stage<0||a.stage>2||!a.origin)return false;const o=a.origin;return typeof o.loc==='string'&&/^(t(?:[0-9]|1[0-7])|r(?:[0-9]|1[0-6])|g(?:[1-8]|1[0-7])|d(?:[0-9]|1[0-9]|2[0-9]|3[01])|[hs](?:[0-9]|1[0-7])|lab|league|home|home2)$/.test(o.loc)&&Number.isInteger(o.x)&&o.x>=0&&o.x<W&&Number.isInteger(o.y)&&o.y>=0&&o.y<H&&[0,1,2,3].includes(o.dir)&&typeof o.riding==='boolean'};
+const memoryValid325=valid;valid=function(s){if(!memoryValid325(s))return false;const e=s.extra;if(!e)return true;const seen=e.memorySeen325,a=e.memoryActive325;if(seen!==undefined&&(!Array.isArray(seen)||seen.length>1000||new Set(seen).size!==seen.length||!seen.every(id=>typeof id==='string'&&/^[a-zA-Z0-9:_-]{1,80}$/.test(id))))return false;if(a===undefined)return true;if(!a||a.id!=='opening32'||s.intro32||!memoryOpeningMaps325.includes(s.loc)||!Number.isInteger(a.stage)||a.stage<0||a.stage>2||!a.origin)return false;const o=a.origin;return typeof o.loc==='string'&&/^(t(?:[0-9]|1[0-7])|r(?:[0-9]|1[0-6])|g(?:[1-8]|1[0-7])|d(?:[0-9]|1[0-9]|2[0-9]|3[0-2])|[hs](?:[0-9]|1[0-7])|lab|league|home|home2)$/.test(o.loc)&&Number.isInteger(o.x)&&o.x>=0&&o.x<W&&Number.isInteger(o.y)&&o.y>=0&&o.y<H&&[0,1,2,3].includes(o.dir)&&typeof o.riding==='boolean'};
 const memoryMap325=makeMap;makeMap=function(id){let m=memoryMap325(id),a=memoryActive325();if(a&&memoryOpeningMaps325.includes(id)){m.name='回憶・'+m.name;}return m};
 function memoryPosition325(loc,x,y,dir){S.loc=loc;S.x=x;S.y=y;S.dir=dir;map=makeMap(loc);dirty=true;held=null}
 function memoryStart325(){if(!S||S.intro32||battle||auto32||match26||memoryActive325()||saveFailed28||!storageOK28()||alive()<0)return false;let origin={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};S.extra.memoryActive325={id:'opening32',stage:0,origin};travel25().riding=false;memoryPosition325('home2',10,8,0);if(!commit28()){delete S.extra.memoryActive325;travel25().riding=origin.riding;memoryPosition325(origin.loc,origin.x,origin.y,origin.dir);return false}dialog('【劇情回顧】清晨，你在自己的房間醒來。先下樓與媽媽對話。這是獨立回憶，正式隊伍與獎勵不會變動。');return true}

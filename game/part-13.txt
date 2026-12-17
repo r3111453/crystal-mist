@@ -191,7 +191,7 @@ function autoExitOrigin84(){
  if(!S||!S.party.length||needsHeal32(S.party[0])||!offlineAttackCount41325(S.party[0]))return null;
  let lv=S.party[0].l,ids=Array.from(new Set([S.loc].concat(S.extra.visits))).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)&&S.extra.visits.includes(id));
  ids=ids.filter(id=>id==='r0'?lv>=4:lv>=Math.min(78,7+Number(id.slice(1))*4)+5).sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)));
- for(let id of ids){let m=id===map.id?map:makeMap(id);for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(m.tiles[y][x]==='grass'&&!autoDanger353(m,x,y)&&!m.warps[x+','+y])return {loc:id,x,y};}return null;
+ for(let id of orderTrainingRoad87(ids)){let m=id===map.id?map:makeMap(id);for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(m.tiles[y][x]==='grass'&&!autoDanger353(m,x,y)&&!m.warps[x+','+y])return {loc:id,x,y};}return null;
 }
 function autoOfflineMap84(fn){let p=offlinePlan41283();if(!autoPlan84(p)){autoMapCache84=null;return fn()}if(!p.origin||map.id===p.origin.loc)return fn();let before=map;try{if(!autoMapCache84||autoMapCache84.at!==p.at||autoMapCache84.road!==p.origin.loc)autoMapCache84={at:p.at,road:p.origin.loc,m:makeMap(p.origin.loc)};map=autoMapCache84.m;return fn()}finally{map=before;if(!offlinePlan41283())autoMapCache84=null}}
 const offlineReason84=offlineReason41283;offlineReason41283=function(){return autoOfflineMap84(offlineReason84)};
@@ -234,7 +234,7 @@ const commitCheckpoint85=commit28;commit28=function(){
  if(next===old)return commitCheckpoint85();
  return ledgerScope342('離線續接時間檢查點',()=>{if(next===undefined)delete e.lastActive85;else e.lastActive85=next;let ok=commitCheckpoint85();if(!ok){if(old===undefined)delete e.lastActive85;else e.lastActive85=old}return ok});
 };
-function checkpointHeartbeat85(){if(!S||title||battle||match26||S.intro32||memoryActive325()||offlinePlan41283()||!autoOfflineEnabled84()||!offlineBank41286()||saveFailed28||conflict28||!storageOK28())return;let at=checkpointNow85();if(at!==null&&(!S.extra.lastActive85||at-S.extra.lastActive85>=60000))commit28()}
+function checkpointHeartbeat85(){if(auto32&&performance.now()<quietUntil86)return;if(!S||title||battle||match26||S.intro32||memoryActive325()||offlinePlan41283()||!autoOfflineEnabled84()||!offlineBank41286()||saveFailed28||conflict28||!storageOK28())return;let at=checkpointNow85();if(at!==null&&(!S.extra.lastActive85||at-S.extra.lastActive85>=60000))commit28()}
 // One small local save per idle minute at most; active training already saves each fight.
 let checkpointTimer85=null;
 function checkpointSchedule85(){let need=S&&!title&&!S.intro32&&autoOfflineEnabled84()&&offlineBank41286()&&!offlinePlan41283()&&!saveFailed28&&!conflict28;if(!need){if(checkpointTimer85!==null)clearTimeout(checkpointTimer85);checkpointTimer85=null;return}if(checkpointTimer85===null)checkpointTimer85=setTimeout(()=>{checkpointTimer85=null;checkpointHeartbeat85();checkpointSchedule85()},60000)}
@@ -244,16 +244,29 @@ function restoreRemote85(){let r=S&&S.extra.remoteReturn85;if(!r)return false;S.
 const stopRemote85=stopTrain28;stopTrain28=function(){let a=auto32;stopRemote85();if(!a||!S||!S.extra.remoteReturn85||remoteStarting85||recoveryLoad85||remoteStopping85||saveFailed28||conflict28)return;remoteStopping85=true;try{ledgerScope342('返回原冒險位置',()=>{restoreRemote85();commit28()})}finally{remoteStopping85=false}};
 const loadRecovery85=load;load=function(s){let at=s&&s.extra&&s.extra.lastActive85;recoveryLoad85=true;let ret;try{ret=loadRecovery85(s);if(S&&S.extra.remoteReturn85&&!saveFailed28&&!conflict28)ledgerScope342('恢復訓練前冒險位置',()=>{restoreRemote85();commit28()});if(S&&at&&autoOfflineEnabled84()&&!offlinePlan41283()&&!saveFailed28&&!conflict28){if(autoOfflineRegister84(at)){autoReturning84=true;offlineReturn41293=offlinePlan41283();freezeAutoOffline84();wake343()}else{ledgerScope342('清除無效離線檢查點',()=>{delete S.extra.lastActive85;commit28()})}}}finally{recoveryLoad85=false}if(S&&!offlinePlan41283()&&!saveFailed28&&!conflict28)checkpointHeartbeat85();return ret};
 const clockCheckpoint85=clockAccept291;clockAccept291=function(...a){let ok=clockCheckpoint85(...a);if(ok)checkpointHeartbeat85();return ok};
-function remoteOrigin85(){if(!S||!map||battle||S.intro32||!S.party.length)return null;let lv=S.party[0].l,ids=Array.from(new Set(S.extra.visits)).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)&& (id==='r0'?lv>=4:lv>=Math.min(78,7+Number(id.slice(1))*4)+5)).sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)));for(let id of ids){let m=map.id===id?map:makeMap(id),maps=autoMaps32(id);for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(m.tiles[y][x]!=='grass'||autoDanger353(m,x,y)||m.warps[x+','+y])continue;let p={id,x,y},out=autoPath32(maps,p,autoHealTarget32);if(out&&autoPath32(maps,out.goal,q=>autoSame32(q,p)))return p;break}}return null}
-const routeRemote85=autoRoute32;autoRoute32=function(){let id=routeRemote85();if(id||!S||title||battle||auto32)return id;let p=remoteOrigin85();return p?p.id:null};
+function remoteOrigin85(){if(roadMemo87!==undefined)return roadMemo87;return findRemoteOrigin87()}
+function findRemoteOrigin87(){if(!S||!map||battle||S.intro32||!S.party.length)return null;let lv=S.party[0].l,ids=Array.from(new Set(S.extra.visits)).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)&& (id==='r0'?lv>=4:lv>=Math.min(78,7+Number(id.slice(1))*4)+5)).sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)));for(let id of orderTrainingRoad87(ids)){let m=map.id===id?map:makeMap(id),maps=autoMaps32(id);for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(m.tiles[y][x]!=='grass'||autoDanger353(m,x,y)||m.warps[x+','+y])continue;let p={id,x,y},out=autoPath32(maps,p,autoHealTarget32);if(out&&autoPath32(maps,out.goal,q=>autoSame32(q,p)))return p;break}}return null}
+const routeRemote85=autoRoute32;autoRoute32=function(){let id=routeRemote85();if(!S||title||battle||auto32||remoteStarting85||id&&!preferredTrainingRoad87())return id;let p=remoteOrigin85();return p?p.id:id};
 const limitRemote85=autoLimit32;autoLimit32=function(...a){if(!auto32&&offlinePlan41283())return tr361('請先完成離線訓練結算');return limitRemote85(...a)};
 const startRemote85=autoStart32;autoStart32=function(mode){
  if(!S||title||battle||auto32||match26||S.intro32||memoryActive325()||encounterIntro31||rivalExit375||arrival463||pending373||saveFailed28||conflict28||offlinePlan41283()){trainMessage28=offlinePlan41283()?tr361('請先完成離線訓練結算'):tr361('請先完成目前的冒險或劇情回顧');return false}
- if(map.kind==='r'){let ok=ledgerScope342('道路訓練原位置',()=>{S.extra.remoteReturn85={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};remoteStarting85=true;let started=false;try{started=startRemote85(mode);return started}finally{remoteStarting85=false;if(!started)restoreRemote85()}});if(ok)return true}
+ if(map.kind==='r'&&(!preferredTrainingRoad87()||preferredTrainingRoad87()===map.id||!remoteOrigin85())){let ok=ledgerScope342('道路訓練原位置',()=>{S.extra.remoteReturn85={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};remoteStarting85=true;let started=false;try{started=startRemote85(mode);return started}finally{remoteStarting85=false;if(!started)restoreRemote85()}});if(ok)return true}
  if(saveFailed28||conflict28)return false;
  let err=autoLimit32(mode,true);if(err){trainMessage28=err;return false}let p=remoteOrigin85();if(!p){trainMessage28=tr361('目前沒有已造訪且可安全補給的訓練棲地');return false}
  return ledgerScope342('任意地點啟動線上訓練',()=>{let r={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};S.extra.remoteReturn85=r;S.loc=p.id;S.x=p.x;S.y=p.y;map=makeMap(p.id);remoteStarting85=true;let ok=false;try{ok=startRemote85(mode);return ok}finally{remoteStarting85=false;if(!ok)restoreRemote85()}});
 };
+
+/* V4.13.87: shared preferred road, safety fallback, and atomic per-companion report. */
+let roadMemo87;
+function preferredTrainingRoad87(){return S&&S.extra.trainingRoad87||null}
+function orderTrainingRoad87(ids){let road=preferredTrainingRoad87();return road&&ids.includes(road)?[road,...ids.filter(id=>id!==road)]:ids}
+const validTraining87=valid;valid=function(s){if(!validTraining87(s))return false;let e=s.extra||{},v=e.offlineGrowth87;return (e.trainingRoad87===undefined||e.trainingRoad87===''||/^r(?:[0-9]|1[0-6])$/.test(e.trainingRoad87))&&(v===undefined||!!v&&Number.isSafeInteger(v.at)&&v.at>0&&Array.isArray(v.rows)&&v.rows.length<=6&&v.rows.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<species.length&&Number.isInteger(x[1])&&Number.isInteger(x[2])&&x[1]>=1&&x[2]>=x[1]&&x[2]<=100))};
+function trainingRoadMenu87(){if(!S||auto32||battle)return;let t=k=>esc(tr361(k)),pref=preferredTrainingRoad87(),ids=Array.from(new Set(S.extra.visits)).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1))),items=[];function choose(id){if(reward3510([[S.extra,'trainingRoad87',id]],'訓練棲地偏好'))trainMenu28();else rewardError3510()}items.push({label:tr361('智慧選擇')+(!pref?' ✓':''),fn:()=>choose('')});for(let id of ids)items.push({label:tr361(makeMap(id).name)+(pref===id?' ✓':''),fn:()=>choose(id)});items.push({label:'返回',fn:trainMenu28});show('<h2>'+t('訓練棲地設定')+'</h2><p>'+t('線上與自動離線共用偏好；若棲地不符合安全條件，系統會改選可用道路。')+'</p>',items,true,trainMenu28)}
+const startMemo87=autoStart32;autoStart32=function(mode){if(S&&map&&!auto32&&!battle&&!title&&(map.kind!=='r'||preferredTrainingRoad87()&&preferredTrainingRoad87()!==map.id)){roadMemo87=findRemoteOrigin87();}try{return startMemo87(mode)}finally{roadMemo87=undefined}};
+let reportStart87=null;
+const settleGrowth87=offlineSettle41283;offlineSettle41283=function(...a){reportStart87=S&&S.party.map(m=>m.l);try{return settleGrowth87(...a)}finally{reportStart87=null}};
+const recordGrowth87=offlineRecord41306;offlineRecord41306=function(p,a,status){let v=recordGrowth87(p,a,status);if(reportStart87){let old=S.extra.offlineGrowth87,prior=old&&old.at===p.at&&old.rows.length===S.party.length?old.rows:null;S.extra.offlineGrowth87={at:p.at,rows:S.party.map((m,i)=>[m.id,prior?prior[i][1]:reportStart87[i],m.l])}}return v};
+function offlineGrowthHtml87(v){let d=S.extra.offlineGrowth87;if(!d||d.at!==v.at)return '';let rows=d.rows.filter(x=>x[2]>x[1]);return rows.length?'<p><b>'+esc(tr361('夥伴等級成長'))+'</b><br>'+rows.map(x=>esc(tr361(species[x[0]][0]))+' Lv.'+x[1]+' → '+x[2]).join('<br>')+'</p>':''}
 
 wake343();document.addEventListener('visibilitychange',()=>{held=null;if(document.hidden){if(arrival463){let a=arrival463;arrivalClear463();if(a.ui===ui)closeUI()}if(S&&!battle&&!auto32)safeSave(true)}else{dirty=true;if(!auto32)refresh()}});window.addEventListener('pagehide',()=>{if(S&&!battle)safeSave(true)});startTitle();startupUI370=ui;refresh();bootLocale361();
 
@@ -262,8 +275,8 @@ wake343();document.addEventListener('visibilitychange',()=>{held=null;if(documen
 
 
 (function(){
-  var CURRENT='4.13.86', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
-  var RELEASE_NOTES=["完整移除世界聊天及其外部連線，保留 Discord 攻略交流入口。","線上自動訓練切換視窗時延後非必要運算、合併可見狀態存檔，保留戰鬥結算與停電續接保護。"];
+  var CURRENT='4.13.87', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
+  var RELEASE_NOTES=["新增線上與離線共用訓練棲地偏好，安全條件不足時自動改選。","離線旅程報告新增逐隻夥伴等級成長，減少重複路線搜尋及切換視窗時的額外存檔。"];
   var ONLINE=/^https?:$/.test(location.protocol), timer=null, busy=false, pending=null, latest=null,lastCheck=null,lastVersionCheck=null,lastFullAttempt=null,backoffUntil=0,seq=0,lastVersionTag=null,returnVersionDue=false,noticeKind="",noticeVersion="",requiredFloor=null,requiredSnoozeUntil=0,requiredSnoozeVersion="",noticeRequired=false;
   var notice=document.getElementById('updateNotice'), heading=document.getElementById('updateTitle'), details=document.getElementById('updateDetails'), apply=document.getElementById('updateApply'), dismiss=document.getElementById('updateDismiss'), checkBtn=document.getElementById('checkUpdateBtn'), status=document.getElementById('updateStatus'), requiredRecall=document.getElementById('requiredRecall41270');
   // Official notices are separate from chat and version prompts. No new request or timer.

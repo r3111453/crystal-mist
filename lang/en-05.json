@@ -551,5 +551,11 @@
   "目前沒有已造訪且可安全補給的訓練棲地": "No visited training habitat with safe healing access.",
   "完整移除世界聊天及其外部連線，保留 Discord 攻略交流入口。": "Removed world chat and its external connection; Discord remains available for strategy discussion.",
   "線上自動訓練切換視窗時延後非必要運算、合併可見狀態存檔，保留戰鬥結算與停電續接保護。": "Deferred nonessential work and consolidated visibility saves during online auto training while retaining combat settlement and power-loss recovery.",
-  "卡關了嗎？到 Discord 分享隊伍、試招心得或旅程趣事，一起討論攻略。請自行選擇是否分享，不必公開存檔。": "Stuck? Share your team, battle discoveries or travel stories on Discord and discuss strategies together. Sharing is optional; never post your save file."
+  "卡關了嗎？到 Discord 分享隊伍、試招心得或旅程趣事，一起討論攻略。請自行選擇是否分享，不必公開存檔。": "Stuck? Share your team, battle discoveries or travel stories on Discord and discuss strategies together. Sharing is optional; never post your save file.",
+  "訓練棲地設定": "Training habitat settings",
+  "智慧選擇": "Automatic selection",
+  "線上與自動離線共用偏好；若棲地不符合安全條件，系統會改選可用道路。": "Online and automatic offline training share this preference. If the habitat is unsafe, another eligible road is selected.",
+  "夥伴等級成長": "Companion level gains",
+  "新增線上與離線共用訓練棲地偏好，安全條件不足時自動改選。": "Online and offline training now share a preferred habitat, with a safe alternative if needed.",
+  "離線旅程報告新增逐隻夥伴等級成長，減少重複路線搜尋及切換視窗時的額外存檔。": "The offline journey report shows each companion’s level gains; repeated route searches and extra saves during window switching are reduced."
 }

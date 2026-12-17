@@ -322,7 +322,7 @@ if(dailyShow){html+='<p><b>'+txt('每日八小時訓練（試行）')+'</b><br>'
 html+='<p><b>'+txt('一般訓練')+'</b><br>'+txt('免費剩餘場次')+' '+freeLeft367()+'｜'+txt('訓練券')+' '+ticketBalance406()+'｜'+txt('金幣訓練')+' '+t.used+'/30'+(paid&&normalShow&&paid!==dailyReason?'<br>'+txt(paid):'')+'</p>';
 if(normalShow)items.push({label:'開始一般訓練',disabled:!!paid,fn:()=>trainingLaunch352('paid')});
 html+='<p>'+txt('背景訓練')+'：'+txt(bg?'開啟':'關閉')+'<br>'+txt(bg?'開始前驗證網路時間；一般及八小時訓練期間使用本機經過時間，不自動校時。':'切換背景時暫停；返回遊戲後繼續。')+'<br>'+txt('線上收益不補算；關頁或異常中斷後以最後可信存檔續接離線訓練。')+'</p>';
-items.push({label:tr361('離線訓練'),fn:offlineMenu41283});
+items.push({label:tr361('訓練棲地設定'),fn:trainingRoadMenu87});items.push({label:tr361('離線訓練'),fn:offlineMenu41283});
 if(dailyShow||normalShow)items.push({label:tr361(bg?'關閉背景訓練':'開啟背景訓練'),fn:bgToggle394});
 if(login!=='今日已領取')items.push({label:'累積旅程補給',fn:loginMenu367});
 items.push({label:'訓練券與獎勵',fn:()=>ticketMenu406(trainMenu28)});

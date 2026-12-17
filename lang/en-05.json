@@ -590,5 +590,8 @@
   "補位": "Replacement",
   "換位先於攻擊，會用掉該位置的行動並清除退場者的能力階級。替補保留 HP、PP 和異常狀態。": "Switching happens before attacks and uses that slot’s action. The outgoing companion loses stat changes but keeps HP, PP and status conditions.",
   "回合結束時自動補位。三隻全倒才算落敗。": "Vacancies are filled after each turn. You lose when all three faint.",
-  "雙方各三隻，統一為 Lv.50。前兩隻先發，第三隻替補。演練沒有獎勵，離開即結束。": "Three per side at Lv.50. The first two start and the third is in reserve. No rewards. Leaving ends practice."
+  "雙方各三隻，統一為 Lv.50。前兩隻先發，第三隻替補。演練沒有獎勵，離開即結束。": "Three per side at Lv.50. The first two start and the third is in reserve. No rewards. Leaving ends practice.",
+  "雙打演練新增範圍攻擊。使用聚能爆發時，可集中攻擊或同時攻擊兩名對手。": "In Double Battle Practice, focus your burst on one foe or spread it across both.",
+  "範圍攻擊": "Spread attack",
+  "各受 65% 傷害，分別判定命中，共用 1 PP。出手時只剩一名對手則恢復原傷害。": "Each foe takes 65% damage with a separate accuracy check. Costs 1 PP total. Full damage if only one foe remains when you act."
 }

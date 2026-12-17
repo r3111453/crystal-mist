@@ -347,6 +347,25 @@ function pairNpcSwitch91(d){
  if(threat(reserve)>=0.85)return -1;
  return d.team[1].findIndex(m=>m.hp&&m.hp<attributes(m).max*0.55&&threat(m)>=1)
 }
+function canSpread92(v,opp){
+ return v.name==='聚能爆發'&&v.power>0&&opp.every(e=>e.hp>0)
+}
+function spread92(m,k,v,side,opp){
+ let lines=[],targets=opp.filter(e=>e.hp>0);
+ // The standard action handles status, held items and PP once per attacker.
+ turnMove30(m,targets[0],k,()=>{
+  opp.forEach((e,j)=>{
+   if(!e.hp)return;
+   let label=(side?'12':'AB')[j]+' ',hp=e.hp;
+   if(Math.random()>=accuracy30(m,v)){lines.push(label+tr361('未命中'));return}
+   let n=damage(m,e,v).n;
+   changeHP374(e,-(targets.length===1?n:Math.max(1,Math.floor(n*.65))));
+   berryCheck(e);lines.push(label+'HP '+hp+' → '+e.hp)
+  });
+  return '使用'+v.name+'！'
+ });
+ return tr361(v.name)+' · '+(lines.length?lines.join(' / '):tr361('無法行動'))
+}
 function pairRun90(d,orders){
  let saved=stages30,field=trainingField30;
  stages30=d.stages;trainingField30=d.field;
@@ -366,7 +385,8 @@ function pairRun90(d,orders){
   }
   if(!o||!pairMoves90(m).includes(o.k))return false;
   let self=pairSelf90(pairMove90(m,o.k));
-  if(self?o.j!==i:![0,1].includes(o.j)||!d.team[1][o.j].hp)return false;
+  if(o.j===-2){if(!canSpread92(pairMove90(m,o.k),d.team[1]))return false}
+  else if(self?o.j!==i:![0,1].includes(o.j)||!d.team[1][o.j].hp)return false;
   enqueue(0,i,o.k,o.j)
  }
  let npc=pairNpcSwitch91(d);
@@ -378,6 +398,15 @@ function pairRun90(d,orders){
    let v=pairMove90(m,n),damage=expected30(m,target,v),score=(Math.min(target.hp,damage)+(damage>=target.hp?60:0))*accuracy30(m,v)+(v.ail&&!target.ailment?6:0);
    if(score>best){best=score;k=n;j=index}
   });
+  for(let n of pairMoves90(m)){
+   let v=pairMove90(m,n);
+   if(!canSpread92(v,d.team[0]))continue;
+   let score=d.team[0].reduce((sum,e)=>{
+    let amount=expected30(m,e,v)*.65;
+    return sum+Math.min(e.hp,amount)+(amount>=e.hp?60:0)
+   },0)*accuracy30(m,v);
+   if(score>best){best=score;k=n;j=-2}
+  }
   enqueue(1,i,k,j)
  });
  queue.sort((a,b)=>b.pri-a.pri||b.speed-a.speed||a.tie-b.tie);
@@ -387,6 +416,7 @@ function pairRun90(d,orders){
  for(let {side,i,k,j} of queue){
   let m=d.team[side][i],opp=d.team[1-side],v=pairMove90(m,k);
   if(!m.hp||!opp.some(e=>e.hp))continue;
+  if(j===-2){d.log.push((side?'AB':'12')[i]+' '+spread92(m,k,v,side,opp));continue}
   let self=pairSelf90(v);
   if(!self&&!opp[j].hp)j=1-j;
   let target=self?m:opp[j],hp=target.hp,before=m.hp;
@@ -458,11 +488,13 @@ function pairPractice90(){
   let i=actors[n],m=d.team[0][i],back=()=>n?pick(n-1):quit(()=>pick(0));
   let items=pairMoves90(m).map(k=>{
    let v=pairMove90(m,k);
-   return {label:t(v.name)+(k<0?'':' · PP '+m.pp[k])+(pairSelf90(v)?' ↺':''),fn:()=>{
+   return {label:t(v.name)+(canSpread92(v,d.team[1])?' [A+B]':'')+(k<0?'':' · PP '+m.pp[k])+(pairSelf90(v)?' ↺':''),fn:()=>{
     let set=j=>{orders[i]={k,j};pick(n+1)};
     if(pairSelf90(v))return set(i);
     let undo=()=>pick(n);
-    panel(board()+'<p>'+h(v.name)+' · '+h('選擇目標')+'</p>',d.team[1].map((e,j)=>({label:pairName90(1,j,e),disabled:!e.hp,fn:()=>set(j)})).concat(button('返回',undo)),undo)
+    let targets=d.team[1].map((e,j)=>({label:pairName90(1,j,e),disabled:!e.hp,fn:()=>set(j)})),area=canSpread92(v,d.team[1]);
+    if(area)targets.push(button('範圍攻擊',()=>set(-2)));
+    panel(board()+'<p>'+h(v.name)+' · '+h('選擇目標')+'</p>'+(area?'<p>'+h('各受 65% 傷害，分別判定命中，共用 1 PP。出手時只剩一名對手則恢復原傷害。')+'</p>':''),targets.concat(button('返回',undo)),undo)
    }}
   });
   if(d.bench[0]&&d.bench[0].hp&&!actors.slice(0,n).some(a=>orders[a].swap)){
@@ -472,7 +504,7 @@ function pairPractice90(){
  }
  function confirmRound(){
   let back=()=>pick(actors.length-1);
-  let summary=actors.map(i=>{let o=orders[i];if(o.swap)return (i+1)+' '+h('換位')+' → '+esc(companionName41233(d.bench[0]));let v=pairMove90(d.team[0][i],o.k);return (i+1)+' '+h(v.name)+' → '+(pairSelf90(v)?'↺':'AB'[o.j])}).join('<br>');
+  let summary=actors.map(i=>{let o=orders[i];if(o.swap)return (i+1)+' '+h('換位')+' → '+esc(companionName41233(d.bench[0]));let v=pairMove90(d.team[0][i],o.k);return (i+1)+' '+h(v.name)+' → '+(o.j===-2?h('範圍攻擊')+' A+B':pairSelf90(v)?'↺':'AB'[o.j])}).join('<br>');
   panel(board()+'<p>'+summary+'</p>',[button('確認行動',()=>{if(pairRun90(d,orders))next();else pick(0)}),button('返回',back),button('退出演練',()=>quit(confirmRound))],back)
  }
  choose()
@@ -485,8 +517,8 @@ wake343();document.addEventListener('visibilitychange',()=>{held=null;if(documen
 
 
 (function(){
-  var CURRENT='4.13.91', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
-  var RELEASE_NOTES=["雙打對戰演練新增替補模式。雙方各派兩隻上場、一隻待命，可主動換位或在回合結束時補位。"];
+  var CURRENT='4.13.92', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
+  var RELEASE_NOTES=["雙打演練新增範圍攻擊。使用聚能爆發時，可集中攻擊或同時攻擊兩名對手。"];
   var ONLINE=/^https?:$/.test(location.protocol), timer=null, busy=false, pending=null, latest=null,lastCheck=null,lastVersionCheck=null,lastFullAttempt=null,backoffUntil=0,seq=0,lastVersionTag=null,returnVersionDue=false,noticeKind="",noticeVersion="",requiredFloor=null,requiredSnoozeUntil=0,requiredSnoozeVersion="",noticeRequired=false;
   var notice=document.getElementById('updateNotice'), heading=document.getElementById('updateTitle'), details=document.getElementById('updateDetails'), apply=document.getElementById('updateApply'), dismiss=document.getElementById('updateDismiss'), checkBtn=document.getElementById('checkUpdateBtn'), status=document.getElementById('updateStatus'), requiredRecall=document.getElementById('requiredRecall41270');
   // Official notices are separate from chat and version prompts. No new request or timer.

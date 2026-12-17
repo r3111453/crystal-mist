@@ -593,5 +593,18 @@
   "雙方各三隻，統一為 Lv.50。前兩隻先發，第三隻替補。演練沒有獎勵，離開即結束。": "Three per side at Lv.50. The first two start and the third is in reserve. No rewards. Leaving ends practice.",
   "雙打演練新增範圍攻擊。使用聚能爆發時，可集中攻擊或同時攻擊兩名對手。": "In Double Battle Practice, focus your burst on one foe or spread it across both.",
   "範圍攻擊": "Spread attack",
-  "各受 65% 傷害，分別判定命中，共用 1 PP。出手時只剩一名對手則恢復原傷害。": "Each foe takes 65% damage with a separate accuracy check. Costs 1 PP total. Full damage if only one foe remains when you act."
+  "各受 65% 傷害，分別判定命中，共用 1 PP。出手時只剩一名對手則恢復原傷害。": "Each foe takes 65% damage with a separate accuracy check. Costs 1 PP total. Full damage if only one foe remains when you act.",
+  "探索與挑戰新增曦風雙打盃，三場對戰逐關開放，首勝可獲得金幣。": "The Dawnwind Doubles Cup adds three successive challenges with first-win coin rewards.",
+  "曦風雙打盃": "Dawnwind Doubles Cup",
+  "海岸巡守隊": "Coastal Patrol",
+  "雲脊先鋒隊": "Cloudridge Vanguard",
+  "曦風冠軍隊": "Dawnwind Champions",
+  "選三隻夥伴，前兩隻先發。雙方皆為 Lv.50，原隊伍不消耗資源。每關首勝自動儲存，途中退出須重打該場。": "Pick three companions. The first two lead. All battle at Lv.50 without spending party resources. First wins are saved. Leaving restarts the current match.",
+  "首勝獎勵": "First win",
+  "開始盃賽": "Start match",
+  "退出盃賽": "Leave match",
+  "確定退出本場盃賽？": "Leave this cup match?",
+  "隊伍至少需要三隻夥伴。": "You need three companions.",
+  "請先完成離線訓練結算。": "Settle offline training first.",
+  "修正上線後同一筆待結算紀錄可能連續開啟兩次離線訓練視窗的問題。": "Fixed an issue that could open the offline training panel twice for the same pending session on login."
 }

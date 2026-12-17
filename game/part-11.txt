@@ -1,4 +1,8 @@
-335='auroraCloud41335:relay',cloudReward41335='auroraCloud41335:archive',
+tatKeys41333.some(valleyHas41321))a.push({id:'ridgeHabitatOpen41333',msg:'北嶺新增兩處草甸棲地，可自由觀察及捕捉野生夥伴。',auto:true});return a};
+
+/* V4.13.35: Cloudcrest relay, a permanent six-symbol deduction puzzle. No scheduled work. */
+const cloudClueKeys41335=['auroraCloud41335:west','auroraCloud41335:east','auroraCloud41335:spring'],
+ cloudGate41335='auroraCloud41335:relay',cloudReward41335='auroraCloud41335:archive',
  cloudSymbols41335=['青石','白羽','松枝','溪泉','星砂','日輪'],
  cloudClues41335=[
  {name:'西側訊號碑',x:5,y:12,text:'青石在日輪之前，兩者之間恰有一格。白羽緊接在星砂之前。'},
@@ -306,5 +310,4 @@ function stonewoodAccess41353(n,a,id='d42'){return !!(stonewoodReady41353()&&dis
 function stonewoodTravel41353(n,to){let enter=to==='d42'&&stonewoodAccess41353(n,'stonewoodEnter41353','d41'),back=to==='d41'&&stonewoodAccess41353(n,'stonewoodBack41353');if(!enter&&!back)return false;let next=makeMap(to),x=enter?15:20,y=enter?17:3;if(!freeTile343(next,x,y))return false;let visits=S.extra.visits.includes(to)?S.extra.visits:S.extra.visits.concat(to);if(!reward3510([[S,'loc',to],[S,'x',x],[S,'y',y],[S,'dir',1],[S.extra,'visits',visits],[travel25(),'riding',false]],'曦風石林'))return rewardError3510();map=next;resetNPC343();terrain343=null;held=null;closeUI();dirty=true;cue365('door');wake343();return true}
 function stonewoodRefresh41353(){map=makeMap('d42');resetNPC343();terrain343=null;dirty=true}
 function stonewoodConsole41353(n,v=[0,0,0]){if(!stonewoodAccess41353(n,'stonewoodConsole41353')||!Array.isArray(v)||v.length!==3||!v.every(x=>Number.isInteger(x)&&x>=0&&x<=3))return false;let t=k=>esc(tr361(k)),body='<h2>'+t('石林刻盤')+'</h2><p>'+t('三座刻盤各可設定0至3。甲與乙之和為4，乙與丙之和為3，甲與丙之和為3。')+'</p><p class="entry">'+['甲','乙','丙'].map((k,i)=>t(k)+'：'+v[i]).join(' · ')+'</p>',items=['甲','乙','丙'].map((k,i)=>({label:tr361(k)+'：'+v[i]+' → '+((v[i]+1)%4),fn:()=>stonewoodConsole41353(n,v.map((x,j)=>j===i?(x+1)%4:x))}));items.push({label:tr361('確認刻盤'),fn:()=>stonewoodFinish41353(n,v)},{label:tr361('重設'),fn:()=>stonewoodConsole41353(n)},{label:tr361('返回'),fn:closeUI});let scroll=P.scrollTop;show(body,items,true,closeUI);P.scrollTop=scroll;return true}
-function stonewoodFinish41353(n,v){if(!stonewoodAccess41353(n,'stonewoodConsole41353'))return false;if(!stonewoodSolved41353(v))return dialog(tr361('刻盤數值尚未符合石碑記載。'),()=>stonewoodConsole41353(n,v));if(!valleyHas41321(stonewoodGate41353)){if(!flags400(S.extra.quests.concat(stonewoodGate41353),'石林刻盤校準'))return rewardError3510();stonewoodRefresh41353()}return dialog(tr361('刻盤校準完成，石林北側及棲地已開放。'))}
-const stonewoodTalk41353=interact;interact=function(n){if(!n||!/^stonewood(?:Enter|Back|Guide|Console|Archive)41353$/.test(n.action||''))re
+function stonewoodFinish41353(n,v){if(!stonewoodAccess41353(n,'stonewoodConsole41353'))return false;if(!stonewoodSolved41353(v))return dialog(tr361('刻盤數值尚未符合石碑記載。'),()=>stonewoodConsole41353(n,v));i

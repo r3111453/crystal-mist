@@ -355,5 +355,4 @@ const publicObjects497=Object.freeze({
  d6:{label:'熱壓機關',pending:()=>!S.extra.quests.includes(heatReward410)||!S.extra.quests.includes('heatExplorerGift411')},
  d7:{label:'星風觀測',pending:()=>!S.extra.quests.includes(skyReward412)}
 });
-/* V4.9.8: finite public return paths and original challenges; never build maps to discover content. */
-c
+/* V4.9.8: finite public return paths and original challenges; never build maps to discover content. 

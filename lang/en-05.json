@@ -527,5 +527,20 @@
   "本機計時異常，已安全停止；請重新驗證時間後開始。": "Local clock anomaly. Training stopped safely; verify time again before starting.",
   "訓練中暫停校時與版本檢查；停止訓練後可檢查。": "Time and version checks are paused during training. Stop training to check.",
   "返回遊戲・確認本機計時後繼續": "Returning to game — checking local elapsed time",
-  "本機計時已確認・繼續訓練": "Local elapsed time verified — continuing training"
+  "本機計時已確認・繼續訓練": "Local elapsed time verified — continuing training",
+  "離線自動訓練預設開啟；正常離開網頁時，在可信時間與安全棲地條件成立下自動登記，回來後依實際離線分鐘結算。": "Offline auto-training is enabled by default. A normal page exit registers a safe habitat when trusted time is available; rewards are settled using actual offline minutes on return.",
+  "新增離線旅程報告與自動離線訓練開關；原有手動登記與累積額度保留，既有挑戰難度不變。": "Added an offline journey report and auto-training toggle; manual registration and accumulated allowance remain available. Existing challenge difficulty is unchanged.",
+  "離線旅程報告": "Offline journey report",
+  "已成熟果園田地": "Mature orchard plots",
+  "關閉自動離線訓練": "Disable automatic offline training",
+  "開啟自動離線訓練": "Enable automatic offline training",
+  "正常關頁時自動登記安全棲地，亦可手動登記或使用累積時數。每批最多24場，閒置時小批續算。": "A normal exit automatically registers a safe habitat. Manual registration and accumulated time are also available. Settlement runs in small batches of up to 24 battles.",
+  "自動離線訓練使用已造訪的安全道路，不改變冒險位置。": "Automatic offline training uses a visited safe route without moving your character.",
+  "實際離線分鐘": "Actual offline minutes",
+  "線上收益不補算；正常關頁時自動離線訓練。": "Online rewards are not backdated; a normal page exit starts offline training automatically.",
+  "離線訓練預設開啟，返回後依可信時間安全結算。": "Offline training is enabled by default and settled safely using trusted time on return.",
+  "自動訓練": "Auto training",
+  "開啟離線報告彈窗": "Enable offline report pop-up",
+  "關閉離線報告彈窗": "Disable offline report pop-up",
+  "訓練地點": "Training location"
 }

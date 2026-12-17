@@ -1,4 +1,5 @@
-Cold41238();return tr361(n===8?'輕微受寒':n>=3?'衣物潮濕／受寒':'狀態良好')}
+f(!weatherGear41238()&&(wetWeather41239(e.weather)||e.weather==='snow')&&n<8){next=n+1;if(next>=6&&Math.random()<.25)next=8}else if(n<8)next=Math.max(0,n-1);if(next!==n)S.extra.quests=weatherFlags41238(next)}
+function weatherStatus41238(){let n=weatherCold41238();return tr361(n===8?'輕微受寒':n>=3?'衣物潮濕／受寒':'狀態良好')}
 function weatherMenu41238(){if(!S||title||battle||auto32||S.intro32||memoryActive325())return;let e=env457(map),n=weatherCold41238(),a=[];if(!weatherGear41238())a.push({label:tr361('免費領取旅行防護用品'),fn:()=>{if(!S||battle||auto32||S.intro32||memoryActive325()||weatherGear41238())return;if(!flags400(S.extra.quests.concat(weatherGearKey41238),'旅行防護用品'))return rewardError3510();dirty=true;weatherMenu41238()}});if(!e.outdoor&&n)a.push({label:tr361('室內休息並恢復'),fn:()=>{if(!S||battle||auto32||env457(map).outdoor||!weatherCold41238())return;if(!flags400(weatherFlags41238(0),'室內休息'))return rewardError3510();dirty=true;weatherMenu41238()}});a.push({label:tr361('返回'),fn:journal});show('<h2>'+esc(tr361('旅行天氣與防護'))+'</h2><p>'+esc(envText457())+(e.outdoor?'<br>'+esc(tr361(climateProfiles41243[climate41243(map)[0]][5])):'')+(weatherContext41239(e)?'<br>'+esc(tr361(weatherContext41239(e))):'')+'<br>'+esc(weatherGear41238()?tr361('已持有雨傘、雨衣及保暖衣物，天氣變化時自動使用。'):tr361('尚未持有旅行防護用品，可免費領取。'))+'</p><p>'+esc(tr361('長時間手動冒險遇雨雪可能受寒；進入室內走動或休息可恢復。這是遊戲情境，不影響戰鬥或自動訓練。'))+'</p>',a,true,journal)}
 
 const envNames457={unknown:'未驗證',dawn:'清晨',day:'白天',dusk:'黃昏',night:'夜間',spring:'春季',summer:'夏季',autumn:'秋季',winter:'冬季',clear:'晴朗',cloud:'陰天',rain:'下雨',snow:'下雪',thunder:'雷雨',fog:'薄霧',wind:'強風',heat:'高溫'};
@@ -352,8 +353,4 @@ const publicObjects497=Object.freeze({
  d2:{label:'潮痕調查',pending:()=>!S.extra.quests.includes(tideReward408)},
  d3:{label:'古塔碑文',pending:()=>!S.extra.quests.includes('towerReward400')},
  d4:{label:'遺跡祭壇',pending:()=>!S.extra.quests.includes('ruinsReward400')},
- d5:{label:'冰面機關',pending:()=>!S.extra.quests.includes(iceReward409)},
- d6:{label:'熱壓機關',pending:()=>!S.extra.quests.includes(heatReward410)||!S.extra.quests.includes('heatExplorerGift411')},
- d7:{label:'星風觀測',pending:()=>!S.extra.quests.includes(skyReward412)}
-});
-/* V4.9.8
+ d5:{label:'冰面機關',pending:()=>!S.extra.

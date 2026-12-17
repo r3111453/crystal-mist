@@ -32,6 +32,7 @@
   function rememberVersion(data){if(latest&&newer(latest.version,data.version))return false;var floor=minimumSafe41270(data);if(floor&&(!requiredFloor||newer(floor,requiredFloor)))requiredFloor=floor;latest=data;pending=newer(data.version,CURRENT)?data:null;rememberOfficial41259(data);return true}
   function offer(data,manual){if(!rememberVersion(data))return;requiredLabel41270();renderOfficial41259();var v=data.version;var isNew=!!pending;setStatus('本機 V'+CURRENT+'｜線上 V'+v+'｜'+(isNew?'有新版（按檢查更新）｜':'')+new Date().toLocaleTimeString());if(isNew){announce(data,true,manual);return}if(noticeKind==='available'&&!notice.classList.contains('hidden'))notice.classList.add('hidden');if(v===CURRENT){if(manual){mark(installedData,'installed');showNotice('目前已是最新版本','V'+CURRENT+'｜詳細內容請見更新紀錄。',false)}else flushNotice()}else if(manual)showNotice('目前版本 V'+CURRENT,'線上 V'+v+' 較舊，可能尚未完成部署。',false)}
   function check(manual,timeOnly,forceTime=false){
+    if(trainingLocalActive41383()){if(manual)setStatus(tr361('訓練中暫停校時與版本檢查；停止訓練後可檢查。'));return}
     if(!ONLINE||location.protocol!=='https:'){clockInvalid291('需使用 HTTPS 線上遊戲，不能從本機 HTML 校時');setStatus('請開啟 GitHub Pages 網址');if((manual||timeOnly)&&!auto32)showNotice('無法校時','請使用正式 HTTPS 遊戲網址，不要直接開啟本機 HTML。',false);return}
     if(busy||bgQuiet420()&&(!timeOnly||!bgActive394()))return;
     if(navigator.onLine===false){clockInvalid291('網路離線');setStatus('離線：恢復連線後自動檢查');return}
@@ -66,7 +67,7 @@
       if(clockAccept291(xhr,sent)&&(!receiptRequired41334()||clockEvidence41222(0))){done(true);return}fallback();
     })}versionRequest(full?'GET':'HEAD');
   }
-  syncClock322=function(force=false){if(!force&&clockNow291()!==null)return 5000;if(!ONLINE||navigator.onLine===false)return 60000;check(false,true,force);var now=performance.now();return busy?Math.max(5000,RETURN_GAP-(now-lastCheck)):Math.max(5000,backoffUntil-now,lastCheck===null?0:lastCheck+RETURN_GAP-now)};
+  syncClock322=function(force=false){if(trainingLocalActive41383())return 60000;if(!force&&clockNow291()!==null)return 5000;if(!ONLINE||navigator.onLine===false)return 60000;check(false,true,force);var now=performance.now();return busy?Math.max(5000,RETURN_GAP-(now-lastCheck)):Math.max(5000,backoffUntil-now,lastCheck===null?0:lastCheck+RETURN_GAP-now)};
   // Explicit update gate: unlike ordinary saves, a missing mirror blocks navigation.
   function verifyUpdate359(){
     held=null;
@@ -112,9 +113,11 @@
   requiredRecall.onclick=function(e){if(e.isTrusted&&required41270(pending))announce(pending,true,true)};
   checkBtn.onclick=function(e){if(!e.isTrusted)return;if(required41270(pending)&&notice.classList.contains('hidden')){announce(pending,true,true);return}check(true)};
   function stop(){if(timer!==null){clearTimeout(timer);timer=null}}
-  function schedule(){stop();if(!ONLINE||bgQuiet420()||navigator.onLine===false||busy)return;var now=performance.now(),gap=returnVersionDue||clockNow291()===null?RETURN_GAP:PERIOD,due=lastCheck===null?now:lastCheck+gap;timer=setTimeout(function(){timer=null;start()},Math.max(1000,due-now,backoffUntil-now))}
-  function start(){if(!ONLINE){clockInvalid291('本機檔案模式');setStatus('本機檔案模式：請開啟線上遊戲檢查更新');return}if(bgQuiet420())return;if(navigator.onLine===false){stop();setStatus('離線：恢復連線後自動檢查');return}var now=performance.now(),gap=returnVersionDue||clockNow291()===null?RETURN_GAP:PERIOD;if(!busy&&now>=backoffUntil&&(lastCheck===null||now-lastCheck>=gap))check(false);schedule()}
-  function returnCheck(){if(bgQuiet420())return;if(lastVersionCheck===null||performance.now()-lastVersionCheck>=PERIOD)returnVersionDue=true;flushNotice();start()}
+  function schedule(){stop();if(trainingLocalActive41383()||!ONLINE||bgQuiet420()||navigator.onLine===false||busy)return;var now=performance.now(),gap=returnVersionDue||clockNow291()===null?RETURN_GAP:PERIOD,due=lastCheck===null?now:lastCheck+gap;timer=setTimeout(function(){timer=null;start()},Math.max(1000,due-now,backoffUntil-now))}
+  function start(){if(trainingLocalActive41383()){stop();return}if(!ONLINE){clockInvalid291('本機檔案模式');setStatus('本機檔案模式：請開啟線上遊戲檢查更新');return}if(bgQuiet420())return;if(navigator.onLine===false){stop();setStatus('離線：恢復連線後自動檢查');return}var now=performance.now(),gap=returnVersionDue||clockNow291()===null?RETURN_GAP:PERIOD;if(!busy&&now>=backoffUntil&&(lastCheck===null||now-lastCheck>=gap))check(false);schedule()}
+  trainingBusy41383=()=>busy;
+  trainingPoll41383=active=>{stop();if(active)setStatus(tr361('訓練中暫停校時與版本檢查；停止訓練後可檢查。'));if(!active&&!bgQuiet420()&&ONLINE&&navigator.onLine!==false)timer=setTimeout(()=>{timer=null;start()},PERIOD);};
+  function returnCheck(){if(trainingLocalActive41383()||bgQuiet420())return;if(lastVersionCheck===null||performance.now()-lastVersionCheck>=PERIOD)returnVersionDue=true;flushNotice();start()}
   document.addEventListener('officialLocale41259',function(){requiredLabel41270();if(noticeRequired&&!notice.classList.contains('hidden')&&pending)announce(pending,true,true)});
   flushNotice();
   document.addEventListener('visibilitychange',function(){if(document.hidden){stop();if(!bgActive394())clockInvalid291('背景暫停驗證')}else{returnCheck()}});window.addEventListener('pagehide',function(){stop();clockInvalid291('頁面暫停驗證')});window.addEventListener('pageshow',returnCheck);window.addEventListener('blur',function(){if(bgQuiet420())stop();else schedule()});window.addEventListener('focus',returnCheck);window.addEventListener('online',function(){start();if(auto32&&auto32.clockWait353&&!auto32.paused356){auto32.due=performance.now();if(timer343!==null){clearTimeout(timer343);timer343=null}wake343()}});window.addEventListener('offline',function(){stop();clockInvalid291('離線');setStatus('離線：恢復連線後自動檢查')});start();

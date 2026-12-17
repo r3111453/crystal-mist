@@ -94,3 +94,9 @@
 .cmTypeEntry{margin:12px 0 6px;padding-top:8px;border-top:1px solid #526c5b}.cmTypeEntry button{background:#314d40;color:#eef4e7;border:1px solid #75937d;border-radius:7px;padding:8px 12px;font:inherit;font-weight:bold;min-height:40px;max-width:100%;cursor:pointer;touch-action:manipulation}.cmTypeEntry button:focus,.cmTypeScroll:focus{outline:2px solid #f2e5ae}.training353 .cmTypeEntry,.training353 #typeChart41352{display:none}
 
 .orchard41378{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.orchard41378 .entry{min-width:0;overflow-wrap:break-word;margin:0}.orchard41378 strong{font-size:inherit}
+
+.pair90{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0}
+.pair90>div{min-width:0;padding:5px;border:1px solid currentColor;border-radius:6px;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.pair90 canvas{width:38px;height:38px;aspect-ratio:1;float:right;background:transparent}
+.pair90 progress{display:block;clear:both;width:100%;height:9px;accent-color:#38745c}
+.pair90:first-of-type progress{accent-color:#b76139}

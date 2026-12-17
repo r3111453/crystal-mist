@@ -221,7 +221,7 @@ function autoPause356(){let a=auto32;if(!a||a.paused356)return;if(a.daily435)a.d
 function autoResume356(allowBackground=false){let a=auto32;if(!a||!a.paused356||(bgQuiet420()&&!(allowBackground&&a.mode==='paid'&&a.background394)))return;if(!S||ui||battle||title||saveFailed28||conflict28||!storageOK28()){autoStop32('無法安全續訓，請確認存檔及冒險狀態');return}let now=performance.now(),p=a.paused356;a.paused356=null;if(a.daily435)a.dailyMark435=null;a.due=now+p.due;a.nextFight=now+p.fight;a.budgetMark354=now;a.budgetRunning354=false;a.budgetSave354=now;a.clockWait353=0;a.resumeClock356=true;bgMark41240(a);autoText32(a.preview?p.text:a.localClock41383?tr361('返回遊戲・確認本機計時後繼續'):'返回遊戲・確認網路時間後繼續');autoProgress355(a);dirty=true;wake343()}
 function clearStoppedText41217(){if(auto32)return;trainMessage28='';autoBar32.classList.add('hidden');autoStatus32.textContent='';autoMode32.textContent='';autoProgressEl355.textContent=''}
 function autoStop32(t){if(t)trainMessage28=t;stopTrain28();if(S&&!battle&&!saveFailed28&&!conflict28)commit28();if(t&&trainingQuotaStop41216(t)){if(!saveFailed28&&!conflict28){clearStoppedText41217();return}t=tr361('存檔異常，請先處理');trainMessage28=t}if(t&&!ui&&!battle&&!title){autoStatus32.textContent=t;autoMode32.textContent='訓練已停止';autoBar32.classList.remove('hidden');document.getElementById('autoStop32').textContent='關閉'}}
-document.getElementById('autoStop32').onclick=e=>{if(!e.isTrusted)return;if(auto32){let a=auto32;if(confirm(tr361('確定停止自動訓練？'))&&auto32===a)autoStop32('已手動停止；角色停留在目前位置。')}else clearStoppedText41217()};
+document.getElementById('autoStop32').onclick=e=>{if(!e.isTrusted)return;if(auto32){let a=auto32;if(confirm(tr361('確定停止自動訓練？'))&&auto32===a)autoStop32('已手動停止訓練。')}else clearStoppedText41217()};
 const autoDirs32=[[0,1],[0,-1],[-1,0],[1,0]];
 function walkable32(m,x,y){if(x<0||x>=W||y<0||y>=H)return false;let t=m.tiles[y][x];return !['tree','water','roof','wall','iwall','pillar','cut','rock','fruitTree','door','counter32','bed32','shelf32'].includes(t)&&!m.npcs.some(n=>n.x===x&&n.y===y&&!n.marker)}
 function autoMaps32(road){let n=Number(road.slice(1)),ids=new Set([road,'t'+n,'t'+(n+1),'h'+n,'h'+(n+1)]),cache=new Map();if(map&&ids.has(map.id))cache.set(map.id,map);return {has:id=>ids.has(id),get:id=>{if(!ids.has(id))return undefined;if(!cache.has(id))cache.set(id,makeMap(id));return cache.get(id)},set:(id,m)=>{if(ids.has(id))cache.set(id,m)},release:()=>{cache.clear();if(map&&ids.has(map.id))cache.set(map.id,map)}}}
@@ -310,7 +310,7 @@ const autoLoop32=loop;loop=function(){if(document.hidden){if(!bgActive394())auto
 const autoPress32=press;press=function(k){if(auto32){held=null;return}autoPress32(k)};
 const autoLoad32=load;load=function(s){stopTrain28();autoResume32=null;clearStoppedText41217();autoLoad32(s);if(S&&S.extra&&S.extra.autoResume355)autoResume32=JSON.parse(JSON.stringify(S.extra.autoResume355))};
 // Both modes launch directly from the same panel. Revalidate at click time.
-function trainingQuotaStop41216(t){return ['今日八小時訓練額度已用完','今日額度已用完','三天免費活動已結束','本次八小時測試已結束（累計訓練八小時已滿）','本次八小時測試場次上限已滿','已手動停止；角色停留在目前位置。'].some(k=>t===k||t===tr361(k))}
+function trainingQuotaStop41216(t){return ['今日八小時訓練額度已用完','今日額度已用完','三天免費活動已結束','本次八小時測試已結束（累計訓練八小時已滿）','本次八小時測試場次上限已滿','已手動停止訓練。'].some(k=>t===k||t===tr361(k))}
 function testVisible41216(a,now){return !!(testCampaign303&&now!==null&&now>=testCampaign303.start&&now<testCampaign303.end&&testRemaining354(a)>0&&a.attempts<TEST_MAX302)}
 // Check each mode using its actual launch eligibility, without starting or consuming anything.
 function dailyMenuReason41221(){let r=dailyReason435();if(r)return r;let old=dailyLaunch435;dailyLaunch435=true;try{return autoLimit32('paid',true)}finally{dailyLaunch435=old}}
@@ -320,7 +320,7 @@ let html='<h2>'+txt('自動訓練')+'</h2>';
 if(dailyShow){html+='<p><b>'+txt('每日八小時訓練（試行）')+'</b><br>'+txt('今日已訓練')+' '+dailyElapsed41334(DAILY_LIMIT435-dailyLeft435())+'<br>'+txt('八小時訓練剩餘時間')+' '+dailyDuration435(dailyLeft435())+(dailyReason?'<br>'+txt(dailyReason):'')+'</p>';items.push({label:tr361('開始八小時訓練'),disabled:!!dailyReason,fn:()=>launchDaily435()})}
 html+='<p><b>'+txt('一般訓練')+'</b><br>'+txt('免費剩餘場次')+' '+freeLeft367()+'｜'+txt('訓練券')+' '+ticketBalance406()+'｜'+txt('金幣訓練')+' '+t.used+'/30'+(paid&&normalShow&&paid!==dailyReason?'<br>'+txt(paid):'')+'</p>';
 if(normalShow)items.push({label:'開始一般訓練',disabled:!!paid,fn:()=>trainingLaunch352('paid')});
-html+='<p>'+txt('背景訓練')+'：'+txt(bg?'開啟':'關閉')+'<br>'+txt(bg?'開始前驗證網路時間；一般及八小時訓練期間使用本機經過時間，不自動校時。':'切換背景時暫停；返回遊戲後繼續。')+'<br>'+txt('線上收益不補算；正常關頁時自動離線訓練。')+'</p>';
+html+='<p>'+txt('背景訓練')+'：'+txt(bg?'開啟':'關閉')+'<br>'+txt(bg?'開始前驗證網路時間；一般及八小時訓練期間使用本機經過時間，不自動校時。':'切換背景時暫停；返回遊戲後繼續。')+'<br>'+txt('線上收益不補算；關頁或異常中斷後以最後可信存檔續接離線訓練。')+'</p>';
 items.push({label:tr361('離線訓練'),fn:offlineMenu41283});
 if(dailyShow||normalShow)items.push({label:tr361(bg?'關閉背景訓練':'開啟背景訓練'),fn:bgToggle394});
 if(login!=='今日已領取')items.push({label:'累積旅程補給',fn:loginMenu367});

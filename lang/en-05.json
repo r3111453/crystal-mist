@@ -542,5 +542,11 @@
   "自動訓練": "Auto training",
   "開啟離線報告彈窗": "Enable offline report pop-up",
   "關閉離線報告彈窗": "Disable offline report pop-up",
-  "訓練地點": "Training location"
+  "訓練地點": "Training location",
+  "停電、瀏覽器崩潰或強制關閉後，以最後可信存檔時間續接離線訓練；重新上線驗證網路時間後結算。": "After a power outage, browser crash, or forced shutdown, offline training resumes from the last verified save time. Rewards settle after fresh server-time verification.",
+  "任何安全地圖可啟動線上自動訓練，使用已造訪且可補給的道路；遠端訓練停止或重新登入後返回原冒險位置。": "Start online auto-training from any safe map using a visited road with safe healing access. Remote training returns you to your original position when stopped or on reloading.",
+  "線上收益不補算；關頁或異常中斷後以最後可信存檔續接離線訓練。": "Online rewards are never backfilled; closing or interrupted sessions resume offline training from the last verified save.",
+  "已手動停止訓練。": "Training stopped manually.",
+  "請先完成離線訓練結算": "Finish offline training settlement first.",
+  "目前沒有已造訪且可安全補給的訓練棲地": "No visited training habitat with safe healing access."
 }

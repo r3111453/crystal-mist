@@ -182,7 +182,13 @@ window.addEventListener('pagehide',()=>{if(trainingLocalActive41383())auto32.loc
 /* V4.13.84: automatic offline registration at a verified, normal page exit.
    Keep online and offline accounting independent; never grant from wall time alone. */
 let autoExitClock84=null,autoReturning84=false,autoMapCache84=null;
-function offlineReportPopup84(){let v=S&&S.extra.offlineResult41306;return !!(v&&v.unread&&S.extra.offlineReportPopup84!==false&&(v.wins||v.spent||v.refills))}
+const reported95=new WeakSet(),reportPanel95=offlineResultPanel41306;
+offlineResultPanel41306=function(...args){
+ let v=S&&S.extra.offlineResult41306,result=reportPanel95(...args);
+ if(v&&v.unread&&v.status!=='pending')reported95.add(v);
+ return result
+};
+function offlineReportPopup84(){let v=S&&S.extra.offlineResult41306;return !!(v&&v.unread&&!reported95.has(v)&&S.extra.offlineReportPopup84!==false&&(v.wins||v.spent||v.refills))}
 function offlineStart89(at){
  const d=new Date(at),pad=n=>('0'+n).slice(-2);
  if(!Number.isFinite(d.getTime()))return '';
@@ -276,10 +282,40 @@ function offlineGrowthHtml87(v){let d=S.extra.offlineGrowth87;if(!d||d.at!==v.at
 /* V4.13.88: preserve verified offline reservations across calendar rewards.
    Only known, non-training reward transactions may refresh a previously matching signature.
    Never repair a mismatched signature by trusting current assets. */
+// Reconstruct only signed inputs in a scratch snapshot. Never roll back live rewards.
+function resume95(p){
+ if(!autoPlan84(p)||!p.q||!S.ledger342||!ledgerCheck342(S)||!ledgerGuard342())return false;
+ let v=S.extra.offlineResult41306;
+ if(!v||v.at!==p.at||v.status!=='pending'||v.spent!==p.q.spent||v.attempts!==p.q.attempts||v.wins!==p.q.wins)return false;
+ let old=Object.assign({},S,{bag:Object.assign({},S.bag),extra:Object.assign({},S.extra)});
+ let rows=S.ledger342.rows;
+ try{
+  for(let i=rows.length-1;i>=0;i--){
+   let r=rows[i];
+   if(r.src==='離線分批結算'){
+    if(!r.changes.some(c=>c[0]==='extra:offline41283'&&c[2]===canonical342(p))||offlineSig41283(p,old)!==p.sig)return false;
+    let next=Object.assign({},p,{sig:offlineSig41283(p)});
+    return reward3510([[S.extra,'offline41283',next]],'離線結算續接')
+   }
+   if(!['旅人共享果園','累積旅程補給','每日問答開始','每日問答作答'].includes(r.src))return false;
+   for(let [k,a,b] of r.changes){
+    if(k==='extra:quiz325'||k==='extra:orchard41378')continue;
+    let obj,key;
+    if(k==='cash'){obj=old;key=k}
+    else if(/^bag:[a-zA-Z0-9]+$/.test(k)){obj=old.bag;key=k.slice(4)}
+    else if(k==='extra:login367'||k==='extra:loginReserve41280'){obj=old.extra;key=k.slice(6)}
+    else return false;
+    if(!Object.prototype.hasOwnProperty.call(obj,key)||canonical342(obj[key])!==b)return false;
+    obj[key]=JSON.parse(a)
+   }
+  }
+ }catch(e){return false}
+ return false
+}
 const rewardCalendar88=reward3510;
 reward3510=function(changes,source){
  let p=offlinePlan41283();
- if(!autoPlan84(p)||!['累積旅程補給','節日自動贈禮','節日贈禮補領'].includes(source)||offlineSig41283(p)!==p.sig||!ledgerGuard342())return rewardCalendar88(changes,source);
+ if(!autoPlan84(p)||!['累積旅程補給','節日自動贈禮','節日贈禮補領','旅人共享果園','每日問答作答'].includes(source)||offlineSig41283(p)!==p.sig||!ledgerGuard342())return rewardCalendar88(changes,source);
  // Compute the new signature on exactly the intended transaction, then restore
  // before invoking the normal ledger and atomic save path.
  let undo=[],next=Object.assign({},p);try{for(let [o,k,v] of changes){undo.push([o,k,Object.prototype.hasOwnProperty.call(o,k),o[k]]);o[k]=v}next.sig=offlineSig41283(next)}finally{for(let i=undo.length-1;i>=0;i--){let [o,k,had,v]=undo[i];if(had)o[k]=v;else delete o[k]}}
@@ -366,6 +402,24 @@ function spread92(m,k,v,side,opp){
  });
  return tr361(v.name)+' · '+(lines.length?lines.join(' / '):tr361('無法行動'))
 }
+function pairAI96(m,targets){
+  let best=-1,k=-1,j=0;
+  for(let n of pairMoves90(m))targets.forEach((target,index)=>{
+   if(!target.hp)return;
+   let v=pairMove90(m,n),damage=expected30(m,target,v),score=(Math.min(target.hp,damage)+(damage>=target.hp?60:0))*accuracy30(m,v)+(v.ail&&!target.ailment?6:0);
+   if(score>best){best=score;k=n;j=index}
+  });
+  for(let n of pairMoves90(m)){
+   let v=pairMove90(m,n);
+   if(!canSpread92(v,targets))continue;
+   let score=targets.reduce((sum,e)=>{
+    let amount=expected30(m,e,v)*.65;
+    return sum+Math.min(e.hp,amount)+(amount>=e.hp?60:0)
+   },0)*accuracy30(m,v);
+   if(score>best){best=score;k=n;j=-2}
+  }
+  return {k,j}
+}
 function pairRun90(d,orders){
  let saved=stages30,field=trainingField30;
  stages30=d.stages;trainingField30=d.field;
@@ -379,6 +433,7 @@ function pairRun90(d,orders){
  for(let i=0;i<2;i++){
   let m=d.team[0][i],o=orders[i];
   if(!m.hp)continue;
+  if(d.partner&&i===1)o=pairAI96(m,d.team[1]);
   if(o&&o.swap===true){
    if(swap>=0||!d.bench[0]||!d.bench[0].hp||o.k!==undefined||o.j!==undefined)return false;
    swap=i;continue
@@ -392,22 +447,7 @@ function pairRun90(d,orders){
  let npc=pairNpcSwitch91(d);
  d.team[1].forEach((m,i)=>{
   if(!m.hp||i===npc)return;
-  let best=-1,k=-1,j=0;
-  for(let n of pairMoves90(m))d.team[0].forEach((target,index)=>{
-   if(!target.hp)return;
-   let v=pairMove90(m,n),damage=expected30(m,target,v),score=(Math.min(target.hp,damage)+(damage>=target.hp?60:0))*accuracy30(m,v)+(v.ail&&!target.ailment?6:0);
-   if(score>best){best=score;k=n;j=index}
-  });
-  for(let n of pairMoves90(m)){
-   let v=pairMove90(m,n);
-   if(!canSpread92(v,d.team[0]))continue;
-   let score=d.team[0].reduce((sum,e)=>{
-    let amount=expected30(m,e,v)*.65;
-    return sum+Math.min(e.hp,amount)+(amount>=e.hp?60:0)
-   },0)*accuracy30(m,v);
-   if(score>best){best=score;k=n;j=-2}
-  }
-  enqueue(1,i,k,j)
+  let {k,j}=pairAI96(m,d.team[0]);enqueue(1,i,k,j)
  });
  queue.sort((a,b)=>b.pri-a.pri||b.speed-a.speed||a.tie-b.tie);
  d.log=[];
@@ -453,11 +493,17 @@ function cupMenu93(){
  show('<h2>'+esc(t('曦風雙打盃'))+' · '+cups93.filter((_,i)=>won93(i)).length+'/3</h2><p>'+esc(t('選三隻夥伴，前兩隻先發。雙方皆為 Lv.50，原隊伍不消耗資源。每關首勝自動儲存，途中退出須重打該場。'))+'</p>'+(reason?'<p>'+esc(t(reason))+'</p>':''),items.concat({label:t('返回'),fn:explore470}),true,explore470)
 }
 function pairPractice90(index=null){
- const cup=Number.isInteger(index),leave=cup?cupMenu93:explore470;
+ const partner=index==='partner',cup=Number.isInteger(index),leave=cup?cupMenu93:explore470;
  if(cup&&(!open93(index)||S.party.length<3||offlinePlan41283()))return cupMenu93();
  if(!discoveryAllowed496()||!friendAllowed473())return;
- const owner=S,t=tr361,h=k=>esc(t(k)),title90='<h2>'+h(cup?cups93[index][0]:'雙打對戰演練')+'</h2>';
- let ids=[],foes=[],d,orders,actors,size=cup?3:2;
+ const owner=S,t=tr361,h=k=>esc(t(k)),title90='<h2>'+h(partner?'同伴雙打':cup?cups93[index][0]:'雙打對戰演練')+'</h2>';
+ let ids=[],foes=[],d,orders,actors,size=cup?3:2,ally;
+ function partnerSelect(){
+  d=null;
+  let back=()=>{ids=[];choose()};
+  panel('<p>'+h('選擇同行訓練家')+'</p><p>'+h('你指揮 1 號，同伴自行指揮 2 號。一方倒下後，另一方可繼續戰鬥。')+'</p>',
+   [['潮汐領航員',5],['雲脊巡守員',7],['森野研究員',1]].map(a=>({label:t(a[0])+' · '+t(species[a[1]][0]),fn:()=>{ally=a;setup()}})).concat(button('返回',back)),back)
+ }
  function panel(body,items,back){
   let screen;
   function guarded(fn){return ()=>{if(S===owner&&ui===screen&&discoveryAllowed496()&&friendAllowed473())fn()}}
@@ -474,21 +520,22 @@ function pairPractice90(index=null){
  function choose(){
   d=null;
   let back=()=>{if(!cup&&size===3&&ids.length===2){size=2;setup()}else if(ids.length){ids.pop();choose()}else leave()};
-  let items=S.party.map((m,i)=>({label:(i+1)+' '+companionName41233(m)+(ids.includes(i)?' ✓':''),disabled:S.party.length<2||ids.includes(i),fn:()=>{ids.push(i);if(ids.length===size)setup();else choose()}}));
-  panel('<p>'+h(S.party.length<2?'隊伍至少需要兩隻夥伴。':ids.length===2?'選擇替補夥伴':'選擇兩隻夥伴')+' · '+ids.length+'/'+size+'</p><p>'+h(cup?'選三隻夥伴，前兩隻先發。雙方皆為 Lv.50，原隊伍不消耗資源。每關首勝自動儲存，途中退出須重打該場。':size===3?'雙方各三隻，統一為 Lv.50。前兩隻先發，第三隻替補。演練沒有獎勵，離開即結束。':'雙方各兩隻，統一為 Lv.50。演練不消耗道具或體力，沒有獎勵，離開即結束。')+'</p>',items.concat(button('返回',back)),back)
+  let items=S.party.map((m,i)=>({label:(i+1)+' '+companionName41233(m)+(ids.includes(i)?' ✓':''),disabled:(!partner&&S.party.length<2)||ids.includes(i),fn:()=>{ids.push(i);if(partner)return partnerSelect();if(ids.length===size)setup();else choose()}}));
+  panel('<p>'+h(partner?'選擇一隻夥伴':S.party.length<2?'隊伍至少需要兩隻夥伴。':ids.length===2?'選擇替補夥伴':'選擇兩隻夥伴')+' · '+ids.length+'/'+(partner?1:size)+'</p><p>'+h(cup?'選三隻夥伴，前兩隻先發。雙方皆為 Lv.50，原隊伍不消耗資源。每關首勝自動儲存，途中退出須重打該場。':size===3?'雙方各三隻，統一為 Lv.50。前兩隻先發，第三隻替補。演練沒有獎勵，離開即結束。':'雙方各兩隻，統一為 Lv.50。演練不消耗道具或體力，沒有獎勵，離開即結束。')+'</p>',items.concat(button('返回',back)),back)
  }
  function setup(){
   d=null;
-  let back=()=>{ids.pop();choose()};
+  let back=partner?partnerSelect:()=>{ids.pop();choose()};
   let pool=[1,3,5,7,9,11,13,15].filter(id=>!foes.includes(id));
   if(cup)foes=cups93[index][1].slice();else if(!foes.length)foes=[pool.splice(rnd(pool.length),1)[0],pool.splice(rnd(pool.length),1)[0]];
   if(size===3&&foes.length===2)foes.push(pool[rnd(pool.length)]);
   let options=[button(cup?'開始盃賽':'開始演練',start)];
-  if(size===2&&S.party.length>=3)options.push(button('加入替補',()=>{size=3;choose()}));
+  if(!partner&&size===2&&S.party.length>=3)options.push(button('加入替補',()=>{size=3;choose()}));
   options.push(button('返回',back));
-  panel('<p>'+ids.map((i,n)=>(n===2?h('替補')+' · ':'')+esc(companionName41233(S.party[i]))).join(' ＋ ')+'<br>VS<br>'+foes.slice(0,size).map((i,n)=>(n===2?h('替補')+' · ':'')+h(species[i][0])).join(' ＋ ')+'</p><p>'+h('雙方確認後依招式優先度與速度行動。目標倒下時改攻另一隻。無法使用逃跑封鎖招式。')+'</p>'+(size===3?'<p>'+h('換位先於攻擊，會用掉該位置的行動並清除退場者的能力階級。替補保留 HP、PP 和異常狀態。')+' '+h('回合結束時自動補位。三隻全倒才算落敗。')+'</p>':''),options,back)
+  panel('<p>'+ids.map((i,n)=>(n===2?h('替補')+' · ':'')+esc(companionName41233(S.party[i]))).join(' ＋ ')+(partner?' ＋ '+h(ally[0])+' · '+h(species[ally[1]][0]):'')+'<br>VS<br>'+foes.slice(0,size).map((i,n)=>(n===2?h('替補')+' · ':'')+h(species[i][0])).join(' ＋ ')+'</p><p>'+h('雙方確認後依招式優先度與速度行動。目標倒下時改攻另一隻。無法使用逃跑封鎖招式。')+'</p>'+(size===3?'<p>'+h('換位先於攻擊，會用掉該位置的行動並清除退場者的能力階級。替補保留 HP、PP 和異常狀態。')+' '+h('回合結束時自動補位。三隻全倒才算落敗。')+'</p>':''),options,back)
  }
  function start(){d=pairState90(ids,foes.slice(0,size));
+  if(partner){d.partner=true;d.team[0].push(mon(ally[1],50))}
   if(cup)d.team[1].concat(d.bench[1]).forEach((m,i)=>{
    m.iv=Array(6).fill(17+7*index);m.ev=[40,75,110].map(x=>x*index);
    m.heldItem=[['berry','',''],['powerCharm','guardCharm','berry'],['powerCharm','berry','guardCharm']][index][i];
@@ -510,7 +557,7 @@ function pairPractice90(index=null){
    if(n===false)return rewardError3510();
    if(n)prize=' · '+h('首勝獎勵')+' +'+n+' G'
   }
-  orders={};actors=[0,1].filter(i=>d.team[0][i].hp>0);
+  orders={};actors=(partner?[0]:[0,1]).filter(i=>d.team[0][i].hp>0);
   if(!d.log.length)return pick(0);
   let back=()=>{ids=[];foes=[];size=cup?3:2;choose()};
   panel(board()+'<p>'+d.log.map(esc).join('<br>')+'</p>'+(result?'<h3>'+h(result)+prize+'</h3>':''),result?[button('再戰',start),button('重新選擇',back),button(cup?'曦風雙打盃':'返回',leave)]:[button('下一回合',()=>pick(0)),button(cup?'退出盃賽':'退出演練',()=>quit(next))],result?back:()=>quit(next))
@@ -536,8 +583,9 @@ function pairPractice90(index=null){
   panel(board()+'<p>'+h('回合')+' '+d.round+' · '+esc(pairName90(0,i,m))+'</p>',items.concat(button('返回',back)),back)
  }
  function confirmRound(){
-  let back=()=>pick(actors.length-1);
+  let back=actors.length?()=>pick(actors.length-1):next;
   let summary=actors.map(i=>{let o=orders[i];if(o.swap)return (i+1)+' '+h('換位')+' → '+esc(companionName41233(d.bench[0]));let v=pairMove90(d.team[0][i],o.k);return (i+1)+' '+h(v.name)+' → '+(o.j===-2?h('範圍攻擊')+' A+B':pairSelf90(v)?'↺':'AB'[o.j])}).join('<br>');
+  if(partner&&d.team[0][1].hp)summary+=(summary?'<br>':'')+'2 · '+h(ally[0])+' · '+h('同伴自行行動');
   panel(board()+'<p>'+summary+'</p>',[button('確認行動',()=>{if(pairRun90(d,orders))next();else pick(0)}),button('返回',back),button(cup?'退出盃賽':'退出演練',()=>quit(confirmRound))],back)
  }
  choose()
@@ -550,8 +598,8 @@ wake343();document.addEventListener('visibilitychange',()=>{held=null;if(documen
 
 
 (function(){
-  var CURRENT='4.13.94', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
-  var RELEASE_NOTES=["修正上線後同一筆待結算紀錄可能連續開啟兩次離線訓練視窗的問題。"];
+  var CURRENT='4.13.96', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
+  var RELEASE_NOTES=["探索與挑戰新增同伴雙打，可與三位訓練家之一組隊，各自指揮一隻夥伴。"];
   var ONLINE=/^https?:$/.test(location.protocol), timer=null, busy=false, pending=null, latest=null,lastCheck=null,lastVersionCheck=null,lastFullAttempt=null,backoffUntil=0,seq=0,lastVersionTag=null,returnVersionDue=false,noticeKind="",noticeVersion="",requiredFloor=null,requiredSnoozeUntil=0,requiredSnoozeVersion="",noticeRequired=false;
   var notice=document.getElementById('updateNotice'), heading=document.getElementById('updateTitle'), details=document.getElementById('updateDetails'), apply=document.getElementById('updateApply'), dismiss=document.getElementById('updateDismiss'), checkBtn=document.getElementById('checkUpdateBtn'), status=document.getElementById('updateStatus'), requiredRecall=document.getElementById('requiredRecall41270');
   // Official notices are separate from chat and version prompts. No new request or timer.

@@ -606,5 +606,15 @@
   "確定退出本場盃賽？": "Leave this cup match?",
   "隊伍至少需要三隻夥伴。": "You need three companions.",
   "請先完成離線訓練結算。": "Settle offline training first.",
-  "修正上線後同一筆待結算紀錄可能連續開啟兩次離線訓練視窗的問題。": "Fixed an issue that could open the offline training panel twice for the same pending session on login."
+  "修正上線後同一筆待結算紀錄可能連續開啟兩次離線訓練視窗的問題。": "Fixed an issue that could open the offline training panel twice for the same pending session on login.",
+  "離線分批結算期間操作共享果園或領取每日問答獎勵後，可繼續結算。舊紀錄核對成功後自動續算。": "Offline batches can continue after orchard actions or quiz rewards. Previous sessions resume after verification.",
+  "探索與挑戰新增同伴雙打，可與三位訓練家之一組隊，各自指揮一隻夥伴。": "Team up with one of three trainers in Partner Doubles under Exploration & Challenges. Each trainer commands one companion.",
+  "同伴雙打": "Partner Doubles",
+  "選擇一隻夥伴": "Choose one companion",
+  "選擇同行訓練家": "Choose a partner trainer",
+  "你指揮 1 號，同伴自行指揮 2 號。一方倒下後，另一方可繼續戰鬥。": "You command slot 1. Your partner controls slot 2. If one falls, the other can keep fighting.",
+  "同伴自行行動": "Partner acts independently",
+  "潮汐領航員": "Tide Navigator",
+  "雲脊巡守員": "Ridge Ranger",
+  "森野研究員": "Forest Researcher"
 }

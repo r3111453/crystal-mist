@@ -557,5 +557,7 @@
   "線上與自動離線共用偏好；若棲地不符合安全條件，系統會改選可用道路。": "Online and automatic offline training share this preference. If the habitat is unsafe, another eligible road is selected.",
   "夥伴等級成長": "Companion level gains",
   "新增線上與離線共用訓練棲地偏好，安全條件不足時自動改選。": "Online and offline training now share a preferred habitat, with a safe alternative if needed.",
-  "離線旅程報告新增逐隻夥伴等級成長，減少重複路線搜尋及切換視窗時的額外存檔。": "The offline journey report shows each companion’s level gains; repeated route searches and extra saves during window switching are reduced."
+  "離線旅程報告新增逐隻夥伴等級成長，減少重複路線搜尋及切換視窗時的額外存檔。": "The offline journey report shows each companion’s level gains; repeated route searches and extra saves during window switching are reduced.",
+  "修正跨日累積補給與節日贈禮可能中斷自動離線結算的問題。": "Fixed an issue where accumulated daily supplies or holiday gifts could interrupt automatic offline settlement across dates.",
+  "離線結算等待校時失效時可重新驗證，未閱讀的結算報告於安全空閒時重新顯示。": "Offline settlement retries expired time verification; unread reports reappear when it is safe and idle."
 }

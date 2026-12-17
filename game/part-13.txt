@@ -268,6 +268,36 @@ const settleGrowth87=offlineSettle41283;offlineSettle41283=function(...a){report
 const recordGrowth87=offlineRecord41306;offlineRecord41306=function(p,a,status){let v=recordGrowth87(p,a,status);if(reportStart87){let old=S.extra.offlineGrowth87,prior=old&&old.at===p.at&&old.rows.length===S.party.length?old.rows:null;S.extra.offlineGrowth87={at:p.at,rows:S.party.map((m,i)=>[m.id,prior?prior[i][1]:reportStart87[i],m.l])}}return v};
 function offlineGrowthHtml87(v){let d=S.extra.offlineGrowth87;if(!d||d.at!==v.at)return '';let rows=d.rows.filter(x=>x[2]>x[1]);return rows.length?'<p><b>'+esc(tr361('夥伴等級成長'))+'</b><br>'+rows.map(x=>esc(tr361(species[x[0]][0]))+' Lv.'+x[1]+' → '+x[2]).join('<br>')+'</p>':''}
 
+/* V4.13.88: preserve verified offline reservations across calendar rewards.
+   Only known, non-training reward transactions may refresh a previously matching signature.
+   Never repair a mismatched signature by trusting current assets. */
+const rewardCalendar88=reward3510;
+reward3510=function(changes,source){
+ let p=offlinePlan41283();
+ if(!autoPlan84(p)||!['累積旅程補給','節日自動贈禮','節日贈禮補領'].includes(source)||offlineSig41283(p)!==p.sig||!ledgerGuard342())return rewardCalendar88(changes,source);
+ // Compute the new signature on exactly the intended transaction, then restore
+ // before invoking the normal ledger and atomic save path.
+ let undo=[],next=Object.assign({},p);try{for(let [o,k,v] of changes){undo.push([o,k,Object.prototype.hasOwnProperty.call(o,k),o[k]]);o[k]=v}next.sig=offlineSig41283(next)}finally{for(let i=undo.length-1;i>=0;i--){let [o,k,had,v]=undo[i];if(had)o[k]=v;else delete o[k]}}
+ let ok=rewardCalendar88(changes.concat([[S.extra,'offline41283',next]]),source);
+ if(ok){if(offlineReturn41293===p)offlineReturn41293=next;if(offlineBlocked41288===p)offlineBlocked41288=null;wake343()}return ok;
+};
+// A delayed return may miss the short-lived receipt. Use the existing network
+// time synchronizer and scheduler, only while an unfinished return needs it.
+const idleReturn88=offlineIdle41288;
+offlineIdle41288=function(now){
+ if(!S||!momSafe388()||ui||held||walkFrame||bgQuiet420())return false;
+ let p=offlinePlan41283();
+ if(autoPlan84(p)&&autoReturning84&&p!==offlineBlocked41288){
+  if(now<offlineNext41288){wake343(Math.max(16,offlineNext41288-now));return false}
+  if(!freezeAutoOffline84()){
+   if(autoReturning84&&navigator.onLine!==false&&syncClock322&&!clockEvidence41222(0)){let delay=syncClock322(true);offlineNext41288=now+Math.max(5000,Number(delay)||15000);wake343(offlineNext41288-now)}
+   return false;
+  }
+ }
+ if(!offlinePlan41283()&&offlineReportPopup84()){offlineResultPanel41306(closeUI);return true}
+ return idleReturn88(now);
+};
+
 wake343();document.addEventListener('visibilitychange',()=>{held=null;if(document.hidden){if(arrival463){let a=arrival463;arrivalClear463();if(a.ui===ui)closeUI()}if(S&&!battle&&!auto32)safeSave(true)}else{dirty=true;if(!auto32)refresh()}});window.addEventListener('pagehide',()=>{if(S&&!battle)safeSave(true)});startTitle();startupUI370=ui;refresh();bootLocale361();
 
 
@@ -275,8 +305,8 @@ wake343();document.addEventListener('visibilitychange',()=>{held=null;if(documen
 
 
 (function(){
-  var CURRENT='4.13.87', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
-  var RELEASE_NOTES=["新增線上與離線共用訓練棲地偏好，安全條件不足時自動改選。","離線旅程報告新增逐隻夥伴等級成長，減少重複路線搜尋及切換視窗時的額外存檔。"];
+  var CURRENT='4.13.88', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
+  var RELEASE_NOTES=["修正跨日累積補給與節日贈禮可能中斷自動離線結算的問題。","離線結算等待校時失效時可重新驗證，未閱讀的結算報告於安全空閒時重新顯示。"];
   var ONLINE=/^https?:$/.test(location.protocol), timer=null, busy=false, pending=null, latest=null,lastCheck=null,lastVersionCheck=null,lastFullAttempt=null,backoffUntil=0,seq=0,lastVersionTag=null,returnVersionDue=false,noticeKind="",noticeVersion="",requiredFloor=null,requiredSnoozeUntil=0,requiredSnoozeVersion="",noticeRequired=false;
   var notice=document.getElementById('updateNotice'), heading=document.getElementById('updateTitle'), details=document.getElementById('updateDetails'), apply=document.getElementById('updateApply'), dismiss=document.getElementById('updateDismiss'), checkBtn=document.getElementById('checkUpdateBtn'), status=document.getElementById('updateStatus'), requiredRecall=document.getElementById('requiredRecall41270');
   // Official notices are separate from chat and version prompts. No new request or timer.

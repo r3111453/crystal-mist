@@ -169,6 +169,7 @@ clockInvalid291('等待驗證');
 /* V3.2: visible, bounded auto-training travel. No extra interval or image assets. */
 let auto32=null,autoResume32=null;
 var quietFocus420=false, pendingSave420=null,bgFlush41240=false;
+var quietUntil86=0,quietEntered86=false,quietSave86=false,quietReturn86=false;
 const BG_STEP420=5000,BG_WALK_SAVE420=15000;
 // Background callbacks can be throttled to roughly a minute. Advance the existing
 // state machine on its scheduled timeline, never fabricate rewards or persist debt.
@@ -186,7 +187,7 @@ function bgRun41240(){let a=auto32;if(!bgActive394())return;let now=performance.
  if(!continuous&&a.daily435)a.dailyMark435=null;
  if(!eligible){a.due=Math.max(a.due,now);if(a.due<=now)autoTick32();return}
  let floor=Math.max(now-BG_CATCHUP41240,prev.mono);if(a.due<floor){let shift=floor-a.due;a.due=floor;a.nextFight+=shift}
- let started=performance.now(),r=a.daily435?dailyRecord435():null;a.bgBatch41334=a.daily435?{day,base:r&&r.day===day?r.ms:0,fights:0}:null;try{for(let i=0;i<BG_MAX_TICKS41240&&bgActive394()&&auto32===a&&a.due<=now&&performance.now()-started<35;i++){
+ let started=performance.now(),r=a.daily435?dailyRecord435():null;a.bgBatch41334=a.daily435?{day,base:r&&r.day===day?r.ms:0,fights:0}:null;try{for(let i=0;i<BG_MAX_TICKS41240&&bgActive394()&&auto32===a&&a.due<=now&&performance.now()-started<12;i++){
   if(clockNow291()===null||a.clockWait353||a.resumeClock356){a.due=performance.now();autoTick32();break}
   let scheduled=a.due,real=performance.now(),offset=Math.max(0,real-scheduled),phase=a.phase;
   a.due=real;a.nextFight+=offset;
@@ -200,8 +201,8 @@ function bgRun41240(){let a=auto32;if(!bgActive394())return;let now=performance.
 }
 function bgQuiet420(){return bgFlush41240||document.hidden||(quietFocus420&&(!auto32||auto32.mode==='paid'&&auto32.background394))}
 function collapseReplay420(a){if(!a||a.phase!=='combatReplay'||!a.replay||a.quietReplay420)return;let now=performance.now(),remain=Math.max(0,a.due-now);for(let i=a.replayIndex+1;i<a.replay.length;i++)remain+=a.replay[i].actor==='result'?1600:750;a.replay=null;a.preview=null;a.quietReplay420=true;a.due=now+remain;autoText32('戰鬥已結算・等待下一次訓練')}
-function enterQuiet420(){held=null;pauseSound365();if(timer343!==null){clearTimeout(timer343);timer343=null}pausePatrol301();terrain343=null;resetNPC343();if(bgActive394()){collapseReplay420(auto32);auto32.sample370=null;if(!auto32.bgSample41240)bgMark41240(auto32);wake343(bgWakeDelay41334(auto32))}else autoPause356()}
-function leaveQuiet420(){if(bgQuiet420())return;let a=auto32;if(a&&a.bgSample41240){if(bgActive394()&&a.due<=performance.now()){bgFlush41240=true;try{bgRun41240()}finally{bgFlush41240=false}}a.bgSample41240=null}touchActivity422();autoResume356();if(pendingSave420!==null){let t=pendingSave420;pendingSave420=null;saveStatus28(t)}if(auto32){auto32.sample370=null;autoStatus32.textContent=auto32.text;if(words361)textLocale361(autoStatus32);autoProgress355(auto32)}dirty=true;wake343()}
+function enterQuiet420(){if(quietEntered86)return;quietEntered86=true;quietReturn86=false;if(auto32)quietUntil86=performance.now()+400;held=null;pauseSound365();if(timer343!==null){clearTimeout(timer343);timer343=null}pausePatrol301();terrain343=null;resetNPC343();if(bgActive394()){collapseReplay420(auto32);auto32.sample370=null;if(!auto32.bgSample41240)bgMark41240(auto32);wake343(bgWakeDelay41334(auto32))}else autoPause356()}
+function leaveQuiet420(){if(bgQuiet420()||!quietEntered86)return;quietEntered86=false;let a=auto32;if(a){quietUntil86=performance.now()+400;if(timer343!==null){clearTimeout(timer343);timer343=null}quietReturn86=!!a.bgSample41240;}touchActivity422();autoResume356();if(pendingSave420!==null){let t=pendingSave420;pendingSave420=null;saveStatus28(t)}if(auto32){auto32.sample370=null;autoStatus32.textContent=auto32.text;if(words361)textLocale361(autoStatus32);autoProgress355(auto32)}dirty=true;wake343()}
 
 const bgKey394='crystal_mist_background_training_v394';
 function bgPref394(){try{let v=localStorage.getItem(bgKey394);return v===null||v==='1'}catch(e){return false}}

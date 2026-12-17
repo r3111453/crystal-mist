@@ -255,15 +255,15 @@ const startRemote85=autoStart32;autoStart32=function(mode){
  return ledgerScope342('任意地點啟動線上訓練',()=>{let r={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};S.extra.remoteReturn85=r;S.loc=p.id;S.x=p.x;S.y=p.y;map=makeMap(p.id);remoteStarting85=true;let ok=false;try{ok=startRemote85(mode);return ok}finally{remoteStarting85=false;if(!ok)restoreRemote85()}});
 };
 
-wake343();document.addEventListener('visibilitychange',()=>{held=null;if(document.hidden){if(arrival463){let a=arrival463;arrivalClear463();if(a.ui===ui)closeUI()}if(S&&!battle)safeSave(true)}else{dirty=true;refresh()}});window.addEventListener('pagehide',()=>{if(S&&!battle)safeSave(true)});startTitle();startupUI370=ui;refresh();bootLocale361();
+wake343();document.addEventListener('visibilitychange',()=>{held=null;if(document.hidden){if(arrival463){let a=arrival463;arrivalClear463();if(a.ui===ui)closeUI()}if(S&&!battle&&!auto32)safeSave(true)}else{dirty=true;if(!auto32)refresh()}});window.addEventListener('pagehide',()=>{if(S&&!battle)safeSave(true)});startTitle();startupUI370=ui;refresh();bootLocale361();
 
 
 /* Version notifications, independent script. */
 
 
 (function(){
-  var CURRENT='4.13.85', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
-  var RELEASE_NOTES=["停電、瀏覽器崩潰或強制關閉後，以最後可信存檔時間續接離線訓練；重新上線驗證網路時間後結算。","任何安全地圖可啟動線上自動訓練，使用已造訪且可補給的道路；遠端訓練停止或重新登入後返回原冒險位置。"];
+  var CURRENT='4.13.86', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
+  var RELEASE_NOTES=["完整移除世界聊天及其外部連線，保留 Discord 攻略交流入口。","線上自動訓練切換視窗時延後非必要運算、合併可見狀態存檔，保留戰鬥結算與停電續接保護。"];
   var ONLINE=/^https?:$/.test(location.protocol), timer=null, busy=false, pending=null, latest=null,lastCheck=null,lastVersionCheck=null,lastFullAttempt=null,backoffUntil=0,seq=0,lastVersionTag=null,returnVersionDue=false,noticeKind="",noticeVersion="",requiredFloor=null,requiredSnoozeUntil=0,requiredSnoozeVersion="",noticeRequired=false;
   var notice=document.getElementById('updateNotice'), heading=document.getElementById('updateTitle'), details=document.getElementById('updateDetails'), apply=document.getElementById('updateApply'), dismiss=document.getElementById('updateDismiss'), checkBtn=document.getElementById('checkUpdateBtn'), status=document.getElementById('updateStatus'), requiredRecall=document.getElementById('requiredRecall41270');
   // Official notices are separate from chat and version prompts. No new request or timer.

@@ -436,34 +436,7 @@ function giftCodePanel41223(c){let p=giftParse41223(c),t=giftText41223;if(!p)ret
 function giftHistory41223(page=0){if(!giftAllowed41223()||!giftProfile41223())return;let a=giftProfile41223().sent,n=Math.ceil(a.length/8),t=giftText41223;page=Math.max(0,Math.min(page,n-1));let items=a.slice(Math.max(0,a.length-(page+1)*8),a.length-page*8).reverse().map(c=>{let p=giftParse41223(c);return {label:giftDisplay41225(p)+' · '+p.to.slice(0,8),fn:()=>giftCodePanel41223(c)}});if(page>0)items.push({label:'上一頁',fn:()=>giftHistory41223(page-1)});if(page+1<n)items.push({label:'下一頁',fn:()=>giftHistory41223(page+1)});items.push({label:'返回',fn:giftMenu41223});show('<h2>'+t('寄送紀錄')+'</h2>'+(n>1?'<p>'+(page+1)+' / '+n+'</p>':''),items,true,giftMenu41223)}
 function giftReceiveForm41223(draftCode=''){if(!giftAllowed41223()||!giftProfile41223())return;let t=giftText41223;show('<h2>'+t('收取')+'</h2><p>'+t('貼上對方提供的完整寄送碼。')+'</p>'+giftField41223('giftReceive41223',typeof draftCode==='string'?draftCode:'')+'<p>'+t('道具、金幣及夥伴分別寄送；請先與對方確認交易內容，無成交擔保。')+'</p>',[{label:'檢查寄送碼',fn:()=>{let code=document.getElementById('giftReceive41223').value,p=giftParse41223(code),g=giftProfile41223(),edit=()=>giftReceiveForm41223(code);if(!p||p.to!==g.id||g.received.includes(p.id)){dialog(tr361('寄送碼無效、收件人不符或已領取。'),edit);return}if(p.kind==='M'&&(S.box.length>=1000||S.party.concat(S.box).some(m=>m.uid342===p.mon.uid342))){dialog(tr361('寄存箱已滿或已有相同身分的夥伴。'),giftMenu41223);return}show('<h2>'+t('確認收取')+'</h2><p>'+esc(giftDisplay41225(p))+'</p>'+(p.kind==='M'?'<p>'+t('夥伴將加入寄存箱。')+'</p>':'')+'<p style="overflow-wrap:anywhere">'+t('寄件代號')+'：'+esc(p.from)+'</p>',[{label:'確認收取',fn:()=>{if(giftReceive41223(p.code))dialog(tr361('已收取。'),giftMenu41223);else dialog(tr361('收取未完成，請檢查寄送碼及存檔狀態。'),giftMenu41223)}},{label:'返回修改',fn:edit}],true,edit)}},{label:'返回',fn:giftMenu41223}],true,giftMenu41223)}
 
-// V4.12.28: Chatango lives in a cross-origin iframe, never a script in the game document.
-const chatTab41228=document.getElementById('chatTab41228'),chatPanel41228=document.getElementById('chatPanel41228'),chatHost41228=document.getElementById('chatHost41228'),chatClose41228=document.getElementById('chatClose41228');
-// V4.12.60: one iframe, responsive defaults, UI-only preference.
-const chatWide41260=typeof window.matchMedia==='function'?window.matchMedia('(min-width:1600px) and (min-height:700px) and (pointer:fine)'):null;
-const chatChoices41260={};
-function chatMode41260(){return chatWide41260&&chatWide41260.matches?'wide':'compact'}
-function chatPreference41260(){let k=chatMode41260(),v=chatChoices41260[k];if(v===undefined){try{v=localStorage.getItem('crystalMist.chatView41260.'+k)}catch(e){}}return v==='open'?'open':v==='closed'?'closed':'preview'}
-function rememberChat41260(v){for(let k of ['wide','compact']){chatChoices41260[k]=v;try{localStorage.setItem('crystalMist.chatView41260.'+k,v)}catch(e){}}}
-function ensureChat41258(){if(chatHost41228.firstChild)return;let f=document.createElement('iframe');f.id='chatFrame41228';f.title=tr361('世界聊天');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');f.setAttribute('referrerpolicy','no-referrer');f.src='https://crystalmistgame.chatango.com/';chatHost41228.appendChild(f)}
-function closeChat41228(focus=false){document.documentElement.classList.remove('chatActive41313');chatPanel41228.classList.add('hidden');chatPanel41228.classList.remove('chatPreview41311');chatPanel41228.setAttribute('aria-labelledby','chatTitle41228');chatTab41228.setAttribute('aria-expanded','false');if(focus){held=null;chatTab41228.focus()}}
-function openChat41228(focus=false,preview=false){ensureChat41258();document.documentElement.classList.add('chatActive41313');chatPanel41228.classList.remove('hidden');chatPanel41228.classList.toggle('chatPreview41311',preview);chatPanel41228.setAttribute('aria-labelledby',preview?'chatPreviewTitle41311':'chatTitle41228');chatTab41228.setAttribute('aria-expanded','true');if(focus){held=null;(preview?document.getElementById('chatExpand41311'):chatClose41228).focus()}}
-function chatLayout41260(){let mode=chatPreference41260();if(mode==='open')openChat41228();else if(mode==='preview'||chatHost41228.firstChild)openChat41228(false,true);else closeChat41228()}
-let chatPending41261=false;
-const chatDock41261=document.getElementById('chatDock41228');
-function returnGame41261(){held=null;C.focus()}
-function userChat41260(open){chatPending41261=false;rememberChat41260(open?'open':'preview');if(open)openChat41228(true);else{openChat41228(false,true);returnGame41261()}}
-document.getElementById('chatRelease41310').addEventListener('click',e=>{if(!e.isTrusted)return;if(!window.confirm(tr361('中斷聊天會清除尚未送出的聊天文字，確定釋放資源？')))return;chatPending41261=false;for(let k of ['wide','compact']){chatChoices41260[k]='closed';try{localStorage.setItem('crystalMist.chatView41260.'+k,'closed')}catch(err){}}chatHost41228.textContent='';closeChat41228();returnGame41261()});
-document.getElementById('chatReturn41261').addEventListener('click',e=>{if(e.isTrusted)returnGame41261()});
-chatTab41228.addEventListener('click',e=>{if(e.isTrusted)userChat41260(true)});document.getElementById('chatExpand41311').addEventListener('click',e=>{if(e.isTrusted)userChat41260(true)});chatClose41228.addEventListener('click',e=>{if(e.isTrusted)userChat41260(false)});
-document.getElementById('chatDock41228').addEventListener('keydown',e=>{if(key414(e)==='Escape'&&!chatPanel41228.classList.contains('hidden')){e.preventDefault();e.stopPropagation();if(chatPanel41228.classList.contains('chatPreview41311'))returnGame41261();else userChat41260(false)}});
-// Do not interrupt a focused chat while rotating/resizing. No resize polling.
-function chatBreakpoint41260(){if(chatDock41261.contains(document.activeElement)){chatPending41261=true;return}chatPending41261=false;chatLayout41260()}
-// A breakpoint crossed while typing is applied only after returning to the game.
-document.addEventListener('focusin',e=>{if(chatPending41261&&!chatDock41261.contains(e.target)){chatPending41261=false;chatLayout41260()}});
-if(chatWide41260){if(typeof chatWide41260.addEventListener==='function')chatWide41260.addEventListener('change',chatBreakpoint41260);else if(typeof chatWide41260.addListener==='function')chatWide41260.addListener(chatBreakpoint41260)}
-window.addEventListener('pagehide',e=>{if(!e.persisted){chatHost41228.textContent='';closeChat41228()}});
-window.addEventListener('pageshow',e=>{if(!e.persisted)chatLayout41260()});
-chatLayout41260();
+// V4.13.86: no embedded community service; Discord opens only by player action.
 
 
 /* V4.12.47: optional postgame trials. Existing campaign teams and combat rules are unchanged. */

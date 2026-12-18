@@ -114,7 +114,7 @@ const townMap41377=makeMap;makeMap=function(id){let i=townIndex41377(id),parent=
 m=townMap41377(id);let d=auroraGyms41370.find(g=>g.map===id);if(d&&townReady41377('ac'+d.gym)){let p=[[18,4],[18,5],[10,4],[10,5],[16,8]].find(([x,y])=>freeTile343(m,x,y)&&!m.npcs.some(n=>n.x===x&&n.y===y));if(p)m.npcs.push({x:p[0],y:p[1],action:'townDoor41377',to:'ac'+d.gym,sign:townNames41377[d.gym],marker:true})}if(id==='al0'){m.npcs=m.npcs.filter(n=>!(n.action===patrolKind41342&&Number.isInteger((patrolTrials41342[n.slot]||{}).tower)));m.npcs.push({x:19,y:11,action:'townDoor41377',to:'at0',sign:'曦風戰鬥塔',marker:true})}return m};
 function townTravel41377(id,n){if(!discoveryAllowed496()||!friendAllowed473())return false;let from=map.id,exit=townParent41377(from)===id;if(exit){if(S.x!==15||S.y!==18)return false}else if(townParent41377(id)!==from||!townReady41377(id)||!n||n.action!=='townDoor41377'||n.to!==id||!near400(n,from))return false;let next=makeMap(id),x=15,y=17;if(exit){let door=next.npcs.find(a=>a.action==='townDoor41377'&&a.to===from);if(!door)return false;let p=[[door.x,door.y+1],[door.x-1,door.y],[door.x+1,door.y],[door.x,door.y-1]].find(([a,b])=>freeTile343(next,a,b)&&!next.npcs.some(o=>o.x===a&&o.y===b));if(!p)return false;[x,y]=p}let v=S.extra.visits.includes(id)?S.extra.visits:S.extra.visits.concat(id);if(!reward3510([[S,'loc',id],[S,'x',x],[S,'y',y],[S,'dir',0],[S.extra,'visits',v],[travel25(),'riding',false]],'曦風場館移動')){rewardError3510();return false}map=next;followerTrack41338=null;resetNPC343();terrain343=null;held=null;closeUI();dirty=true;cue365('door');wake343();return true}
 const townGo41377=go;go=function(id,x,y){if(townParent41377(map.id)||townParent41377(id))return townTravel41377(id,null);return townGo41377(id,x,y)};
-function townStoryTalk41377(n){let i=townIndex41377(map.id);if(i<0||map.id[1]!=='c'||!discoveryAllowed496()||!friendAllowed473()||!near400(n,map.id))return false;let a=townStoryFlag41377(i,0),b=townStoryFlag41377(i,1),q=S.extra.quests;if(q.includes(b)){dialog(tr361(townStory41377[i][1]));return true}if(n.slot===1&&!q.includes(a)){dialog(tr361('請先和聚落居民聊聊。'));return true}let flag=n.slot===0?a:b;if(!q.includes(flag)&&!flags400(q.concat(flag),'曦風居民故事')){rewardError3510();return false}dialog(tr361(townStory41377[i][n.slot]));return true}
+function townStoryTalk41377(n){let i=townIndex41377(map.id);if(i<0||map.id[1]!=='c'||!discoveryAllowed496()||!friendAllowed473()||!near400(n,map.id))return false;let a=townStoryFlag41377(i,0),b=townStoryFlag41377(i,1),q=S.extra.quests;if(q.includes(b)){dialog(tr361(say102('ac'+i+'-'+n.slot,'town',false,townStory41377[i][1])));return true}if(n.slot===1&&!q.includes(a)){dialog(tr361('請先和聚落居民聊聊。'));return true}let flag=n.slot===0?a:b;if(!q.includes(flag)&&!flags400(q.concat(flag),'曦風居民故事')){rewardError3510();return false}dialog(tr361(townStory41377[i][n.slot]));return true}
 const townServiceNear41377=serviceNear41375;serviceNear41375=function(n,i){return map.id==='at0'&&i===0?discoveryAllowed496()&&friendAllowed473()&&townReady41377('at0')&&n&&n.action===serviceActions41375[0]&&near400(n,'at0'):townServiceNear41377(n,i)};
 const townTalk41377=interact;interact=function(n){if(n&&n.action==='townDoor41377'){if(n.to==='at0'&&!townReady41377('at0')&&discoveryAllowed496()&&friendAllowed473()&&near400(n,map.id)){dialog(tr361('請先成為曦風冠軍。'));return true}return townTravel41377(n.to,n)}if(n&&n.action==='townStory41377')return townStoryTalk41377(n);return townTalk41377(n)};
 /* Physical gym boards reuse the already-verified puzzle transition functions. */
@@ -139,8 +139,8 @@ function orchardValid41378(o){return o===undefined||!!(o&&Object.keys(o).length=
 const orchardBaseValid41378=valid;valid=function(s){return orchardBaseValid41378(s)&&orchardValid41378(s.extra&&s.extra.orchard41378)};
 function orchardAllowed41378(){return discoveryAllowed496()&&friendAllowed473()&&!map.physActive41377&&medReady432(false)}
 function orchardReady41378(p,now){return !!(p&&now!==null&&now>=p.at+(p.water?4:6)*orchardHour41378)}
-function orchardApply41378(op,key,slot){if(slot!==undefined&&(!Number.isInteger(slot)||slot<0||slot>=orchardSlots41378))return false;if(!orchardAllowed41378())return false;let old=orchardData41378(),o={gift:old.gift,plots:old.plots.slice()},changes=[],now=clockNow291();if(op==='gift'){if(o.gift)return false;o.gift=true;for(let k of orchardKeys41378){let n=(S.bag[k]||0)+1;if(!Number.isSafeInteger(n))return false;changes.push([S.bag,k,n])}}else{if(now===null||!Number.isSafeInteger(Math.floor(now))||now<=0)return false;now=Math.floor(now);if(op==='plant'){let i=slot===undefined?o.plots.indexOf(null):slot;if(i<0||o.plots[i]!==null||!orchardKeys41378.includes(key)||!(S.bag[key]>0))return false;o.plots[i]={item:key,at:now,water:false,feed:false};changes.push([S.bag,key,S.bag[key]-1])}else if(op==='water'||op==='feed'){let ids=o.plots.map((p,i)=>(slot===undefined||slot===i)&&p&&now>=p.at&&!orchardReady41378(p,now)&&!p[op] ?i:-1).filter(i=>i>=0);if(!ids.length)return false;if(op==='feed'){let cost=100*ids.length;if(S.cash<cost)return false;changes.push([S,'cash',S.cash-cost])}for(let i of ids)o.plots[i]=Object.assign({},o.plots[i],{[op]:true})}else if(op==='harvest'){let gains={};for(let i=0;i<o.plots.length;i++){let p=o.plots[i];if((slot===undefined||slot===i)&&orchardReady41378(p,now)){gains[p.item]=(gains[p.item]||0)+(p.feed?5:3);o.plots[i]=null}}if(!Object.keys(gains).length)return false;for(let k of Object.keys(gains)){let n=(S.bag[k]||0)+gains[k];if(!Number.isSafeInteger(n))return false;changes.push([S.bag,k,n])}}else return false}changes.unshift([S.extra,'orchard41378',o]);if(!reward3510(changes,'旅人共享果園')){rewardError3510();return false}return true}
-function orchardMenu41378(back=menu){if(!orchardAllowed41378())return;let t=k=>esc(tr361(k)),o=orchardData41378(),now=clockNow291(),owner=S,screen=null,items=[],add=(label,op,key)=>items.push({label,fn:()=>{if(S!==owner||ui!==screen||!orchardAllowed41378())return;if(orchardApply41378(op,key))orchardMenu41378(back)}}),html='<h2>'+t('旅人共享果園')+'</h2><p>'+t('八塊共用田地，冒險選單可直接管理。自然生長六小時，澆水一次縮短為四小時；成熟後永久保留。')+'</p><p>'+t('每次收成三顆；施肥每塊100 G，可增加至五顆。澆水免費，照料完全自願。')+'</p><div class="orchard41378">';for(let i=0;i<o.plots.length;i++){let p=o.plots[i],status=p?(now===null?t('等待時間同步'):orchardReady41378(p,now)?t('可採摘'):t('生長中')+' · '+Math.max(1,Math.ceil((p.at+(p.water?4:6)*orchardHour41378-now)/60000))+' '+t('分鐘')):t('空地');html+='<div class="entry"><strong>'+String(i+1)+' · '+(p?t(orchardNames41378[orchardKeys41378.indexOf(p.item)]):t('空地'))+'</strong><br>'+status+(p?'<br>'+t(p.water?'已澆水':'未澆水')+' · '+t(p.feed?'已施肥':'未施肥'):'')+'</div>'}html+='</div>';if(!o.gift)add(tr361('領取首次種植補給（各一顆）'),'gift');if(now===null){html+='<p>'+t('等待網路時間同步，樹果不會枯萎。同步後重新開啟果園即可。')+'</p>';items.push({label:tr361('立即同步時間'),fn:()=>{if(syncClock322)syncClock322(true);orchardMenu41378(back)}});items.push({label:tr361('重新整理'),fn:()=>orchardMenu41378(back)})}else{if(o.plots.includes(null))for(let i=0;i<orchardKeys41378.length;i++){let k=orchardKeys41378[i];if(S.bag[k]>0)add(tr361('種植')+' · '+tr361(orchardNames41378[i])+' ×'+S.bag[k],'plant',k)}let pending=o.plots.filter(p=>p&&now>=p.at&&!orchardReady41378(p,now));if(pending.some(p=>!p.water))add(tr361('一鍵澆水'),'water');let count=pending.filter(p=>!p.feed).length;if(count&&S.cash>=100*count)add(tr361('一鍵施肥')+' · '+100*count+' G','feed');if(o.plots.some(p=>orchardReady41378(p,now)))add(tr361('一鍵收成'),'harvest');items.push({label:tr361('重新整理'),fn:()=>orchardMenu41378(back)})}items.push({label:tr361('返回'),fn:back});show(html,items,true,back);screen=ui}
+function orchardApply41378(op,key,slot){if(slot!==undefined&&(!Number.isInteger(slot)||slot<0||slot>=orchardSlots41378))return false;if(!orchardAllowed41378())return false;let old=orchardData41378(),o={gift:old.gift,plots:old.plots.slice()},changes=[],now=clockNow291();if(op==='gift'){if(o.gift)return false;o.gift=true;for(let k of orchardKeys41378){let n=(S.bag[k]||0)+1;if(!Number.isSafeInteger(n))return false;changes.push([S.bag,k,n])}}else{if(now===null||!Number.isSafeInteger(Math.floor(now))||now<=0)return false;now=Math.floor(now);if(op==='plant'){let i=slot===undefined?o.plots.indexOf(null):slot;if(i<0||o.plots[i]!==null||!orchardKeys41378.includes(key)||!(S.bag[key]>0))return false;o.plots[i]={item:key,at:now,water:false,feed:false};changes.push([S.bag,key,S.bag[key]-1])}else if(op==='water'||op==='feed'){let ids=o.plots.map((p,i)=>(slot===undefined||slot===i)&&p&&now>=p.at&&!orchardReady41378(p,now)&&!p[op] ?i:-1).filter(i=>i>=0);if(!ids.length)return false;if(op==='feed'){let debit=lifeChange101(-2*ids.length);if(!debit)return false;changes.push(debit)}for(let i of ids)o.plots[i]=Object.assign({},o.plots[i],{[op]:true})}else if(op==='harvest'){let gains={};for(let i=0;i<o.plots.length;i++){let p=o.plots[i];if((slot===undefined||slot===i)&&orchardReady41378(p,now)){gains[p.item]=(gains[p.item]||0)+(p.feed?5:3);o.plots[i]=null}}if(!Object.keys(gains).length)return false;for(let k of Object.keys(gains)){let n=(S.bag[k]||0)+gains[k];if(!Number.isSafeInteger(n))return false;changes.push([S.bag,k,n])}}else return false}changes.unshift([S.extra,'orchard41378',o]);if(!reward3510(changes,'旅人共享果園')){rewardError3510();return false}return true}
+function orchardMenu41378(back=menu){if(!orchardAllowed41378())return;let t=k=>esc(tr361(k)),o=orchardData41378(),now=clockNow291(),owner=S,screen=null,items=[{label:tr361('鄰里菜園'),fn:()=>gardenMenu97(()=>orchardMenu41378(back))},{label:tr361('鄰里市集'),fn:()=>market101(()=>orchardMenu41378(back))}],add=(label,op,key)=>items.push({label,fn:()=>{if(S!==owner||ui!==screen||!orchardAllowed41378())return;if(orchardApply41378(op,key))orchardMenu41378(back)}}),html='<h2>'+t('旅人共享果園')+'</h2>'+balance101()+'<p>'+t('八塊共用田地，冒險選單可直接管理。自然生長六小時，澆水一次縮短為四小時；成熟後永久保留。')+'</p><p>'+t('每塊收成三顆，花 2 生活幣施肥可增至五顆。澆水免費。')+'</p><div class="orchard41378">';for(let i=0;i<o.plots.length;i++){let p=o.plots[i],status=p?(now===null?t('等待時間同步'):orchardReady41378(p,now)?t('可採摘'):t('生長中')+' · '+Math.max(1,Math.ceil((p.at+(p.water?4:6)*orchardHour41378-now)/60000))+' '+t('分鐘')):t('空地');html+='<div class="entry"><strong>'+String(i+1)+' · '+(p?t(orchardNames41378[orchardKeys41378.indexOf(p.item)]):t('空地'))+'</strong><br>'+status+(p?'<br>'+t(p.water?'已澆水':'未澆水')+' · '+t(p.feed?'已施肥':'未施肥'):'')+'</div>'}html+='</div>';if(!o.gift)add(tr361('領取首次種植補給（各一顆）'),'gift');if(now===null){html+='<p>'+t('等待網路時間同步，樹果不會枯萎。同步後重新開啟果園即可。')+'</p>';items.push({label:tr361('立即同步時間'),fn:()=>{if(syncClock322)syncClock322(true);orchardMenu41378(back)}});items.push({label:tr361('重新整理'),fn:()=>orchardMenu41378(back)})}else{if(o.plots.includes(null))for(let i=0;i<orchardKeys41378.length;i++){let k=orchardKeys41378[i];if(S.bag[k]>0)add(tr361('種植')+' · '+tr361(orchardNames41378[i])+' ×'+S.bag[k],'plant',k)}let pending=o.plots.filter(p=>p&&now>=p.at&&!orchardReady41378(p,now));if(pending.some(p=>!p.water))add(tr361('一鍵澆水'),'water');let count=pending.filter(p=>!p.feed).length;if(count&&life101().coins>=2*count)add(tr361('一鍵施肥')+' · '+coin101(2*count),'feed');if(o.plots.some(p=>orchardReady41378(p,now)))add(tr361('一鍵收成'),'harvest');items.push({label:tr361('重新整理'),fn:()=>orchardMenu41378(back)})}items.push({label:tr361('返回'),fn:back});show(html,items,true,back);screen=ui}
 const orchardMap41378=makeMap;makeMap=function(id){let m=orchardMap41378(id);if((id==='t0'||/^ac[0-7]$/.test(id))&&S&&!S.intro32){let p=[[13,13],[17,13],[13,14],[17,14],[14,15]].find(([x,y])=>freeTile343(m,x,y)&&!m.npcs.some(n=>n.x===x&&n.y===y));if(p)m.npcs.push({x:p[0],y:p[1],action:'orchard41378',sign:'旅人共享果園',marker:true})}return m};
 const orchardTalk41378=interact;interact=function(n){if(n&&n.action==='orchard41378'){if(!orchardAllowed41378()||!near400(n,map.id))return false;orchardMenu41378(closeUI);return true}return orchardTalk41378(n)};
 /* Two optional tower challenges, existing stages and opponents unchanged. */
@@ -152,7 +152,7 @@ function orchardPaint41379(m){if(!m||!/^ac[0-7]$/.test(m.id)||!S)return;let o=or
 const orchardPhysicalMap41379=makeMap;makeMap=function(id){let m=orchardPhysicalMap41379(id);if(/^ac[0-7]$/.test(id)&&S){orchardBeds41379.forEach(([x,y],i)=>m.npcs.push({x,y,action:'orchardBed41379',slot:i,sign:'果園田地',fixture343:true}));orchardPaint41379(m)}return m};
 const orchardPhysicalTile41379=pixTile;pixTile=function(t,x,y,i,j){if(!t.startsWith('orchardBed41379'))return orchardPhysicalTile41379(t,x,y,i,j);orchardPhysicalTile41379('lawn',x,y,i,j);rect(x+1,y+2,14,12,'#8e6143');for(let a=4;a<14;a+=4)rect(x+a,y+3,1,10,'#be9263');if(t!=='orchardBed41379empty'){rect(x+7,y+4,2,8,'#42814a');rect(x+4,y+5,8,3,'#75ad59');if(t==='orchardBed41379ripe'){rect(x+4,y+4,3,3,'#ecb544');rect(x+10,y+7,3,3,'#ecb544')}}};
 const orchardPhysicalApply41379=orchardApply41378;orchardApply41378=function(op,key,slot){let ok=orchardPhysicalApply41379(op,key,slot);if(ok)orchardPaint41379(map);return ok};
-function orchardBedMenu41379(n){if(!n||n.action!=='orchardBed41379'||!orchardAllowed41378()||!near400(n,map.id)||!Number.isInteger(n.slot)||n.slot<0||n.slot>=orchardSlots41378)return false;orchardPaint41379(map);let p=orchardData41378().plots[n.slot],now=clockNow291(),t=k=>esc(tr361(k)),items=[],owner=S,loc=map,screen=null,add=(label,op,key)=>items.push({label,fn:()=>{if(S===owner&&map===loc&&ui===screen&&near400(n,loc.id)&&orchardApply41378(op,key,n.slot))orchardBedMenu41379(n)}});if(now!==null){if(!p){orchardKeys41378.forEach((k,i)=>{if(S.bag[k]>0)add(tr361('種植')+' · '+tr361(orchardNames41378[i]),'plant',k)})}else if(orchardReady41378(p,now))add(tr361('收成'),'harvest');else if(now>=p.at){if(!p.water)add(tr361('澆水'),'water');if(!p.feed&&S.cash>=100)add(tr361('施肥')+' · 100 G','feed')}}items.push({label:tr361('旅人共享果園'),fn:()=>orchardMenu41378(closeUI)},{label:tr361('返回'),fn:closeUI});show('<h2>'+t('果園田地')+' '+(n.slot+1)+'</h2><p>'+(p?t(orchardNames41378[orchardKeys41378.indexOf(p.item)])+' · '+t(now===null?'等待時間同步':orchardReady41378(p,now)?'可採摘':'生長中')+'<br>'+t(p.water?'已澆水':'未澆水')+' · '+t(p.feed?'已施肥':'未施肥'):t('空地'))+'</p>',items,true,closeUI);screen=ui;return true}
+function orchardBedMenu41379(n){if(!n||n.action!=='orchardBed41379'||!orchardAllowed41378()||!near400(n,map.id)||!Number.isInteger(n.slot)||n.slot<0||n.slot>=orchardSlots41378)return false;orchardPaint41379(map);let p=orchardData41378().plots[n.slot],now=clockNow291(),t=k=>esc(tr361(k)),items=[],owner=S,loc=map,screen=null,add=(label,op,key)=>items.push({label,fn:()=>{if(S===owner&&map===loc&&ui===screen&&near400(n,loc.id)&&orchardApply41378(op,key,n.slot))orchardBedMenu41379(n)}});if(now!==null){if(!p){orchardKeys41378.forEach((k,i)=>{if(S.bag[k]>0)add(tr361('種植')+' · '+tr361(orchardNames41378[i]),'plant',k)})}else if(orchardReady41378(p,now))add(tr361('收成'),'harvest');else if(now>=p.at){if(!p.water)add(tr361('澆水'),'water');if(!p.feed&&life101().coins>=2)add(tr361('施肥')+' · '+coin101(2),'feed')}}items.push({label:tr361('旅人共享果園'),fn:()=>orchardMenu41378(closeUI)},{label:tr361('返回'),fn:closeUI});show('<h2>'+t('果園田地')+' '+(n.slot+1)+'</h2>'+balance101()+'<p>'+(p?t(orchardNames41378[orchardKeys41378.indexOf(p.item)])+' · '+t(now===null?'等待時間同步':orchardReady41378(p,now)?'可採摘':'生長中')+'<br>'+t(p.water?'已澆水':'未澆水')+' · '+t(p.feed?'已施肥':'未施肥'):t('空地'))+'</p>',items,true,closeUI);screen=ui;return true}
 const orchardPhysicalTalk41379=interact;interact=function(n){return n&&n.action==='orchardBed41379'?orchardBedMenu41379(n):orchardPhysicalTalk41379(n)};
 
 
@@ -167,21 +167,21 @@ patrolTrials41342.push({"early80":true,"map":"d45","name":"晶潭守護演練","
 patrolTrials41342.push({"early80":true,"map":"d46","name":"回音洞接力挑戰","flag":"auroraDiverse80:d46:win","prereq":"auroraFrontier41357:d46:patrol","ids":[1,7,20,23],"cap":100,"min":1,"max":3,"distinct":false,"meds":1,"prize":12000,"boost":[["def","spd"],["spa","spe"],["atk","spe"],["spa","def"]],"weather":["wind","clear","rain","sun"],"rosterText":"可選一至三隻夥伴，背包藥品最多使用一次。","boostText":"每位對手登場時強化指定能力。","notice":"回音洞接力挑戰已開放。","x":19,"y":17});
 const earlyMap80=makeMap;makeMap=function(id){let m=earlyMap80(id);for(let [slot,d] of patrolTrials41342.entries())if(d.early80&&d.map===id&&patrolReady41342(d))m.npcs.push({x:d.x,y:d.y,sign:d.name,action:patrolKind41342,slot,marker:true});return m};
 
-/* V4.13.83: verified UTC anchor + local monotonic time for an active online training session only. */
+// Training uses the device calendar. Other services keep their own trusted clock.
 var trainingPoll41383=null,trainingBusy41383=null;
-function newTrainingClock41383(){let utc=clockNow291(),p=performance.now(),w=Date.now();if(utc===null||!Number.isFinite(p)||!Number.isFinite(w)||trainingBusy41383&&trainingBusy41383())return null;return {utc,mono:p,wall:w,lastMono:p,lastWall:w,invalid:false}}
-function localTrainingNow41383(c,p=performance.now(),w=Date.now()){
- if(!c||c.invalid)return null;
- let elapsed=p-c.mono,dp=p-c.lastMono,dw=w-c.lastWall;
- // Wall clock is only a discrepancy detector, never a source of rewards. Tolerate small OS clock slews.
- if(!Number.isFinite(elapsed)||!Number.isFinite(dw)||elapsed<0||elapsed>86400000||dp<0||dw<0||Math.abs(dp-dw)>5000+dp*.0002||Math.abs((w-c.wall)-elapsed)>5000+elapsed*.0002){c.invalid=true;return null}
- c.lastMono=p;c.lastWall=w;return c.utc+elapsed;
+function trainingNow98(){let n=Date.now();return Number.isSafeInteger(n)&&n>0&&n<8640000000000000-86400000?n:null}
+function trainingStamp98(){let utc=trainingNow98();return utc===null?null:{utc}}
+function trainingDay98(){
+ let n=trainingNow98();if(!n)return '';
+ let d=date24(new Date(n+28800000)),e=S&&S.extra;
+ // Never reset an already spent quota twice when a clock is set back.
+ for(let prior of e?[e.training&&e.training.date,e.dailyTrain435&&e.dailyTrain435.day,e.login367&&e.login367.day]:[])if(prior>d)d=prior;
+ return d
 }
+function newTrainingClock41383(){return trainingStamp98()}
+function localTrainingNow41383(c){return trainingNow98()}
 function trainingLocalActive41383(){return !!(auto32&&auto32.localClock41383)}
-window.addEventListener('pagehide',()=>{if(trainingLocalActive41383())auto32.localClock41383.invalid=true});
-/* V4.13.84: automatic offline registration at a verified, normal page exit.
-   Keep online and offline accounting independent; never grant from wall time alone. */
-let autoExitClock84=null,autoReturning84=false,autoMapCache84=null;
+let autoReturning84=false,autoMapCache84=null;
 const reported95=new WeakSet(),reportPanel95=offlineResultPanel41306;
 offlineResultPanel41306=function(...args){
  let v=S&&S.extra.offlineResult41306,result=reportPanel95(...args);
@@ -197,12 +197,11 @@ function offlineStart89(at){
 function offlineReportInfo84(v){let i=S.extra.autoOfflineInfo84;return i&&i.at===v.at?i:null}
 function autoPlan84(p=offlinePlan41283()){return !!(p&&S&&S.extra.autoOfflineAt84===p.at)}
 function autoOfflineEnabled84(){return S&&S.extra.autoOfflineEnabled84!==false}
-const validAuto84=valid;valid=function(s){let e=s.extra||{};return validAuto84(s)&&(e.autoOfflineEnabled84===undefined||typeof e.autoOfflineEnabled84==='boolean')&&(e.autoOfflineAt84===undefined||Number.isSafeInteger(e.autoOfflineAt84)&&e.autoOfflineAt84>0)&&(e.offlineReportPopup84===undefined||typeof e.offlineReportPopup84==='boolean')&&(e.autoOfflineInfo84===undefined||!!e.autoOfflineInfo84&&Object.keys(e.autoOfflineInfo84).length===3&&Number.isSafeInteger(e.autoOfflineInfo84.at)&&e.autoOfflineInfo84.at>0&&Number.isSafeInteger(e.autoOfflineInfo84.minutes)&&e.autoOfflineInfo84.minutes>0&&/^r(?:[0-9]|1[0-6])$/.test(e.autoOfflineInfo84.road))};
+const validAuto84=valid;valid=function(s){let e=s.extra||{};return validAuto84(s)&&(e.autoOfflineEnabled84===undefined||typeof e.autoOfflineEnabled84==='boolean')&&(e.autoOfflineAt84===undefined||Number.isSafeInteger(e.autoOfflineAt84)&&e.autoOfflineAt84>0)&&(e.offlineReportPopup84===undefined||typeof e.offlineReportPopup84==='boolean')&&(e.autoOfflineInfo84===undefined||!!e.autoOfflineInfo84&&Object.keys(e.autoOfflineInfo84).length===3&&Number.isSafeInteger(e.autoOfflineInfo84.at)&&e.autoOfflineInfo84.at>0&&Number.isSafeInteger(e.autoOfflineInfo84.minutes)&&e.autoOfflineInfo84.minutes>0&&validHabitat104(e.autoOfflineInfo84.road))};
 function autoExitOrigin84(){
- if(!S||!S.party.length||needsHeal32(S.party[0])||!offlineAttackCount41325(S.party[0]))return null;
- let lv=S.party[0].l,ids=Array.from(new Set([S.loc].concat(S.extra.visits))).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)&&S.extra.visits.includes(id));
- ids=ids.filter(id=>id==='r0'?lv>=4:lv>=Math.min(78,7+Number(id.slice(1))*4)+5).sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)));
- for(let id of orderTrainingRoad87(ids)){let m=id===map.id?map:makeMap(id);for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(m.tiles[y][x]==='grass'&&!autoDanger353(m,x,y)&&!m.warps[x+','+y])return {loc:id,x,y};}return null;
+ if(!S||!S.party.length)return null;
+ if(offlineHardHeal41325(S.party[0])){let m=JSON.parse(JSON.stringify(S.party[0]));restore32(m);if(!offlineAttackCount41325(m))return null}
+ for(let id of choices104()){let p=slot104(id);if(p)return p}return null;
 }
 function autoOfflineMap84(fn){let p=offlinePlan41283();if(!autoPlan84(p)){autoMapCache84=null;return fn()}if(!p.origin||map.id===p.origin.loc)return fn();let before=map;try{if(!autoMapCache84||autoMapCache84.at!==p.at||autoMapCache84.road!==p.origin.loc)autoMapCache84={at:p.at,road:p.origin.loc,m:makeMap(p.origin.loc)};map=autoMapCache84.m;return fn()}finally{map=before;if(!offlinePlan41283())autoMapCache84=null}}
 const offlineReason84=offlineReason41283;offlineReason41283=function(){return autoOfflineMap84(offlineReason84)};
@@ -212,13 +211,14 @@ function autoOfflineRegister84(utc){
  if(!S||title||battle||match26||S.intro32||memoryActive325()||saveFailed28||conflict28||!autoOfflineEnabled84()||offlinePlan41283()||!offlineBank41286()||!Number.isSafeInteger(utc)||utc<=0||!storageOK28())return false;
  let origin=autoExitOrigin84();if(!origin)return false;
  let p={at:utc,cap:offlineUncapped41330,time:true,origin};p.sig=offlineSig41283(p);
- let old=map;try{map=origin.loc===old.id?old:makeMap(origin.loc);let maps=autoMaps32(origin.loc),start={id:origin.loc,x:origin.x,y:origin.y},out=autoPath32(maps,start,autoHealTarget32);if(out&&autoPath32(maps,out.goal,o=>autoSame32(o,start)))p.station=true}finally{map=old}
+ p.station=true;
+
  return reward3510([[S.extra,'offline41283',p],[S.extra,'autoOfflineAt84',utc]],'自動離線訓練登記');
 }
 function freezeAutoOffline84(){
  let p=offlinePlan41283();if(!autoPlan84(p)||!autoReturning84)return true;
  if(!momSafe388())return false;
- let r=clockEvidence41222(0);if(!r||r.utc<p.at||!offlineCredit41286())return false;
+ let r=trainingStamp98();if(!r||!offlineCredit41286())return false;
  if(p.q||p.budget!==undefined){autoReturning84=false;return true}
  if(offlineSig41283(p)!==p.sig){autoReturning84=false;offlineBlocked41288=p;return false}
  let n=Math.floor((r.utc-p.at)/offlineInterval41283);
@@ -227,25 +227,24 @@ function freezeAutoOffline84(){
  let next=Object.assign({},p,{budget:n});if(!reward3510([[S.extra,'offline41283',next],[S.extra,'autoOfflineInfo84',{at:p.at,minutes:n,road:p.origin.loc}]],'固定實際離線時數'))return false;
  autoReturning84=false;offlineReturn41293=offlinePlan41283();return true;
 }
-const autoClock84=clockAccept291;clockAccept291=function(...a){let ok=autoClock84(...a);if(ok){let r=clockEvidence41222(0);if(r)autoExitClock84={utc:r.utc,mono:r.received,wall:Date.now(),lastMono:performance.now(),lastWall:Date.now(),invalid:false};if(autoReturning84&&freezeAutoOffline84())wake343()}return ok};
 const autoLoad84=load;load=function(...a){autoReturning84=false;autoMapCache84=null;let ret=autoLoad84(...a);if(autoPlan84()){autoReturning84=true;if(freezeAutoOffline84())wake343()}return ret};
 // Capture before the existing pagehide handlers stop training and invalidate the server anchor.
-window.addEventListener('pagehide',e=>{if(e.persisted||!S||title)return;let utc=clockNow291();if(utc===null&&autoExitClock84)utc=localTrainingNow41383(autoExitClock84);if(utc!==null&&Number.isFinite(utc))autoOfflineRegister84(Math.floor(utc))},true);
+window.addEventListener('pagehide',e=>{if(!e.persisted&&S&&!title)autoOfflineRegister84(trainingNow98())},true);
 
 /* V4.13.85: durable last-active checkpoint, with no network polling of its own.
    Never use a computer calendar as proof of elapsed offline time. */
 let recoveryLoad85=false,remoteStarting85=false,remoteStopping85=false;
 const validBase85=valid;valid=function(s){if(!validBase85(s))return false;let e=s.extra||{},c=e.lastActive85,r=e.remoteReturn85;return (c===undefined||Number.isSafeInteger(c)&&c>0)&&(r===undefined||!!r&&Object.keys(r).length===5&&typeof r.loc==='string'&&typeof r.riding==='boolean'&&validBase85(Object.assign({},s,{loc:r.loc,x:r.x,y:r.y,dir:r.dir})))};
-function checkpointNow85(){let utc=clockNow291();if(utc===null&&auto32&&auto32.localClock41383)utc=localTrainingNow41383(auto32.localClock41383);if(utc===null&&autoExitClock84)utc=localTrainingNow41383(autoExitClock84);return Number.isFinite(utc)&&utc>0?Math.floor(utc):null}
+function checkpointNow85(){return trainingNow98()}
 const commitCheckpoint85=commit28;commit28=function(){
  if(!S||title||loading341||(recoveryLoad85&&!offlinePlan41283())||remoteStopping85||saveFailed28||conflict28)return commitCheckpoint85();
  let e=S.extra,old=e.lastActive85,at=checkpointNow85(),next=old;
  if(!autoOfflineEnabled84()||offlinePlan41283())next=undefined;
- else if(!S.intro32&&S.party.length&&offlineBank41286()&&!memoryActive325()&&!match26&&at!==null&&(!old||at>old))next=at;
+ else if(!S.intro32&&S.party.length&&offlineBank41286()&&!memoryActive325()&&!match26&&at!==null&&(!old||at!==old))next=at;
  if(next===old)return commitCheckpoint85();
  return ledgerScope342('離線續接時間檢查點',()=>{if(next===undefined)delete e.lastActive85;else e.lastActive85=next;let ok=commitCheckpoint85();if(!ok){if(old===undefined)delete e.lastActive85;else e.lastActive85=old}return ok});
 };
-function checkpointHeartbeat85(){if(auto32&&performance.now()<quietUntil86)return;if(!S||title||battle||match26||S.intro32||memoryActive325()||offlinePlan41283()||!autoOfflineEnabled84()||!offlineBank41286()||saveFailed28||conflict28||!storageOK28())return;let at=checkpointNow85();if(at!==null&&(!S.extra.lastActive85||at-S.extra.lastActive85>=60000))commit28()}
+function checkpointHeartbeat85(){if(auto32&&performance.now()<quietUntil86)return;if(!S||title||battle||match26||S.intro32||memoryActive325()||offlinePlan41283()||!autoOfflineEnabled84()||!offlineBank41286()||saveFailed28||conflict28||!storageOK28())return;let at=checkpointNow85();if(at!==null&&(!S.extra.lastActive85||Math.abs(at-S.extra.lastActive85)>=60000))commit28()}
 // One small local save per idle minute at most; active training already saves each fight.
 let checkpointTimer85=null;
 function checkpointSchedule85(){let need=S&&!title&&!S.intro32&&autoOfflineEnabled84()&&offlineBank41286()&&!offlinePlan41283()&&!saveFailed28&&!conflict28;if(!need){if(checkpointTimer85!==null)clearTimeout(checkpointTimer85);checkpointTimer85=null;return}if(checkpointTimer85===null)checkpointTimer85=setTimeout(()=>{checkpointTimer85=null;checkpointHeartbeat85();checkpointSchedule85()},60000)}
@@ -256,24 +255,21 @@ const stopRemote85=stopTrain28;stopTrain28=function(){let a=auto32;stopRemote85(
 const loadRecovery85=load;load=function(s){let at=s&&s.extra&&s.extra.lastActive85;recoveryLoad85=true;let ret;try{ret=loadRecovery85(s);if(S&&S.extra.remoteReturn85&&!saveFailed28&&!conflict28)ledgerScope342('恢復訓練前冒險位置',()=>{restoreRemote85();commit28()});if(S&&at&&autoOfflineEnabled84()&&!offlinePlan41283()&&!saveFailed28&&!conflict28){if(autoOfflineRegister84(at)){autoReturning84=true;offlineReturn41293=offlinePlan41283();freezeAutoOffline84();wake343()}else{ledgerScope342('清除無效離線檢查點',()=>{delete S.extra.lastActive85;commit28()})}}}finally{recoveryLoad85=false}if(S&&!offlinePlan41283()&&!saveFailed28&&!conflict28)checkpointHeartbeat85();return ret};
 const clockCheckpoint85=clockAccept291;clockAccept291=function(...a){let ok=clockCheckpoint85(...a);if(ok)checkpointHeartbeat85();return ok};
 function remoteOrigin85(){if(roadMemo87!==undefined)return roadMemo87;return findRemoteOrigin87()}
-function findRemoteOrigin87(){if(!S||!map||battle||S.intro32||!S.party.length)return null;let lv=S.party[0].l,ids=Array.from(new Set(S.extra.visits)).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)&& (id==='r0'?lv>=4:lv>=Math.min(78,7+Number(id.slice(1))*4)+5)).sort((a,b)=>Number(b.slice(1))-Number(a.slice(1)));for(let id of orderTrainingRoad87(ids)){let m=map.id===id?map:makeMap(id),maps=autoMaps32(id);for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(m.tiles[y][x]!=='grass'||autoDanger353(m,x,y)||m.warps[x+','+y])continue;let p={id,x,y},out=autoPath32(maps,p,autoHealTarget32);if(out&&autoPath32(maps,out.goal,q=>autoSame32(q,p)))return p;break}}return null}
-const routeRemote85=autoRoute32;autoRoute32=function(){let id=routeRemote85();if(!S||title||battle||auto32||remoteStarting85||id&&!preferredTrainingRoad87())return id;let p=remoteOrigin85();return p?p.id:id};
+function findRemoteOrigin87(){if(!S||!map||battle||!S.party.length)return null;for(let id of choices104()){let p=slot104(id);if(p)return {id,x:p.x,y:p.y}}return null}
+autoRoute32=function(){return auto32?auto32.road:S&&map&&S.party.length?choices104()[0]:null};
 const limitRemote85=autoLimit32;autoLimit32=function(...a){if(!auto32&&offlinePlan41283())return tr361('請先完成離線訓練結算');return limitRemote85(...a)};
 const startRemote85=autoStart32;autoStart32=function(mode){
  if(!S||title||battle||auto32||match26||S.intro32||memoryActive325()||encounterIntro31||rivalExit375||arrival463||pending373||saveFailed28||conflict28||offlinePlan41283()){trainMessage28=offlinePlan41283()?tr361('請先完成離線訓練結算'):tr361('請先完成目前的冒險或劇情回顧');return false}
- if(map.kind==='r'&&(!preferredTrainingRoad87()||preferredTrainingRoad87()===map.id||!remoteOrigin85())){let ok=ledgerScope342('道路訓練原位置',()=>{S.extra.remoteReturn85={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};remoteStarting85=true;let started=false;try{started=startRemote85(mode);return started}finally{remoteStarting85=false;if(!started)restoreRemote85()}});if(ok)return true}
- if(saveFailed28||conflict28)return false;
- let err=autoLimit32(mode,true);if(err){trainMessage28=err;return false}let p=remoteOrigin85();if(!p){trainMessage28=tr361('目前沒有已造訪且可安全補給的訓練棲地');return false}
- return ledgerScope342('任意地點啟動線上訓練',()=>{let r={loc:S.loc,x:S.x,y:S.y,dir:S.dir,riding:!!travel25().riding};S.extra.remoteReturn85=r;S.loc=p.id;S.x=p.x;S.y=p.y;map=makeMap(p.id);remoteStarting85=true;let ok=false;try{ok=startRemote85(mode);return ok}finally{remoteStarting85=false;if(!ok)restoreRemote85()}});
+ return ledgerScope342('步行前往訓練棲地',()=>startRemote85(mode));
 };
 
 /* V4.13.87: shared preferred road, safety fallback, and atomic per-companion report. */
 let roadMemo87;
 function preferredTrainingRoad87(){return S&&S.extra.trainingRoad87||null}
 function orderTrainingRoad87(ids){let road=preferredTrainingRoad87();return road&&ids.includes(road)?[road,...ids.filter(id=>id!==road)]:ids}
-const validTraining87=valid;valid=function(s){if(!validTraining87(s))return false;let e=s.extra||{},v=e.offlineGrowth87;return (e.trainingRoad87===undefined||e.trainingRoad87===''||/^r(?:[0-9]|1[0-6])$/.test(e.trainingRoad87))&&(v===undefined||!!v&&Number.isSafeInteger(v.at)&&v.at>0&&Array.isArray(v.rows)&&v.rows.length<=6&&v.rows.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<species.length&&Number.isInteger(x[1])&&Number.isInteger(x[2])&&x[1]>=1&&x[2]>=x[1]&&x[2]<=100))};
-function trainingRoadMenu87(){if(!S||auto32||battle)return;let t=k=>esc(tr361(k)),pref=preferredTrainingRoad87(),ids=Array.from(new Set(S.extra.visits)).filter(id=>/^r(?:[0-9]|1[0-6])$/.test(id)).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1))),items=[];function choose(id){if(reward3510([[S.extra,'trainingRoad87',id]],'訓練棲地偏好'))trainMenu28();else rewardError3510()}items.push({label:tr361('智慧選擇')+(!pref?' ✓':''),fn:()=>choose('')});for(let id of ids)items.push({label:tr361(makeMap(id).name)+(pref===id?' ✓':''),fn:()=>choose(id)});items.push({label:'返回',fn:trainMenu28});show('<h2>'+t('訓練棲地設定')+'</h2><p>'+t('線上與自動離線共用偏好；若棲地不符合安全條件，系統會改選可用道路。')+'</p>',items,true,trainMenu28)}
-const startMemo87=autoStart32;autoStart32=function(mode){if(S&&map&&!auto32&&!battle&&!title&&(map.kind!=='r'||preferredTrainingRoad87()&&preferredTrainingRoad87()!==map.id)){roadMemo87=findRemoteOrigin87();}try{return startMemo87(mode)}finally{roadMemo87=undefined}};
+const validTraining87=valid;valid=function(s){if(!validTraining87(s))return false;let e=s.extra||{},v=e.offlineGrowth87;return (e.trainingRoad87===undefined||e.trainingRoad87===''||validHabitat104(e.trainingRoad87))&&(v===undefined||!!v&&Number.isSafeInteger(v.at)&&v.at>0&&Array.isArray(v.rows)&&v.rows.length<=6&&v.rows.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<species.length&&Number.isInteger(x[1])&&Number.isInteger(x[2])&&x[1]>=1&&x[2]>=x[1]&&x[2]<=100))};
+function trainingRoadMenu87(){if(!S||auto32||battle)return;let t=k=>esc(tr361(k)),pref=preferredTrainingRoad87(),ids=ids104().reverse(),items=[];function choose(id){if(reward3510([[S.extra,'trainingRoad87',id]],'訓練棲地偏好'))trainMenu28();else rewardError3510()}items.push({label:tr361('智慧選擇')+(!pref?' ✓':''),fn:()=>choose('')});for(let id of ids)items.push({label:tr361(makeMap(id).name)+' · Lv.'+level104(id)+(pref===id?' ✓':''),fn:()=>choose(id)});items.push({label:'返回',fn:trainMenu28});show('<h2>'+t('訓練棲地設定')+'</h2><p>'+t('線上與自動離線共用偏好。步行無法抵達時，改選可到達的棲地。')+'</p>',items,true,trainMenu28)}
+
 let reportStart87=null;
 const settleGrowth87=offlineSettle41283;offlineSettle41283=function(...a){reportStart87=S&&S.party.map(m=>m.l);try{return settleGrowth87(...a)}finally{reportStart87=null}};
 const recordGrowth87=offlineRecord41306;offlineRecord41306=function(p,a,status){let v=recordGrowth87(p,a,status);if(reportStart87){let old=S.extra.offlineGrowth87,prior=old&&old.at===p.at&&old.rows.length===S.party.length?old.rows:null;S.extra.offlineGrowth87={at:p.at,rows:S.party.map((m,i)=>[m.id,prior?prior[i][1]:reportStart87[i],m.l])}}return v};
@@ -299,7 +295,7 @@ function resume95(p){
    }
    if(!['旅人共享果園','累積旅程補給','每日問答開始','每日問答作答'].includes(r.src))return false;
    for(let [k,a,b] of r.changes){
-    if(k==='extra:quiz325'||k==='extra:orchard41378')continue;
+    if(k==='extra:quiz325'||k==='extra:life101'||k==='extra:orchard41378')continue;
     let obj,key;
     if(k==='cash'){obj=old;key=k}
     else if(/^bag:[a-zA-Z0-9]+$/.test(k)){obj=old.bag;key=k.slice(4)}
@@ -322,8 +318,34 @@ reward3510=function(changes,source){
  let ok=rewardCalendar88(changes.concat([[S.extra,'offline41283',next]]),source);
  if(ok){if(offlineReturn41293===p)offlineReturn41293=next;if(offlineBlocked41288===p)offlineBlocked41288=null;wake343()}return ok;
 };
-// A delayed return may miss the short-lived receipt. Use the existing network
-// time synchronizer and scheduler, only while an unfinished return needs it.
+// Present the first committed batch immediately. Render subsequent progress in place.
+let progress98=null;
+function progressText98(p){return esc(tr361('累計已結算場次'))+' '+p.q.attempts+' · '+esc(tr361('已保留待結算分鐘'))+' '+p.q.left}
+function progressBatch98(){
+ let p=offlinePlan41283();
+ if(!p||!p.q||S.extra.offlineReportPopup84===false){wake343(100);return}
+ let owner=S,screen;
+ function later(){if(S!==owner||ui!==screen)return;progress98=false;closeUI();offlineNext41288=performance.now()+1500;wake343(1500)}
+ show('<h2>'+esc(tr361('正在結算離線訓練'))+'</h2><p id="settle98">'+progressText98(p)+'</p>',[{label:tr361('回到地圖繼續結算'),fn:later}],true,later);
+ screen=ui;progress98=true;
+ function step(){
+  if(ui!==screen||S!==owner||offlinePlan41283()!==p||!momSafe388()||bgQuiet420()){
+   if(ui===screen&&S===owner)later();return
+  }
+  let a=offlineSettle41283(24);
+  if(!a||!a.pending){
+   progress98=null;
+   if(ui!==screen)return;
+   closeUI();
+   if(a&&offlineReportPopup84())offlineResultPanel41306(closeUI);
+   else if(!a&&!saveFailed28&&!conflict28)offlineMenu41283();
+   return
+  }
+  p=offlinePlan41283();let node=document.getElementById('settle98');if(node)node.innerHTML=progressText98(p);
+  setTimeout(step,80)
+ }
+ setTimeout(step,80)
+}
 const idleReturn88=offlineIdle41288;
 offlineIdle41288=function(now){
  if(!S||!momSafe388()||ui||held||walkFrame||bgQuiet420())return false;
@@ -331,7 +353,6 @@ offlineIdle41288=function(now){
  if(autoPlan84(p)&&autoReturning84&&p!==offlineBlocked41288){
   if(now<offlineNext41288){wake343(Math.max(16,offlineNext41288-now));return false}
   if(!freezeAutoOffline84()){
-   if(autoReturning84&&navigator.onLine!==false&&syncClock322&&!clockEvidence41222(0)){let delay=syncClock322(true);offlineNext41288=now+Math.max(5000,Number(delay)||15000);wake343(offlineNext41288-now)}
    return false;
   }
  }
@@ -493,7 +514,7 @@ function cupMenu93(){
  show('<h2>'+esc(t('曦風雙打盃'))+' · '+cups93.filter((_,i)=>won93(i)).length+'/3</h2><p>'+esc(t('選三隻夥伴，前兩隻先發。雙方皆為 Lv.50，原隊伍不消耗資源。每關首勝自動儲存，途中退出須重打該場。'))+'</p>'+(reason?'<p>'+esc(t(reason))+'</p>':''),items.concat({label:t('返回'),fn:explore470}),true,explore470)
 }
 function pairPractice90(index=null){
- const partner=index==='partner',cup=Number.isInteger(index),leave=cup?cupMenu93:explore470;
+ const aster=index==='aster',partner=aster||index==='partner',cup=Number.isInteger(index),leave=aster?()=>starHome100():cup?cupMenu93:explore470;
  if(cup&&(!open93(index)||S.party.length<3||offlinePlan41283()))return cupMenu93();
  if(!discoveryAllowed496()||!friendAllowed473())return;
  const owner=S,t=tr361,h=k=>esc(t(k)),title90='<h2>'+h(partner?'同伴雙打':cup?cups93[index][0]:'雙打對戰演練')+'</h2>';
@@ -502,7 +523,7 @@ function pairPractice90(index=null){
   d=null;
   let back=()=>{ids=[];choose()};
   panel('<p>'+h('選擇同行訓練家')+'</p><p>'+h('你指揮 1 號，同伴自行指揮 2 號。一方倒下後，另一方可繼續戰鬥。')+'</p>',
-   [['潮汐領航員',5],['雲脊巡守員',7],['森野研究員',1]].map(a=>({label:t(a[0])+' · '+t(species[a[1]][0]),fn:()=>{ally=a;setup()}})).concat(button('返回',back)),back)
+   [['潮汐領航員',5],['雲脊巡守員',7],['森野研究員',1],['星語',9]].map(a=>({label:t(a[0])+' · '+t(species[a[1]][0]),fn:()=>{ally=a;setup()}})).concat(button('返回',back)),back)
  }
  function panel(body,items,back){
   let screen;
@@ -520,12 +541,12 @@ function pairPractice90(index=null){
  function choose(){
   d=null;
   let back=()=>{if(!cup&&size===3&&ids.length===2){size=2;setup()}else if(ids.length){ids.pop();choose()}else leave()};
-  let items=S.party.map((m,i)=>({label:(i+1)+' '+companionName41233(m)+(ids.includes(i)?' ✓':''),disabled:(!partner&&S.party.length<2)||ids.includes(i),fn:()=>{ids.push(i);if(partner)return partnerSelect();if(ids.length===size)setup();else choose()}}));
+  let items=S.party.map((m,i)=>({label:(i+1)+' '+companionName41233(m)+(ids.includes(i)?' ✓':''),disabled:(!partner&&S.party.length<2)||ids.includes(i),fn:()=>{ids.push(i);if(aster){ally=['星語',9];return setup()}if(partner)return partnerSelect();if(ids.length===size)setup();else choose()}}));
   panel('<p>'+h(partner?'選擇一隻夥伴':S.party.length<2?'隊伍至少需要兩隻夥伴。':ids.length===2?'選擇替補夥伴':'選擇兩隻夥伴')+' · '+ids.length+'/'+(partner?1:size)+'</p><p>'+h(cup?'選三隻夥伴，前兩隻先發。雙方皆為 Lv.50，原隊伍不消耗資源。每關首勝自動儲存，途中退出須重打該場。':size===3?'雙方各三隻，統一為 Lv.50。前兩隻先發，第三隻替補。演練沒有獎勵，離開即結束。':'雙方各兩隻，統一為 Lv.50。演練不消耗道具或體力，沒有獎勵，離開即結束。')+'</p>',items.concat(button('返回',back)),back)
  }
  function setup(){
   d=null;
-  let back=partner?partnerSelect:()=>{ids.pop();choose()};
+  let back=aster?()=>{ids=[];choose()}:partner?partnerSelect:()=>{ids.pop();choose()};
   let pool=[1,3,5,7,9,11,13,15].filter(id=>!foes.includes(id));
   if(cup)foes=cups93[index][1].slice();else if(!foes.length)foes=[pool.splice(rnd(pool.length),1)[0],pool.splice(rnd(pool.length),1)[0]];
   if(size===3&&foes.length===2)foes.push(pool[rnd(pool.length)]);
@@ -591,27 +612,122 @@ function pairPractice90(index=null){
  choose()
 }
 
-wake343();document.addEventListener('visibilitychange',()=>{held=null;if(document.hidden){if(arrival463){let a=arrival463;arrivalClear463();if(a.ui===ui)closeUI()}if(S&&!battle&&!auto32)safeSave(true)}else{dirty=true;if(!auto32)refresh()}});window.addEventListener('pagehide',()=>{if(S&&!battle)safeSave(true)});startTitle();startupUI370=ui;refresh();bootLocale361();
-
-
-/* Version notifications, independent script. */
-
-
-(function(){
-  var CURRENT='4.13.96', PERIOD=120000, RETURN_GAP=15000, VERSION_PERIOD=600000, MANUAL_GAP=60000, READ_KEY='crystal_mist_read_notices_v2';
-  var RELEASE_NOTES=["探索與挑戰新增同伴雙打，可與三位訓練家之一組隊，各自指揮一隻夥伴。"];
-  var ONLINE=/^https?:$/.test(location.protocol), timer=null, busy=false, pending=null, latest=null,lastCheck=null,lastVersionCheck=null,lastFullAttempt=null,backoffUntil=0,seq=0,lastVersionTag=null,returnVersionDue=false,noticeKind="",noticeVersion="",requiredFloor=null,requiredSnoozeUntil=0,requiredSnoozeVersion="",noticeRequired=false;
-  var notice=document.getElementById('updateNotice'), heading=document.getElementById('updateTitle'), details=document.getElementById('updateDetails'), apply=document.getElementById('updateApply'), dismiss=document.getElementById('updateDismiss'), checkBtn=document.getElementById('checkUpdateBtn'), status=document.getElementById('updateStatus'), requiredRecall=document.getElementById('requiredRecall41270');
-  // Official notices are separate from chat and version prompts. No new request or timer.
-  var official={"id":2026121601,"active":true,"messages":{"zh-Hant":"【背景訓練修復與時數補償】V4.13.34 修正背景校時誤判及八小時計時。按12月15日至16日共2個遊戲日、每日8小時估算，既有存檔一次補發16小時（960分鐘）永久離線時數，可自行使用。成功校時後自動入帳，容量不足保留資格，不限日期。舊版未記錄實際掛機時長，並非精確還原損失。舊離線補償120張訓練券仍依原資格發放。請至離線訓練查看。造成不便，敬請見諒。","zh-Hans":"【后台训练修复与时数补偿】V4.13.34 修复后台校时误判及八小时计时。按12月15日至16日共2个游戏日、每日8小时估算，已有存档一次补发16小时（960分钟）永久离线时数，可自行使用。成功校时后自动入账，容量不足保留资格，不限日期。旧版未记录实际挂机时长，并非精确还原损失。旧离线补偿120张训练券仍按原资格发放。请在离线训练查看。造成不便，敬请谅解。","en":"Background training repair (V4.13.34): time sync and daily timing fixed. Based on Dec 15–16 (2 days × 8h), existing saves receive 16h (960 min) of permanent offline training credit once after verified time sync. Credit can be used voluntarily; if capacity is insufficient, eligibility is retained indefinitely. This estimates affected time, not exact lost gains. The earlier 120-ticket offline compensation remains available under its original rules. Check Offline Training.","ja":"【バックグラウンド訓練の修正と時間補償】V4.13.34で時刻認証の誤判定と8時間の計時を修正。12月15〜16日の2ゲーム日×8時間を基準に、既存セーブへ16時間（960分）の無期限オフライン訓練枠を1回補償します。認証後に自動付与、容量不足時も受給資格を無期限で保持。実際の損失を精密に復元するものではありません。従来の120枚の訓練券補償は元の条件で継続します。オフライン訓練をご確認ください。ご不便をおかけしました。"}},officialOpen=false,officialRead=0,officialKey='crystalMist.officialRead41259';
-  var officialBox=document.getElementById('official41259'),officialToggle=document.getElementById('officialToggle41259'),officialBody=document.getElementById('officialBody41259'),officialText=document.getElementById('officialText41259'),officialReadBtn=document.getElementById('officialRead41259');
-  function readOfficial41259(){try{var n=Number(localStorage.getItem(officialKey));if(Number.isSafeInteger(n)&&n>=0)officialRead=Math.max(officialRead,n)}catch(e){}}
-  function parseOfficial41259(data){var a=data&&data.officialAnnouncement;if(!a||!Number.isSafeInteger(a.id)||a.id<0||typeof a.active!=='boolean')return null;if(!a.active)return {id:a.id,active:false};if(!a.id||!a.messages||typeof a.messages!=='object'||Array.isArray(a.messages))return null;var m={};for(var l of ['zh-Hant','zh-Hans','en','ja']){if(typeof a.messages[l]!=='string'||!a.messages[l].trim()||a.messages[l].length>500)return null;m[l]=a.messages[l].trim()}return {id:a.id,active:true,messages:m}}
-  function rememberOfficial41259(data){var a=parseOfficial41259(data);if(!a||official&&a.id<=official.id)return;official=a;officialOpen=false}
-  function renderOfficial41259(){if(bgQuiet420())return;readOfficial41259();var active=!!(official&&official.active),unread=active&&official.id>officialRead;officialBox.classList.toggle('hidden',!active);officialBox.setAttribute('aria-label',tr361('官方公告'));officialToggle.textContent=tr361(unread?'官方公告（未讀）':'官方公告');officialToggle.classList.toggle('officialUnread41310',unread);officialReadBtn.textContent=tr361('標為已讀');officialReadBtn.classList.toggle('hidden',!unread);officialBody.classList.toggle('hidden',!active||!officialOpen);officialToggle.setAttribute('aria-expanded',String(active&&officialOpen));officialText.textContent=active?official.messages[locale361]||official.messages['zh-Hant']:''}
-  officialToggle.addEventListener('click',function(e){if(!e.isTrusted||!official||!official.active)return;officialOpen=!officialOpen;renderOfficial41259()});
-  officialReadBtn.addEventListener('click',function(e){if(!e.isTrusted||!official||!official.active||!officialOpen)return;readOfficial41259();officialRead=Math.max(officialRead,official.id);try{localStorage.setItem(officialKey,String(officialRead))}catch(err){}officialOpen=false;renderOfficial41259();officialToggle.focus()});
-  document.addEventListener('officialLocale41259',renderOfficial41259);
-  window.addEventListener('storage',function(e){if(e.key===officialKey)renderOfficial41259()});
-  // Player history is independent of automatic notice read state. Build DOM only on demand.
-  var historyBtn=document.getElementById('history3511Btn'),historyBox=document.getElementById('history3511'),historyBody=document.getElementById('history3511Body');
+// A resident's visitor and action stay fixed for the whole crop rotation.
+function gardenVisitor98(i,period,open){
+ let ids=neighbors97().filter(j=>j!==i);
+ if(!ids.length)return null;
+ let guest=ids[(period+i)%ids.length],kind=(guest+period)%3;
+ if(!open&&kind===1)kind=0;
+ return {guest,kind}
+}
+// Two independent opt-ins. The current lead helps only when the player acts.
+function care99(){return S.extra.gardenCare99||0}
+function seed99(g,k,crop,now){
+ let b=[crop,now,!!(care99()&1)&&!!S.party.length,false];g.beds[k]=b;
+ for(let j of [k^1,k^2]){
+  let p=g.beds[j];
+  if(p&&p[0]!==crop&&now>=p[1]&&now<ripe97(p))b[3]=p[3]=true
+ }
+}
+function carePanel99(back){
+ if(!orchardAllowed41378())return;
+ let owner=S,screen,t=friendText473,flags=care99(),lead=S.party[0];
+ let actions=['播種時澆水','收成後原地補種'].map((k,i)=>({
+  label:tr361(k)+' · '+tr361(flags&(1<<i)?'開啟':'關閉'),
+  fn:()=>{
+   if(owner!==S||ui!==screen||!orchardAllowed41378()||flags!==care99())return;
+   if(!reward3510([[S.extra,'gardenCare99',flags^(1<<i)]],'菜園幫手'))return rewardError3510();
+   carePanel99(back)
+  }
+ }));
+ actions.push({label:tr361('返回'),fn:back});
+ show('<h2>'+t('菜園幫手')+'</h2><p>'+(lead?esc(companionName41233(lead)):'')+'</p><p>'+t('由隊首夥伴幫忙，不消耗體力或道具。換隊後由新隊首接手。')+'</p><p>'+t('補種只在你收成時進行，沿用原作物。想換作物，請先關閉補種。')+'</p>',actions,true,back);screen=ui
+}
+function mealStories99(i){
+ let n=garden97().meals[i]||0,partner=relation474().partner===i;
+ if(!n)return [];
+ let stories=[
+  ['第一次共餐','還記得第一次一起吃飯嗎？我緊張得把兩把湯匙都擺在自己面前。'],
+  ['窗邊的座位','我把窗邊的位置留給你了。從這裡剛好能看見夥伴在菜園裡跑。'],
+  ['手寫食譜','我把我們試過的做法寫在這本小冊子裡。最後一頁留白，等你想到新點子。']
+ ].slice(0,n>=5?3:n>=3?2:1);
+ if(partner)stories.push(wedding476().stage==='married'?['家裡的餐桌','我想把餐桌搬到窗邊。以後下雨的早晨，我們就坐在那裡慢慢吃早餐。']:['兩人的約定','下次由我準備晚餐，你只要挑一個適合看夕陽的地方。']);
+ return stories
+}
+function mealChoices99(i,back){
+ if(!friendRecord473(i)||!S.extra.garden97||!S.extra.garden97.meals[i])return [];
+ return [{label:tr361('餐桌回憶'),fn:()=>mealBook99(i,back)}]
+}
+function mealBook99(i,back){
+ if(!friendAllowed473()||!friendRecord473(i))return;
+ let stories=mealStories99(i),t=friendText473,again=()=>mealBook99(i,back);
+ let entries=stories.map(([name,line])=>({label:tr361(name),fn:()=>show('<h2>'+t(name)+'</h2><p>'+t(friendNames473[i])+'「'+t(line)+'」</p>',[{label:tr361('返回'),fn:again}],false,again)}));
+ entries.push({label:tr361('返回'),fn:back});
+ show('<h2>'+t('餐桌回憶')+' · '+t(friendNames473[i])+'</h2><p>'+t('共餐次數')+' '+garden97().meals[i]+'</p>',entries,true,back)
+}
+// Kitchen gardens. Only evaluate elapsed time on visits and actions.
+const vegetables97=['露珠番茄','月白蘿蔔','金星南瓜','晶霧彩椒'];
+function garden97(){return S.extra.garden97||{beds:[null,null,null,null],stock:[0,0,0,0],open:true,visits:{},meals:{},log:[]}}
+function gardenValid97(g){
+ const count=n=>Number.isSafeInteger(n)&&n>=0,id=n=>Number.isInteger(n)&&n>=0&&n<friendNames473.length;
+ const dict=(o,test)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>String(+k)===k&&id(+k)&&test(o[k]));
+ return g===undefined||!!(g&&Object.keys(g).length===6&&typeof g.open==='boolean'&&Array.isArray(g.stock)&&g.stock.length===4&&g.stock.every(count)&&
+ Array.isArray(g.beds)&&g.beds.length===4&&g.beds.every(b=>b===null||Array.isArray(b)&&b.length===4&&[0,1,2].includes(b[0])&&count(b[1])&&b[1]>0&&b[1]<8640000000000000-3600000&&typeof b[2]==='boolean'&&typeof b[3]==='boolean')&&
+ dict(g.visits,count)&&dict(g.meals,count)&&Array.isArray(g.log)&&g.log.length<=6&&g.log.every(r=>Array.isArray(r)&&r.length===3&&id(r[0])&&[0,1,2,3].includes(r[1])&&[0,1,2].includes(r[2])))
+}
+const gardenBase97=valid;valid=function(s){return gardenBase97(s)&&gardenValid97(s.extra.garden97)&&[undefined,0,1,2,3].includes(s.extra.gardenCare99)};
+function gardenTime97(){let n=clockNow291();return Number.isFinite(n)&&n>0?Math.floor(n):0}
+function ripe97(b){return b[1]+(b[2]?1200000:1800000)}
+function neighbors97(){return friendNames473.map((_,i)=>i).filter(i=>friendRecord473(i)>0)}
+function gardenAct97(op,i){
+ if(!orchardAllowed41378())return false;
+ let g=JSON.parse(JSON.stringify(garden97())),now=gardenTime97(),friends=neighbors97(),period=Math.floor(now/21600000);
+ if(op==='toggle')g.open=!g.open;
+ else if(op==='stew'){
+  if(!friends.includes(i)||(g.meals[i]||0)<3||g.stock.some(n=>n<1))return false;
+  g.stock=g.stock.map(n=>n-1);g.meals[i]++
+ }else if(op==='roast'){
+  if(!friends.includes(i)||g.stock[3]<2)return false;
+  g.stock[3]-=2;g.meals[i]=(g.meals[i]||0)+1
+ }else if(op==='meal'){
+  if(!friends.includes(i)||g.stock.slice(0,3).some(n=>!n))return false;
+  for(let k=0;k<3;k++)g.stock[k]--;
+  g.meals[i]=(g.meals[i]||0)+1;
+ }else if(!now)return false;
+ else if(op==='plant'){
+  let at=g.beds.indexOf(null);if(at<0||![0,1,2].includes(i))return false;
+  seed99(g,at,i,now)
+ }else if(op==='ring'){
+  if(S.extra.starStudy100!==7||g.beds.some(Boolean))return false;
+  [0,1,1,2].forEach((crop,k)=>seed99(g,k,crop,now))
+ }else if(op==='mix'){
+  if(!g.beds.includes(null))return false;
+  [0,1,2,0].forEach((crop,k)=>{if(!g.beds[k])seed99(g,k,crop,now)})
+ }else if(op==='water'){
+  let dry=g.beds.filter(b=>b&&!b[2]&&now>=b[1]&&now<ripe97(b));if(!dry.length)return false;
+  dry.forEach(b=>b[2]=true)
+ }else if(op==='pick'){
+  let ready=g.beds.filter(b=>b&&now>=ripe97(b));if(!ready.length)return false;
+  let before=g.beds;g.beds=g.beds.map((b,k)=>{
+   if(!b||now<ripe97(b))return b;
+   let guest=friends[(Math.floor(b[1]/60000)+k)%friends.length],taken=g.open&&guest!==undefined&&k===g.beds.indexOf(ready[0]);
+   g.stock[b[0]]+=taken?3:4;if(b[3])g.stock[3]++;
+   if(taken)g.log.unshift([guest,2,b[0]]);
+   return null
+  })
+  if((care99()&2)&&S.party.length)before.forEach((b,k)=>{if(b&&!g.beds[k])seed99(g,k,b[0],now)})
+ }else if(op==='help'||op==='take'){
+  if(!friends.includes(i)||(g.visits[i]||0)>=period||(!g.open&&op==='take'))return false;
+  let crop=(period+i)%3,visitor=gardenVisitor98(i,period,g.open);g.visits[i]=period;
+  g.stock[crop]+=op==='take'?2:1;
+  if(op==='help'){
+   if(visitor&&visitor.kind===2)g.stock[3]++;
+   let b=g.beds.find(b=>b&&!b[2]&&now>=b[1]&&now<ripe97(b));if(b)b[2]=true
+  }
+  g.log.unshift([i,op==='take'?1:0,crop])
+ }else return false;
+ g.log=g.log.slice(0,6);
+ if(!gardenValid97(g))return false;
+ if(!reward3510([[S.extra,'garden97',g]],'鄰里菜園')){rewardError3510();return false}
+ return true
+}

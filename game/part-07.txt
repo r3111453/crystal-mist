@@ -69,21 +69,21 @@ const DAILY_LIMIT435=8*60*60*1000, DAILY_RECORD_CAP435=24*60*60*1000;
 let dailyLaunch435=false;
 function dailyActive435(){return dailyLaunch435||!!(auto32&&auto32.daily435)}
 function dailyRecord435(){return S&&S.extra&&S.extra.dailyTrain435}
-function dailyLeft435(){let d=date24(),r=dailyRecord435();if(!d||r&&r.day>d)return 0;return Math.max(0,DAILY_LIMIT435-(r&&r.day===d?r.ms:0))}
+function dailyLeft435(){let d=trainingDay98(),r=dailyRecord435();if(!d||r&&r.day>d)return 0;return Math.max(0,DAILY_LIMIT435-(r&&r.day===d?r.ms:0))}
 function dailyDuration435(ms){let n=Math.ceil(ms/60000);return Math.floor(n/60)+'h '+n%60+'m'}
 function dailyElapsed41334(ms){let n=Math.floor(ms/60000);return Math.floor(n/60)+'h '+n%60+'m'}
-function dailyReason435(){if(!date24())return '網路時間尚未驗證，請連線檢查更新';let r=dailyRecord435();if(r&&r.day>date24())return '存檔日期超前，暫停訓練';if(!dailyLeft435())return '今日八小時訓練額度已用完';return ''}
+function dailyReason435(){if(!trainingDay98())return '網路時間尚未驗證，請連線檢查更新';let r=dailyRecord435();if(r&&r.day>trainingDay98())return '存檔日期超前，暫停訓練';if(!dailyLeft435())return '今日八小時訓練額度已用完';return ''}
 const dailyValid435=valid;valid=function(s){if(!dailyValid435(s))return false;let r=s.extra&&s.extra.dailyTrain435;return r===undefined||!!(r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===2&&ticketDateValid406(r.day)&&Number.isSafeInteger(r.ms)&&r.ms>=0&&r.ms<=DAILY_RECORD_CAP435)};
 function launchDaily435(){if(auto32||battle||dailyReason435())return false;dailyLaunch435=true;try{return trainingLaunch352('paid')}finally{dailyLaunch435=false}}
-function dailyMark435(a){let d=date24();a.dailyMark435=d?{day:d,mono:performance.now(),utc:clockNow291(),wall:Date.now(),epoch:clockEpoch41334}:null;a.dailyLastSave435=performance.now();a.dailyFightUsed435=dailyRecord435()&&dailyRecord435().day===d?dailyRecord435().ms:0;a.dailyFightDay435=d}
+function dailyMark435(a){let d=trainingDay98();a.dailyMark435=d?{day:d,mono:performance.now(),utc:clockNow291(),wall:Date.now(),epoch:clockEpoch41334}:null;a.dailyLastSave435=performance.now();a.dailyFightUsed435=dailyRecord435()&&dailyRecord435().day===d?dailyRecord435().ms:0;a.dailyFightDay435=d}
 function dailySet435(day,ms){let r=dailyRecord435();if(r&&r.day>day)return false;S.extra.dailyTrain435={day,ms:Math.min(DAILY_LIMIT435,Math.max(0,Math.floor(ms)))};return true}
-function dailyBudget435(a){let mono=performance.now(),wall=Date.now(),utc=clockNow291(),day=date24(),mark=a.dailyMark435,r=dailyRecord435();a.dailyMark435=null;
+function dailyBudget435(a){let mono=performance.now(),wall=Date.now(),utc=clockNow291(),day=trainingDay98(),mark=a.dailyMark435,r=dailyRecord435();a.dailyMark435=null;
  if(!day||utc===null||a.clockWait353||a.paused356||ui||battle||title||saveFailed28||conflict28)return true;
  if(r&&r.day>day){autoStop32('存檔日期超前，暫停訓練');return false}
  let used=r&&r.day===day?r.ms:0,delta=mark?Math.floor(mono-mark.mono):0;
  // Background callbacks may be just over 60 seconds apart. Only count bounded, continuously verified intervals.
  let bg=bgQuiet420()&&bgActive394(),wallDelta=mark?wall-mark.wall:0,limit=bg?BG_MAX_GAP41240:60000;
- if(mark&&mark.epoch===clockEpoch41334&&delta>0&&delta<=limit&&utc>=mark.utc&&Math.abs((utc-mark.utc)-delta)<=10000&&(!bg||wallDelta>=0&&Math.abs(wallDelta-delta)<=2000+delta*.25)){if(mark.day!==day)delta=Math.min(delta,(utc+8*3600000)%86400000);used=Math.min(DAILY_LIMIT435,used+Math.floor(delta))}
+ if(mark&&delta>0&&delta<=limit&&utc>=mark.utc&&Math.abs((utc-mark.utc)-delta)<=10000&&(!bg||wallDelta>=0&&Math.abs(wallDelta-delta)<=2000+delta*.25)){if(mark.day!==day)delta=Math.min(delta,(utc+8*3600000)%86400000);used=Math.min(DAILY_LIMIT435,used+Math.floor(delta))}
  a.dailyMark435={day,mono,utc,wall,epoch:clockEpoch41334};if(!r||r.day!==day||used!==r.ms)dailySet435(day,used);
  if(day!==a.dailyFightDay435){a.dailyFightDay435=day;a.dailyFightUsed435=0}
  if(used>=DAILY_LIMIT435){autoStop32(tr361('今日八小時訓練額度已用完'));return false}
@@ -91,7 +91,7 @@ function dailyBudget435(a){let mono=performance.now(),wall=Date.now(),utc=clockN
  if((!r||r.day!==day||used!==r.ms)&&mono-a.dailyLastSave435>=60000){if(!commit28()){autoStop32('訓練時間存檔失敗，已停止');return false}a.dailyLastSave435=mono}
  return auto32===a;
 }
-function dailyFight435(a){let day=date24();if(!day||dailyReason435()){autoStop32(tr361(dailyReason435()||'網路時間尚未驗證，請連線檢查更新'));return false}let r=dailyRecord435(),used=r&&r.day===day?r.ms:0;
+function dailyFight435(a){let day=trainingDay98();if(!day||dailyReason435()){autoStop32(tr361(dailyReason435()||'網路時間尚未驗證，請連線檢查更新'));return false}let r=dailyRecord435(),used=r&&r.day===day?r.ms:0;
  // Each resolved fight has a minimum 10s debit; do not charge a throttled batch twice
  // for the elapsed time dailyBudget435 has already recorded.
  let batch=a.bgBatch41334,prior=batch&&batch.day===day?batch.base+batch.fights++*10000:a.dailyFightDay435===day?a.dailyFightUsed435:0;used=Math.max(used,prior+10000);if(used>DAILY_LIMIT435){dailySet435(day,DAILY_LIMIT435);autoStop32(tr361('今日八小時訓練額度已用完'));return false}
